@@ -117,17 +117,17 @@ const fmt = (n, d = 1) => n == null || !isFinite(n) ? '–' : n.toLocaleString('
 const RAD = Math.PI / 180;
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
-/* ---------- Einstellungen (Startwerte sind vorläufig, per Testansicht kalibrieren) ---------- */
+/* ---------- Einstellungen (Startwerte aus 5 gemessenen Schlägen auf gedachte 5 m) ---------- */
 // [Schlüssel, Text, Einheit, min, max, Schritt, Startwert, Nachkommastellen]
 const DEFS = [
   ['still',   'Ruhe: maximale Drehrate', '°/s', 2, 25, 1, 10, 0],
   ['stillMs', 'Ruhe: Dauer vor dem Startton', 'ms', 300, 2000, 100, 700, 0],
   ['minBack', 'Rückschwung mindestens', '°', 2, 20, 1, 5, 0],
-  ['maxBack', 'Rückschwung höchstens', '°', 30, 110, 5, 60, 0],
+  ['maxBack', 'Rückschwung höchstens', '°', 30, 110, 5, 90, 0],
   ['minSpeed','Tempo im Treffpunkt mindestens', '°/s', 5, 60, 1, 15, 0],
-  ['gain',    'Länge bei 100 °/s', 'm', 1, 30, 0.1, 10, 1],
+  ['gain',    'Länge bei 100 °/s', 'm', 0.2, 15, 0.05, 1.45, 2],
   ['dirGain', 'Richtungsfaktor', '×', 0.1, 1.5, 0.1, 0.5, 1],
-  ['offset',  'Richtungs-Nullpunkt', '°', -15, 15, 0.1, 0, 1],
+  ['offset',  'Richtungs-Nullpunkt', '°', -15, 15, 0.1, -4.6, 1],
   ['hole',    'Lochradius (echt: 5,4 cm)', 'cm', 5.4, 30, 0.1, 12, 1],
 ];
 const REF = ['ref', 'Referenzdistanz', 'm', 1, 10, 1, 5, 0];
@@ -135,10 +135,10 @@ const REF = ['ref', 'Referenzdistanz', 'm', 1, 10, 1, 5, 0];
 const defaults = () => ({ hand: 1, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
 let cfg = defaults();
 try {
-  const saved = JSON.parse(localStorage.getItem('putt-cfg') || '{}');
+  const saved = JSON.parse(localStorage.getItem('putt-cfg-2') || '{}');
   for (const k in cfg) if (Number.isFinite(saved[k])) cfg[k] = saved[k];
 } catch {}
-const save = () => { try { localStorage.setItem('putt-cfg', JSON.stringify(cfg)); } catch {} };
+const save = () => { try { localStorage.setItem('putt-cfg-2', JSON.stringify(cfg)); } catch {} };
 
 function slider(def, box) {
   const [key, label, unit, min, max, step, , dec] = def;
@@ -498,8 +498,8 @@ const shows = DEFS.map(d => slider(d, $('settings'))); shows.push(slider(REF, $(
 const refresh = () => { shows.forEach(f => f()); save(); renderLog(); };
 $('bCalLen').onclick = () => {
   const s = median(swings.slice(0, 5).map(h => h.speed)), raw = cfg.ref / (s / 100) ** 2;
-  cfg.gain = Math.round(Math.max(1, Math.min(30, raw)) * 10) / 10; refresh();
-  $('calMsg').textContent = `Länge: ${fmt(s, 0)} °/s entsprechen jetzt ${fmt(cfg.gain * (s / 100) ** 2)} m.` + (raw > 30 || raw < 1 ? ' Der Wert liegt am Rand des Einstellbereichs.' : '');
+  cfg.gain = Math.round(Math.max(0.2, Math.min(15, raw)) * 20) / 20; refresh();
+  $('calMsg').textContent = `Länge: ${fmt(s, 0)} °/s entsprechen jetzt ${fmt(cfg.gain * (s / 100) ** 2)} m.` + (raw > 15 || raw < 0.2 ? ' Der Wert liegt am Rand des Einstellbereichs.' : '');
 };
 $('bCalDir').onclick = () => {
   cfg.offset = Math.round(Math.max(-15, Math.min(15, median(swings.slice(0, 5).map(h => h.face)))) * 10) / 10; refresh();
