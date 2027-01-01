@@ -1,0 +1,137 @@
+// Testfälle. basis prüft die Schlagerkennung und läuft vor jedem Fall, außer bei neuer Spieler.
+const sim = require('./sim');
+const basis = async s => {
+ const {p,ok,ev,sl,st,map,grip,hand}=s;
+ await ev(()=>{window.tones=[];const o=tone;tone=(...a)=>{tones.push([a[0],performance.now()]);o(...a)}});
+ await p.click('#bStart');await sl(300);await ev(()=>{cfg.slope=0;save();newGame()});await p.click('#tabTest');await p.click(hand==1?'#handR':'#handL');
+ const go=async()=>{await ev(()=>{sim.f=null});await p.click('#bTest');await st('bereit');await sl(200)};
+ const tag=[map,grip,hand].join('/');
+ if(map=='zxy'){await ev(()=>{sim.t0=performance.now();sim.f=t=>[40*Math.sin(3*t),30*Math.sin(2*t)]});await sl(3000);await ev(()=>{sim.f=null});await sl(200)}
+ for(const [A,V,F] of [[10,35,0],[20,80,4],[25,100,-5]]){await go();const n=await ev(()=>swings.length);await ev(a=>swing(...a),[A,V,F]);await sl(3200);
+  const h=await ev(n=>swings.length==n+1&&swings[0],n);ok(h&&Math.abs(h.speed/V-1)<.1&&Math.abs(h.face-F)<1&&Math.abs(h.back-A)<2,tag+` soll ${A}/${V}/${F} ist ${h&&[h.back,h.speed,h.face].map(x=>x.toFixed(1))}`);}
+ ok(await ev(m=>axis.name==m&&axis.sure,map),tag+' Achsen');ok(await ev(()=>det.state=='aus'),'nach Schlag aus');
+ await go();await ev(()=>{swing(20,80,0);const f=sim.f;sim.f=t=>{const[a,b]=f(t);return[-a,b]}});await sl(2500);
+ ok(await ev(()=>swings.length==3&&det.state=='aus'&&/vom Loch weg/.test($('reject').textContent)),'falsche Richtung');
+ s.go=go;
+};
+const fall = (opt, f) => async url => {
+ const s=await sim(url,opt);
+ try { if(!opt.neu)await basis(s); if(f)await f(s); } catch(e) { s.ok(false,'Abbruch: '+String(e.message||e).split('\n')[0]); } finally { await s.close(); }
+ return s.log;
+};
+const F = {};
+
+// Startton, Abbrechen, Haltung, Zeitlimit
+F.start = fall({}, async ({p,ok,ev,sl,st,go}) => {
+  await ev(()=>{sim.f=null;tones.length=0});await p.click('#bTest');const t0=await ev(()=>performance.now());
+  await sl(1200);await ev(()=>$('tabGame').click());ok(await p.isHidden('#vGame'),'Touch gesperrt');await st('bereit');
+  const T=await ev(()=>tones);ok(T.length==4&&T[3][0]==880&&Math.abs(T[3][1]-t0-3000)<250,'3 s Startton');
+  await p.click('#bTest');ok(await ev(()=>det.state=='aus'),'Abbrechen');
+  await go();await ev(()=>{sim.t0=performance.now();sim.f=t=>[-15*Math.min(1,t/.6),0]});await sl(2200);ok(await ev(()=>/fehlt/.test($('reject').textContent)),'kein Durchschwung');
+  await ev(()=>{sim.f=null;sim.mode='up'});await sl(300);await p.click('#bTest');await sl(4200);ok(await ev(()=>det.state=='ruhe'&&/Display/.test($('status').textContent)),'Display unten: kein Start');
+  await ev(()=>{sim.mode='down'});await st('bereit');ok(true,'nach Umdrehen Start');
+  await st('aus',16000);ok(await ev(()=>/Kein Schwung/.test($('reject').textContent)),'Zeitlimit');
+});
+
+// Kalibrierung, CSV, Runde mit 18 und 3 Löchern, Serienbonus, Speichern
+F.runde = fall({ grip: 'geneigt' }, async ({p,ok,ev,sl,st,go}) => {
+  await ev(()=>{sim.f=null});await p.click('#bCalLen');ok(Math.abs(await ev(()=>roll({speed:median(swings.map(h=>h.speed)),face:0}).len)-5)<.1,'Kalibrierung');
+  await p.click('#bCsv');await sl(200);ok(/rueck_grad/.test(await ev(()=>navigator.clipboard.readText())),'CSV');await p.click('#bReset');
+  await ev(()=>{cfg.gain=10;cfg.offset=0});await p.click('#tabGame');
+  await p.click('#bPutt');await st('bereit');await sl(200);await ev(()=>{sim.t0=performance.now();sim.f=t=>[30*Math.sin(Math.min(1,t)*1.5),0]});await p.waitForFunction(()=>G.phase=='idle');ok(await ev(()=>G.results.length==0),'Spiel: Fehlversuch zaehlt nicht');await ev(()=>{sim.f=null});await sl(300);
+  const D=await ev(()=>G.dist);await p.click('#bPutt');await st('bereit');await sl(200);const V=Math.sqrt((D+.4)/10)*100;await ev(V=>swing(Math.max(8,V/4),V,0),V);await p.waitForFunction(()=>G.phase=='done',null,{timeout:12000});await sl(150);await ev(()=>{sim.f=null});ok(await ev(()=>G.results[0].holed),'Spielputt '+D+' gelocht');
+  for(let i=1;i<18;i++){await p.click('#bPutt');await p.click('#bPutt');await ev(i=>gameHit({speed:Math.sqrt((G.dist+(i%3-1)*.6)/10)*100,face:i%4}),i);await ev(()=>{settle()});}
+  await p.click('#bPutt');const e=await ev(()=>[G.results.length,G.results.reduce((s,r)=>s+r.pts+r.bonus,0),$('eSum').textContent]);ok(e[0]==18&&e[2].replace(/\D/g,'')==e[1],'Ende '+e);
+  ok(await ev(()=>rounds.length==1&&JSON.parse(localStorage.getItem('putt-rounds'))[0].sum==total(G.results)),'Runde gespeichert');await ev(()=>showEnd());ok(await ev(()=>rounds.length==1),'nicht doppelt');
+  ok(await ev(()=>[1,2,3,4,5,6,7].map(bonusFor).join()=='0,25,50,75,100,100,100'&&G.results.every((r,i)=>r.bonus==(r.holed?bonusFor(streakOf(G.results.slice(0,i+1))):0))),'Serienbonus');
+  await p.click('#eMap [data-tip]>>nth=0');ok(/^Putt 1 /.test(await p.textContent('#eMap .tip')),'Trefferbild-Detail');
+  await p.click('#end [data-lv="2"]');ok(await ev(()=>cfg.hole==5.4&&cfg.dirGain==1&&G.results.length==18),'Profi gewaehlt, Ergebnis bleibt');
+await p.click('#bNew');ok(await ev(()=>G.results.length==0&&G.phase=='idle'),'Neue Runde');ok(await ev(()=>G.level==2),'neue Runde auf Profi');await p.click('#bCard');ok(/Profi/.test(await p.textContent('#sHist')),'Scorekarte');await p.click('#bClose');
+  p.once('dialog',d=>d.dismiss());await ev(()=>{G.results.push({pts:1,bonus:0,dist:1})});await p.click('#tabTest');await p.click('#vTest [data-lv="0"]');ok(await ev(()=>cfg.level==2&&G.results.length==1),'Wechsel abgelehnt');p.once('dialog',d=>d.accept());await p.click('#vTest [data-lv="0"]');ok(await ev(()=>cfg.level==0&&cfg.hole==18&&G.results.length==0),'Wechsel bestaetigt');await p.reload();ok(await ev(()=>cfg.level==0&&rounds.length==1),'nach Neuladen erhalten');await p.click('#vStart [data-n="3"]');ok(await ev(()=>G.n==3&&scene.spec==HOLES[0]),'3 Loecher');await p.click('#bStart');await sl(200);
+  for(let i=0;i<3;i++){ok(await ev(i=>scene.spec==HOLES[i],i),'Szene '+(i+1));await ev(()=>{G.phase='armed';gameHit({speed:80,face:0});G.roll.d=G.shot.len;settle()});await p.click('#bPutt');}
+  ok(await p.isVisible('#end')&&await ev(()=>rounds.length==2&&rounds[1].n==3&&sameKind(0,3).length==1&&sameKind(0,18).length==0&&document.querySelectorAll('#eCard .sc').length==1),'Runde mit 3 Loechern, eigener Bestwert');
+});
+
+// Zwei Spieler: Werte getrennt, Reihenfolge, Linkshänder, Bilanz
+F.duell = fall({}, async ({p,ok,ev,sl,st,go}) => {
+  await ev(()=>{sim.f=null});await p.click('#vTest [data-pl="2"]');await p.click('#vTest [data-n="3"]');
+  await p.fill('#vTest [data-name="0"]','Anna');await p.fill('#vTest [data-name="1"]','<b>Ben');await p.click('#vTest [data-hand="1"]');
+  ok(await ev(()=>document.querySelector('#vStart [data-name="1"]').value=='<b>Ben'&&players[1].name=='<b>Ben'&&players[1].hand==-1&&players[0].hand==1&&G.pl==2&&G.n==3),'Namen, Hand');
+  await p.click('[data-ed="1"]');ok(await ev(()=>cfg.hand==-1&&cfg.offset==0&&swings.length==0),'Werte Spieler 2');await ev(()=>{cfg.gain=10;save();refresh()});
+  await p.click('#tabGame');ok(await ev(()=>cur==0&&cfg.hand==1&&cfg.gain==1.45&&cfg.offset==-4.6&&players[1].gain==10),'Werte getrennt');
+  const seq=[],D=[];
+  for(let k=0;k<6;k++){seq.push(await ev(()=>G.p));D.push(await ev(()=>G.dist));
+   if(k==1){ // echter Linkshaender-Schlag: Spiegelung des Rechtshaender-Simulators
+    await p.click('#bPutt');await st('bereit');await sl(200);const d=await ev(()=>G.dist);const V=Math.sqrt((d+.4)/10)*100;await ev(V=>{swing(Math.max(8,V/4),V,0);const f=sim.f;sim.f=t=>{const[a,b]=f(t);return[-a,b]}},V);await p.waitForFunction(()=>G.phase=='done',null,{timeout:12000});await ev(()=>{sim.f=null});ok(await ev(()=>G.all[1].length==1&&G.all[1][0].holed),'Linkshaender Spieler 2 locht');
+   }else await ev(k=>{G.phase='armed';const g=Math.sqrt((G.dist+(k==0?-1:.3))/cfg.gain)*100;gameHit({speed:g,face:cfg.offset});G.roll.d=G.shot.len;settle()},k);
+   if(k==0){ok(/Weiter an <b>Ben/.test(await p.textContent('#bPutt')),'Uebergabe');}
+   await p.click('#bPutt');if(k==0)ok(await ev(()=>G.ghost&&G.ghost.along<G.dist&&/<b>Ben ist dran, gleiche/.test($('gStatus').textContent)),'Gegnerball');}
+  ok(seq.join('')=='011001'&&D[0]==D[1]&&D[2]==D[3]&&D[4]==D[5],'Reihenfolge '+seq+' '+D);
+  ok(await p.isVisible('#eDuel')&&/<b>Ben gewinnt/.test(await p.textContent('#eDuel'))&&/Anna 0 : 1 <b>Ben/.test(await p.textContent('#eDuel')),'Sieger und Bilanz');
+  ok(await ev(()=>rounds.length==0&&duels.length==1&&document.querySelectorAll('#end .sc').length==2),'Duell getrennt gespeichert');
+  await p.click('#bNew');await p.click('#bCard');ok(/Bilanz/.test(await p.textContent('#sHist')),'Karte');await p.click('#bClose');
+  await p.reload();ok(await ev(()=>players[0].name=='Anna'&&cfg.players==2&&cfg.hand==1&&players[1].hand==-1),'Neuladen');await p.click('#vStart [data-pl="1"]');ok(await ev(()=>G.pl==1&&cur==0),'zurueck auf 1 Spieler');
+});
+
+// Ballphysik, Gefälle, Zielhilfe
+F.gefaelle = fall({}, async ({p,ok,ev,sl,st,go}) => {
+  const near=(a,b,e)=>Math.abs(a-b)<e;
+  const flat=await ev(()=>[[5,5.5,0],[5,6.5,0],[5,4.5,0],[5,4.9,0],[5,5.2,5],[8,8.3,.5]].map(a=>{const q=evaluate(...a);return[q.holed,q.along,q.lat,q.rest,q.pts]}));
+  ok(flat.map(f=>+f[0]).join('')=='100101'&&near(flat[1][1],6.5,.02)&&near(flat[2][3],.5,.02)&&near(flat[4][2],5.2*Math.sin(5*Math.PI/180),.02),'eben wie bisher '+JSON.stringify(flat.map(f=>f.map(x=>+(+x).toFixed(2)))));
+  const sg=await ev(()=>{const e=(x,y)=>{const q=evaluate(5,5.3,0,{x,y});return[q.lat,q.along]};return[e(.01,0),e(-.01,0),e(0,.01),e(0,-.01)]});
+  ok(sg[0][0]<-.1&&near(sg[0][0],-sg[1][0],1e-6)&&sg[2][1]>5.6&&sg[3][1]<5,'Gefaellerichtung '+JSON.stringify(sg.map(f=>f.map(x=>+x.toFixed(2)))));
+  const so=await ev(()=>{let bad=0,mx=0,lim=0;for(let l=0;l<3;l++)for(let i=0;i<400;i++){cfg.level=l;G.level=l;G.sl=1;G.dist=Math.round(10+Math.random()*90)/10;newSlope();const d=Math.atan(G.ideal.aim/G.dist)/RAD;if(!evaluate(G.dist,G.ideal.len,d,G.slope).holed)bad++;mx=Math.max(mx,Math.abs(G.ideal.aim));setAim(G.ideal.aim);if(Math.abs(G.aim-G.ideal.aim)>1e-9)lim++}return[bad,mx,lim]});ok(so[0]==0&&so[2]==0,'Ideallinie locht immer, max. Vorhalt m / ausserhalb: '+so);
+  await p.click('#vTest [data-lv="1"]').catch(()=>{});await ev(()=>{sim.f=null});await p.click('#vTest [data-sl="1"]');await p.click('#tabGame');await sl(1500);
+  await p.click('#aimL');await p.click('#aimL');ok(await ev(()=>G.sl==1&&Math.abs(G.aim-.1)<1e-9),'Pfeile');
+  const a0=await ev(()=>G.aim);await p.mouse.move(200,300);await p.mouse.down();await p.mouse.move(240,300);await p.mouse.up();ok(await ev(a=>G.aim<a,a0),'Wischen nach rechts');
+  await ev(()=>{cfg.gain=10;cfg.offset=0;G.dist=4;G.slope={x:.012,y:-.008};G.ideal=solve(4,G.slope);setAim(G.ideal.aim);window.V=100*Math.sqrt(G.ideal.len/10)});
+  await p.click('#bPutt');await st('bereit');await sl(200);await ev(()=>swing(Math.max(8,V/4),V,0));await p.waitForFunction(()=>G.phase=='done',null,{timeout:12000});ok(await ev(()=>G.shot.holed),'Schlag mit Vorhalt gelocht: '+await p.textContent('#cText'));
+  await ev(()=>{sim.f=null});await p.click('#bPutt');ok(await ev(()=>G.aim==0),'Ziel zurueckgesetzt');
+});
+
+// 900 zufällige Wellengrüns lochbar, Duell auf Wellen
+F.wellen = fall({}, async ({p,ok,ev,sl,st,go}) => {
+  await ev(()=>{cfg.slope=2;save();newGame()});
+  const w=await ev(()=>{const t0=performance.now();let bad=0,fb=0,lim=0,mx=0,stuck=0,sw=0,gmax=0,err=0,slow=0;for(let l=0;l<3;l++)for(let i=0;i<300;i++){cfg.level=l;cfg.hole=LEVELS[l].hole;G.level=l;G.sl=2;G.dist=Math.round(10+Math.random()*90)/10;const a=performance.now();newSlope();slow=Math.max(slow,performance.now()-a);if(!G.slope.w){fb++;continue}
+    const d=Math.atan(G.ideal.aim/G.dist)/RAD,q=evaluate(G.dist,G.ideal.len,d,G.slope);if(!q.holed)bad++;setAim(G.ideal.aim);if(Math.abs(G.aim-G.ideal.aim)>1e-9)lim++;mx=Math.max(mx,Math.abs(G.aim));
+    for(const f of[.6,1.5]){const p=simulate(G.dist*f,(Math.random()-.5)*20,G.slope);if(p.length>=2000)stuck++}
+    for(const[x,y]of q.path){const g=slopeAt(G.slope,x,y);gmax=Math.max(gmax,Math.hypot(g.x,g.y))}
+    const s=[.25,.75].map(f=>slopeAt(G.slope,0,G.dist*f).x);if(s[0]*s[1]<0)sw++;
+    const x=.3,y=G.dist*.6,e=1e-4,g=slopeAt({x:0,y:0,w:G.slope.w},x,y);err=Math.max(err,Math.abs(g.x+(Z(x+e,y)-Z(x-e,y))/8/e),Math.abs(g.y+(Z(x,y+e)-Z(x,y-e))/8/e))}
+    return{bad,fb,lim,mx,stuck,sw,gmax,err,slow,ms:performance.now()-t0}});
+  ok(w.bad==0&&w.lim==0&&w.stuck==0&&w.gmax<=.0501&&w.err<1e-6&&w.fb<9,'900 Wellengruens lochbar, Bild=Physik '+JSON.stringify(w));ok(w.sw>450,'Gefaelle wechselt unterwegs: '+w.sw+'/900');
+  await ev(()=>{sim.f=null;setLevel(1)});await p.click('#vTest [data-sl="2"]').catch(()=>{});await p.click('#tabGame');await sl(1500);await ev(()=>newGame());
+  await ev(()=>{cfg.gain=10;cfg.offset=0;G.dist=4;newSlope();buildScene();setAim(G.ideal.aim);window.V=100*Math.sqrt(G.ideal.len/10)});
+  await p.click('#bPutt');await st('bereit');await sl(200);await ev(()=>swing(Math.max(8,V/4),V,0));await p.waitForFunction(()=>G.phase=='done',null,{timeout:12000});ok(await ev(()=>G.shot.holed),'Schlag ueber Wellen gelocht: '+await p.textContent('#cText'));
+  await ev(()=>{sim.f=null;cfg.players=2;newGame();gameHit({speed:20,face:0})});await p.waitForFunction(()=>G.phase=='done',null,{timeout:9000});
+  const w1=await ev(()=>JSON.stringify(G.slope.w)+G.dist),t1=await p.textContent('#cText');await p.click('#bPutt');ok(w1==await ev(()=>JSON.stringify(G.slope.w)+G.dist)&&!/ideal/.test(t1),'Duell: gleiche Wellen, Ideal verdeckt: '+t1);
+  await ev(()=>gameHit({speed:20,face:0}));await p.waitForFunction(()=>G.phase=='done',null,{timeout:9000});ok(/ideal/.test(await p.textContent('#cText')),'danach aufgeloest');
+  const vor=await ev(()=>localStorage.getItem("putt-cfg-2"));await p.reload();const nach=await ev(()=>[cfg.slope,localStorage.length,localStorage.getItem("putt-cfg-2")]);ok(nach[0]==2,"Wellen nach Neuladen"+(nach[0]==2?"":" VOR "+vor+" NACH "+nach));
+});
+
+// Andere Achsenbelegung der Sensoren
+F.achsen = fall({ map: 'zxy', grip: 'angehoben' });
+
+// Geführte Kalibrierung beim ersten Start, alte Spielstände bleiben erhalten
+F.neu = fall({ neu: true }, async ({p,ok,ev,sl,st}) => {
+ const vis=()=>p.isVisible('#vCal');
+ ok(await ev(()=>cfg.offset==0&&!players[0].cal),'neu: Richtung 0');
+ await p.click('#vStart [data-pl="2"]');await p.click('#vStart [data-n="3"]');await p.fill('#vStart [data-name="0"]','Anna');await p.click('#bStart');await sl(400);ok(await vis(),'Einrichtung oeffnet: '+await p.textContent('#calHead'));
+ const hit=async(V,F,h=1)=>{await ev(()=>{sim.f=null});await p.click('#calGo');await st('bereit');await sl(150);await ev(a=>{swing(...a);if(a[3]<0){const f=sim.f;sim.f=t=>{const[x,y]=f(t);return[-x,y]}}},[30,V,F,h]);await sl(1700)};
+ await p.click('#calGo');await sl(300);ok(await p.isHidden('#calAlt'),'waehrend Schlag nur Abbrechen');await p.click('#calGo');ok(await ev(()=>det.state=='aus'&&cal.hits.length==0),'Abbrechen');
+ await hit(150,0,-1);ok(await ev(()=>cal.hits.length==0&&/vom Loch weg/.test($('calBig').textContent)),'falscher Schlag zaehlt nicht');
+ for(const [V,F] of [[180,-5],[235,-4],[230,-6],[225,-5],[260,8]])await hit(V,F);
+ ok(await ev(()=>cal.hits.length==5),'5 erfasst');const txt=await p.textContent('#calText');await p.click('#calGo');
+ const v=await ev(()=>[cfg.gain,cfg.offset,players[0].cal,!$('vGame').hidden,G.phase]);ok(Math.abs(v[0]-5/2.3**2)<.15&&Math.abs(v[1]+5)<1&&v[2]&&v[3]&&v[4]=='idle'&&!await vis(),'uebernommen '+v+' | '+txt);
+ await ev(()=>{sim.f=null});await p.click('#bPutt');ok(await ev(()=>G.phase=='armed'),'danach normaler Putt');await p.click('#bPutt');
+ await ev(()=>gameHit({speed:100,face:0}));await p.waitForFunction(()=>G.phase=='done',null,{timeout:12000});await p.click('#bPutt');await p.click('#bPutt');ok(await vis()&&/Spieler 2/.test(await p.textContent('#calHead')),'Spieler 2 wird gefuehrt');
+ await p.click('[data-ch="-1"]');ok(await ev(()=>cfg.hand==-1&&players[0].hand==1),'Hand Spieler 2');await p.click('#calAlt');ok(await ev(()=>players[1].cal&&cfg.offset==0&&cfg.gain==1.45&&G.phase=='idle'&&players[0].gain!=1.45),'Ueberspringen behaelt Startwerte');
+ await p.click('#tabTest');await p.click('#bGuide');ok(await vis(),'aus Einstellungen');await p.click('#calAlt');ok(await p.isVisible('#vTest')&&!await vis(),'zurueck in Einstellungen');
+ await p.reload();await p.click('#bStart');await sl(300);ok(!await vis()&&await ev(()=>players[0].cal&&cfg.offset<-3),'nach Neuladen keine Einrichtung');
+ // Bestandsspieler mit alten Daten ohne Merker
+ await ev(()=>{localStorage.clear();localStorage.setItem('putt-cfg-2',JSON.stringify({gain:1.45,offset:-4.6,hand:1}));localStorage.setItem('putt-players',JSON.stringify([{name:'Alt',hand:1,gain:1.45,offset:-4.6}]));localStorage.setItem('putt-rounds',JSON.stringify([{t:1,level:1,n:18,sum:500,holed:3,rest:.5}]))});
+ await p.reload();await p.click('#bStart');await sl(300);ok(!await vis()&&await ev(()=>cfg.offset==-4.6&&cfg.gain==1.45),'alter Spieler behaelt Werte');
+ await p.setViewportSize({width:375,height:553});await p.click('#tabTest');await p.click('#bGuide');await sl(200);ok(await ev(()=>$('calAlt').getBoundingClientRect().bottom<=innerHeight&&$('calHead').getBoundingClientRect().top>=0),'passt auf kleines iPhone');
+});
+
+module.exports = F;

@@ -7,5 +7,10 @@
 - Kein Force-Push auf `main`. Zurück auf einen alten Stand geht per `git revert`.
 - Nach jedem Update kurz berichten, was sich geändert hat.
 
+## Tests
+- `node tests/run.js` startet alle Testfälle parallel (rund eine Minute), `node tests/run.js duell wellen` nur einzelne. Vor jedem Push auf `main` müssen alle bestehen.
+- Neue Funktionen bekommen einen Testfall in `tests/faelle.js`.
+- Die Sensoren sind simuliert. Das Verhalten auf einem echten iPhone prüfen die Tests nicht.
+
 ## Daten der Spieler
 - Bestwerte, Namen und Kalibrierung liegen im `localStorage` (Schlüssel `putt-…`) und müssen Updates überstehen. Geht das nicht, vorher fragen.
