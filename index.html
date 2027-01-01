@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#123524">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Putting">
 <title>Putting-Trainer</title>
+<meta name="description" content="Dein iPhone wird zum Putter: 18 Löcher, Gefälle, Wellen und Duelle zu zweit. Direkt im Browser.">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:url" content="https://xthesavage.github.io/putting-trainer/">
+<meta property="og:title" content="Putting-Trainer"><meta property="og:description" content="Dein iPhone wird zum Putter: 18 Löcher, Gefälle, Wellen und Duelle zu zweit. Direkt im Browser.">
+<meta property="og:image" content="https://xthesavage.github.io/putting-trainer/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { --bg:#123524; --card:#1b4631; --line:#34634b; --text:#f3f6ee; --dim:#b3c9ba; --accent:#ffd34d; --blue:#7cc4ff; --bad:#ffab91; }
   * { box-sizing:border-box; }
@@ -35,6 +42,12 @@
   #status { font-weight:600; min-height:1.5em; }
   /* ---------- Spiel ---------- */
   #green { position:fixed; inset:0; width:100%; height:100%; border-radius:0; z-index:0; touch-action:none; }
+  #vCal { position:fixed; inset:0; z-index:4; overflow:auto; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(8,40,20,.45); color:#14291d; font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); }
+  #vCal .paper { width:100%; max-width:532px; margin:auto auto 0; padding:18px; text-align:center; } #vCal h2 { font-size:22px; font-weight:800; margin:0 0 6px; } #vCal p { margin:0 0 12px; }
+  #calBig { min-height:58px; display:flex; align-items:center; justify-content:center; font-size:26px; line-height:1.15; font-weight:900; margin:4px 0 10px; } #calBig.go { color:#1d7a35; font-size:44px; } #calBig.err { color:#a4341a; font-size:18px; }
+  #calDots { display:flex; justify-content:center; gap:10px; margin:0 0 14px; } #calDots i { width:18px; height:18px; border-radius:50%; background:#e0d8bd; } #calDots i.on { background:#2f9a4a; }
+  #vCal .alt { min-height:44px; margin-top:10px; width:100%; border:0; background:none; color:#3b5646; font-size:16px; font-weight:700; }
   #vStart,#vGame { position:fixed; inset:0; z-index:1; font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif; color:#14291d;
     padding:calc(10px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
   #vTest { position:relative; z-index:1; }
@@ -157,6 +170,7 @@
     </div>
     <div class="card">
       <h2>Kalibrieren</h2>
+      <p><button class="main" id="bGuide">Geführt kalibrieren (5 Schläge)</button></p>
       <p class="dim">Mindestens 3 Schwünge machen, als läge das Loch in der Referenzdistanz. Dann übernehmen. Gerechnet wird mit dem Median der letzten 5 Schwünge.</p>
       <div id="refBox"></div>
       <div class="row"><button id="bCalLen">Länge übernehmen</button><button id="bCalDir">Richtung nullen</button></div>
@@ -201,6 +215,12 @@
       <div class="paper panel" id="eHist"></div>
     </div>
   </section>
+  <section id="vCal" hidden role="dialog" aria-label="Kalibrierung"><div class="paper">
+    <h2 id="calHead"></h2><p id="calText"></p>
+    <div class="seg" id="calHand"><button data-ch="1">Rechtshändig</button><button data-ch="-1">Linkshändig</button></div>
+    <div id="calBig" role="status"></div><div id="calDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="gold" id="calGo"></button><button class="alt" id="calAlt"></button>
+  </div></section>
   <div id="sheet" hidden role="dialog" aria-label="Scorekarte"><div class="paper panel" id="sCard"></div><div class="paper panel" id="sHist"></div><button class="gold" id="bClose">Zurück zum Putt</button></div>
 </div>
 
@@ -220,7 +240,7 @@ const DEFS = [
   ['maxBack', 'Rückschwung höchstens', '°', 30, 110, 5, 90, 0],
   ['minSpeed','Tempo im Treffpunkt mindestens', '°/s', 5, 60, 1, 15, 0],
   ['gain',    'Länge bei 100 °/s', 'm', 0.2, 15, 0.05, 1.45, 2],
-  ['offset',  'Richtungs-Nullpunkt', '°', -15, 15, 0.1, -4.6, 1],
+  ['offset',  'Richtungs-Nullpunkt', '°', -15, 15, 0.1, 0, 1],
 ];
 const REF = ['ref', 'Referenzdistanz', 'm', 1, 10, 1, 5, 0];
 // hand: 1 = rechtshändig (Loch links vom Spieler), -1 = linkshändig
@@ -239,10 +259,10 @@ try {
 // Spieler: Name und persönliche Werte. cfg enthält immer die Werte des Spielers, der gerade dran ist.
 const OWN = ['hand', 'gain', 'offset'], own = o => Object.fromEntries(OWN.map(k => [k, o[k]])), PCOL = ['#e2402f', '#2a78d6'];
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-let cur = 0, players = [{ name: 'Spieler 1', ...own(cfg) }, { name: 'Spieler 2', ...own(defaults()), offset: 0 }];
+let cur = 0, players = [{ name: 'Spieler 1', ...own(cfg) }, { name: 'Spieler 2', ...own(defaults()) }];
 try {
   const a = JSON.parse(localStorage.getItem('putt-players') || '[]');
-  if (Array.isArray(a)) players.forEach((p, i) => { const q = a[i] || {}; if (typeof q.name === 'string' && q.name.trim()) p.name = q.name.slice(0, 12); for (const k of OWN) if (Number.isFinite(q[k])) p[k] = q[k]; });
+  if (Array.isArray(a)) players.forEach((p, i) => { const q = a[i] || {}; if (typeof q.name === 'string' && q.name.trim()) p.name = q.name.slice(0, 12); for (const k of OWN) if (Number.isFinite(q[k])) p[k] = q[k]; if (q.cal) p.cal = true; });
 } catch {}
 Object.assign(cfg, own(players[0]));
 function usePlayer(i) { Object.assign(players[cur], own(cfg)); cur = i; Object.assign(cfg, own(players[i])); }
@@ -1032,11 +1052,45 @@ function show(game) {
 }
 // Finger liegen am Bildschirmrand: Während eines Schlags wirkt nur der Abbrechen-Button
 for (const type of ['touchstart', 'pointerdown', 'click'])
-  document.addEventListener(type, e => { if (det.state !== 'aus' && !(e.target.closest && e.target.closest('#bTest,#bPutt'))) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
+  document.addEventListener(type, e => { if (det.state !== 'aus' && !(e.target.closest && e.target.closest('#bTest,#bPutt,#calGo'))) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
 
 let started = false;
 async function wake() { try { await navigator.wakeLock.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => { if (started && !document.hidden) { wake(); if (det.state !== 'aus') det.reject('Unterbrochen'); } });
+
+/* ---------- Geführte Kalibrierung: 5 Schläge auf gedachte 5 m, daraus Länge und Richtung ---------- */
+let cal = null;   // { hits, err, back: zurück ins Spiel (true) oder in die Einstellungen }
+const needCal = () => !players[cur].cal;
+function openCal(back) {
+  cal = { hits: [], err: '', back }; $('vCal').hidden = false; $('vCal').scrollTop = 0;
+  det.disarm(); det.onHit = h => { cal.hits.push(h); cal.err = ''; renderCal(); }; det.onReject = m => { cal.err = m + '. Zählt nicht, gleich nochmal.'; renderCal(); };
+  renderCal();
+}
+function closeCal(done) { det.disarm(); if (done !== 'zurück') players[cur].cal = true; save(); $('vCal').hidden = true; const back = cal.back; cal = null; show(back); }
+function calResult() { const v = cal.hits.map(h => h.speed).sort((a, b) => a - b), f = median(cal.hits.map(h => h.face)), m = v[2];
+  return { m, face: Math.round(Math.max(-15, Math.min(15, f)) * 10) / 10, gain: Math.round(Math.max(0.2, Math.min(15, 5 / (m / 100) ** 2)) * 20) / 20, loose: (v[3] - v[1]) / m > 0.35 }; }
+function renderCal() {
+  const n = cal.hits.length, end = n >= 5, armed = det.state !== 'aus', big = $('calBig'), name = cfg.players === 2 ? ` für ${players[cur].name}` : '';
+  $('calHead').textContent = end ? 'Fertig kalibriert' : `Kurz einstellen${name}`;
+  $('calHand').hidden = end || n > 0; document.querySelectorAll('[data-ch]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ch === cfg.hand));
+  document.querySelectorAll('#calDots i').forEach((d, i) => d.classList.toggle('on', i < n));
+  big.className = '';
+  if (end) { const q = calResult();
+    $('calText').textContent = (q.loose ? 'Deine Schläge waren sehr unterschiedlich kräftig. Besser noch einmal. ' : '') + `Dein Tempo für 5 m: ${fmt(q.m, 0)} °/s. ` + (Math.abs(q.face) < 0.5 ? 'Deine Schlagfläche trifft gerade.' : `Deine Schlagfläche steht im Schnitt ${fmt(Math.abs(q.face))}° nach ${q.face > 0 ? 'links' : 'rechts'}, das Spiel gleicht das aus.`);
+    big.textContent = '5 m sitzen!'; $('calGo').textContent = 'Übernehmen'; $('calAlt').textContent = 'Nochmal von vorn'; $('calAlt').hidden = false; return; }
+  $('calText').textContent = `5 Schläge auf ein gedachtes Loch in 5 m (etwa 5 große Schritte). Display nach oben, mit beiden Händen gut festhalten. Das Loch liegt ${cfg.hand === 1 ? 'links' : 'rechts'} von dir.`;
+  const go = det.state === 'bereit' || det.state === 'schwung';
+  big.textContent = armed ? (go ? 'Jetzt!' : det.text()) : cal.err || (n ? `Schlag ${n} erfasst` : 'Noch kein Schlag'); big.classList.toggle('go', go); big.classList.toggle('err', !armed && !!cal.err);
+  $('calGo').textContent = armed ? 'Abbrechen' : `Schlag ${n + 1} starten`; $('calAlt').textContent = players[cur].cal ? 'Zurück' : 'Überspringen'; $('calAlt').hidden = armed;
+}
+$('calGo').onclick = () => {
+  initAudio();
+  if (cal.hits.length >= 5) { const q = calResult(); cfg.gain = q.gain; cfg.offset = q.face; closeCal(); return refresh(); }
+  cal.err = ''; if (det.state === 'aus') det.arm(); else det.disarm(); renderCal();
+};
+$('calAlt').onclick = () => { if (cal.hits.length >= 5) { cal.hits = []; renderCal(); } else closeCal(players[cur].cal ? 'zurück' : ''); };
+document.querySelectorAll('[data-ch]').forEach(b => { b.onclick = () => { setHand(+b.dataset.ch); renderNames(); renderCal(); }; });
+$('bGuide').onclick = () => { initAudio(); openCal(false); };
 
 $('bStart').onclick = async () => {
   const msg = $('startMsg'); msg.textContent = '';
@@ -1051,9 +1105,10 @@ $('bStart').onclick = async () => {
   if (started) return;
   started = true;
   addEventListener('devicemotion', onMotion); addEventListener('deviceorientation', onOrientation);
-  wake(); $('vStart').hidden = true; $('app').hidden = false; show(true); flyIn();
+  wake(); $('vStart').hidden = true; $('app').hidden = false; show(true); flyIn(); if (needCal()) openCal(true);
   setInterval(() => {
-    if (!$('vTest').hidden) renderTest();
+    if (cal) renderCal();
+    else if (!$('vTest').hidden) renderTest();
     else if (G.phase === 'armed') $('gStatus').textContent = det.state === 'ruhe' && S.t < det.startAt ? 'Ruhig halten' : det.state === 'ruhe' ? det.text() : '';
   }, 100);
   setInterval(() => {
@@ -1070,6 +1125,7 @@ $('tabTest').onclick = () => { initAudio(); if (G.phase !== 'rolling') { if (G.p
 $('tabGame').onclick = () => { initAudio(); show(true); };
 $('bPutt').onclick = () => {
   initAudio();
+  if (G.phase === 'idle' && needCal()) return openCal(true);   // zweiter Spieler vor seinem ersten Putt
   if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = det.text(); renderGame(); }
   else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen. Zählt nicht.'; renderGame(); }
   else if (G.phase === 'done') { if (finished()) showEnd(); else nextPutt(); }
@@ -1109,7 +1165,7 @@ const shows = DEFS.map(d => slider(d, $('settings'))); shows.push(slider(REF, $(
 const refresh = () => { shows.forEach(f => f()); save(); renderLog(); };
 $('bCalLen').onclick = () => {
   const s = median(swings.slice(0, 5).map(h => h.speed)), raw = cfg.ref / (s / 100) ** 2;
-  cfg.gain = Math.round(Math.max(0.2, Math.min(15, raw)) * 20) / 20; refresh();
+  cfg.gain = Math.round(Math.max(0.2, Math.min(15, raw)) * 20) / 20; players[cur].cal = true; refresh();
   $('calMsg').textContent = `Länge: ${fmt(s, 0)} °/s entsprechen jetzt ${fmt(cfg.gain * (s / 100) ** 2)} m.` + (raw > 15 || raw < 0.2 ? ' Der Wert liegt am Rand des Einstellbereichs.' : '');
 };
 $('bCalDir').onclick = () => {
@@ -1122,13 +1178,15 @@ const setHand = h => {
   $('handMsg').textContent = h === 1 ? 'Loch liegt links von dir: nach rechts ausholen, nach links schlagen.' : 'Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.';
 };
 $('handR').onclick = () => setHand(1); $('handL').onclick = () => setHand(-1); setHand(cfg.hand === -1 ? -1 : 1);
-$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes, players: cfg.players, slope: cfg.slope }; if (cur) cfg.offset = 0; setLevel(cfg.level); refresh(); };
+$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes, players: cfg.players, slope: cfg.slope }; setLevel(cfg.level); refresh(); };
 $('bCsv').onclick = async () => {
   const text = csv();
   try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = 'Kopiert. Einfach in den Chat einfügen.'; }
   catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
 };
 renderLog();
+if (rounds.length || duels.length) players[0].cal = true;   // Wer schon Runden gespielt hat, behält seine Werte
+if (duels.length) players[1].cal = true;
 addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; if (![0, 1, 2].includes(cfg.slope)) cfg.slope = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
 </script>
 </body>
