@@ -1056,7 +1056,7 @@ function setLevel(l, n = cfg.holes) {
 
 /* ---------- Online-Bestenliste ---------- */
 // Gegenstelle ist das Skript leaderboard/Code.gs in einer Google-Tabelle. Ohne Adresse bleibt die Bestenliste ausgeblendet.
-const BOARD_URL = '', CONTACT = '';
+const BOARD_URL = 'https://script.google.com/macros/s/AKfycbyNL8GLDj3GeCpgfkHq1dPRDehoV1gqXGNESt65HyWHGfuySnl6V_yVFUo3oFdAFazX/exec', CONTACT = '';
 const cleanName = t => t.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/^[ ._-]+/, '').slice(0, 16).trim();
 let me = { key: '', name: '', queue: [] }, lastRun = null, bdView = null, bdSeq = 0;   // key: geheimer Spieler-Schlüssel, queue: noch nicht gemeldete Runden
 try { const a = JSON.parse(localStorage.getItem('putt-board') || '{}'); if (/^[0-9a-f]{32}$/.test(a.key) && a.name) me = { key: a.key, name: String(a.name), queue: Array.isArray(a.queue) ? a.queue : [] }; } catch {}
