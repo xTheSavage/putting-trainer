@@ -1,0 +1,11 @@
+# Arbeitsregeln
+
+## Veröffentlichen
+- GitHub Pages liefert das Spiel aus `main` aus. Jeder Push auf `main` ist kurz darauf bei allen Spielern live.
+- Vom Eigentümer beauftragte Änderungen nach bestandenen Tests ohne Rückfrage direkt auf `main` pushen, ohne Pull Request.
+- Schlägt ein Test fehl, nichts auf `main` pushen, sondern die Ursache nennen.
+- Kein Force-Push auf `main`. Zurück auf einen alten Stand geht per `git revert`.
+- Nach jedem Update kurz berichten, was sich geändert hat.
+
+## Daten der Spieler
+- Bestwerte, Namen und Kalibrierung liegen im `localStorage` (Schlüssel `putt-…`) und müssen Updates überstehen. Geht das nicht, vorher fragen.
