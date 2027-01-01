@@ -41,9 +41,9 @@
   <h1>Putting-Trainer</h1>
   <p>Dein iPhone ist der Putter.</p>
   <ol>
-    <li>iPhone im Hochformat mit beiden Händen greifen wie einen Puttergriff. Die <b>Oberkante zeigt zum Boden</b>.</li>
+    <li>iPhone im Hochformat mit beiden Händen greifen wie einen Puttergriff. Die <b>Oberkante zeigt zum Boden</b>, das <b>Display zu dir</b>.</li>
     <li>Ruhig halten, bis der Bereit-Ton kommt.</li>
-    <li>Zurückschwingen und gleichmäßig durchschwingen.</li>
+    <li>Vom Loch weg ausholen und gleichmäßig durchschwingen.</li>
   </ol>
   <p class="dim">Halte das iPhone gut fest und achte auf freien Platz. Solange die Oberkante nach unten zeigt, reagiert der Bildschirm nicht auf Berührung.</p>
   <button class="main" id="bStart">Start und Sensoren freigeben</button>
@@ -69,6 +69,11 @@
       <h2>Letzte Schwünge</h2>
       <table><thead><tr><th>Rück °</th><th>Tempo °/s</th><th>Dreh °</th><th>Länge m</th><th>Richtung</th></tr></thead><tbody id="log"></tbody></table>
       <p class="dim" id="reject"></p>
+    </div>
+    <div class="card">
+      <h2>Schlagrichtung</h2>
+      <nav><button id="handR">Rechtshändig</button><button id="handL">Linkshändig</button></nav>
+      <p class="dim" id="handMsg" role="status"></p>
     </div>
     <div class="card">
       <h2>Kalibrieren</h2>
@@ -125,7 +130,8 @@ const DEFS = [
   ['hole',    'Lochradius (echt: 5,4 cm)', 'cm', 5.4, 30, 0.1, 12, 1],
 ];
 const REF = ['ref', 'Referenzdistanz', 'm', 1, 10, 1, 5, 0];
-const defaults = () => Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]]));
+// hand: 1 = rechtshändig (Loch links vom Spieler), -1 = linkshändig
+const defaults = () => ({ hand: 1, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
 let cfg = defaults();
 try {
   const saved = JSON.parse(localStorage.getItem('putt-cfg') || '{}');
@@ -222,6 +228,12 @@ function onMotion(e) {
 const det = {
   state: 'aus', theta: 0, face: 0, onHit: null, onReject: null,
   q: [1, 0, 0, 0], u0: null, a: null, max: 0, ampMax: 0, peak: 0, stillT: 0, t0: 0, tPeak: 0, trail: [],
+  // Dreht die Achse a den Schläger Richtung Loch? Maßstab ist die Drehachse "nach links aus Spielersicht":
+  // Display zum Spieler: -z. Liegt das Display quer, zählt die Richtung, in die der Schaft vom Körper weg zeigt.
+  towardHole(a) {
+    const left = Math.abs(a[2]) > 0.5 ? -a[2] : a[1] - v3(a, this.u0) * this.u0[1];
+    return left * cfg.hand > 0;
+  },
   busy() { return this.state === 'schwung'; },
   reset() { if (this.state !== 'aus') this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
   arm() { this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
@@ -274,6 +286,7 @@ const det = {
       else if (t - this.t0 > 4000) this.reset();
       return;
     }
+    if (this.towardHole(this.a)) return this.reject('Zuerst vom Loch weg ausholen');
     if (this.max > cfg.maxBack) return this.reject(`Rückschwung über ${fmt(cfg.maxBack, 0)}°, kürzer ausholen`);
     if (prev && prev.th > 0 && this.theta <= 0) {
       const f = prev.th / (prev.th - this.theta);
@@ -479,7 +492,13 @@ $('bCalDir').onclick = () => {
   cfg.offset = Math.round(Math.max(-15, Math.min(15, median(swings.slice(0, 5).map(h => h.face)))) * 10) / 10; refresh();
   $('calMsg').textContent = `Richtungs-Nullpunkt: ${fmt(cfg.offset)}°.`;
 };
-$('bReset').onclick = () => { cfg = defaults(); refresh(); };
+const setHand = h => {
+  cfg.hand = h; save();
+  $('handR').setAttribute('aria-pressed', h === 1); $('handL').setAttribute('aria-pressed', h === -1);
+  $('handMsg').textContent = h === 1 ? 'Loch liegt links von dir: nach rechts ausholen, nach links schlagen.' : 'Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.';
+};
+$('handR').onclick = () => setHand(1); $('handL').onclick = () => setHand(-1); setHand(cfg.hand === -1 ? -1 : 1);
+$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand }; refresh(); };
 $('bCsv').onclick = async () => {
   const text = csv();
   try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = 'Kopiert. Einfach in den Chat einfügen.'; }
