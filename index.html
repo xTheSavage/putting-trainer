@@ -111,9 +111,9 @@
       <li><b>Display nach oben</b>, Oberkante vom Körper weg, mit beiden Händen halten.</li>
       <li>Putt starten und ruhig halten. Nach 3 Sekunden kommt der Startton.</li>
       <li>Vom Loch weg ausholen und gleichmäßig durchschwingen. Gut festhalten und auf freien Platz achten.</li>
-      <li>Bei Gefälle vorhalten: Ziel per Wischen oder mit ‹ › verschieben, dann normal geradeaus schlagen.</li>
+      <li>Bei Gefälle und Wellen vorhalten: Ziel per Wischen oder mit ‹ › verschieben, dann normal geradeaus schlagen.</li>
     </ol></details>
-    <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Ebenes Grün</button><button data-sl="1">Mit Gefälle</button></div><p class="dim lvText"></p>
+    <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Eben</button><button data-sl="1">Gefälle</button><button data-sl="2">Wellen</button></div><p class="dim lvText"></p>
     <button class="gold" id="bStart">Los geht’s</button>
     <p class="dim" style="margin-bottom:0">Safari fragt gleich nach den Bewegungssensoren. Bitte erlauben.</p>
     <p id="startMsg" class="bad" role="alert"></p>
@@ -143,7 +143,7 @@
     </div>
     <div class="card">
       <h2>Löcher und Schwierigkeit</h2>
-      <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Ebenes Grün</button><button data-sl="1">Mit Gefälle</button></div><p class="dim lvText"></p>
+      <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Eben</button><button data-sl="1">Gefälle</button><button data-sl="2">Wellen</button></div><p class="dim lvText"></p>
     </div>
     <div class="card" id="edBox" hidden>
       <h2>Werte gelten für</h2>
@@ -194,7 +194,7 @@
     </div>
     <div id="end" hidden>
       <div class="paper"><div id="eDuel" hidden></div><div id="eSolo"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div><div class="tiles" id="eTiles"></div></div></div>
-      <div class="paper" style="padding:14px"><div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Ebenes Grün</button><button data-sl="1">Mit Gefälle</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
+      <div class="paper" style="padding:14px"><div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Eben</button><button data-sl="1">Gefälle</button><button data-sl="2">Wellen</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
       <div class="paper panel" id="eMap"></div>
       <div class="paper panel" id="eMap2" hidden></div>
       <div class="paper panel" id="eCard"></div>
@@ -541,13 +541,34 @@ function renderGame() {
 // Verhältnis wie auf einem Grün mit Stimpmeter 10 (Reibung 0,55 m/s², Hang 5/7 g), im Spiel doppelt so schnell abgespielt.
 const ROLL = 1.1, HANG = 14, STEP = 0.02;
 function newSlope() {   // x > 0: Ball läuft nach rechts, y > 0: bergab zum Loch (Steigung als Anteil)
+  if (G.sl === 2) return newWaves();
   const k = G.sl ? LEVELS[G.level].tilt / 100 : 0, sign = () => Math.random() < 0.5 ? -1 : 1, pick = (a, b) => Math.round((a + Math.random() * (b - a)) * k * 1000) / 1000 * sign();
   G.slope = { x: pick(0.4, 1.5) || 0, y: pick(0, 1.2) || 0 }; G.ideal = solve(G.dist, G.slope);
+}
+// Wellen: sanfte Grundneigung plus Kuppen und Mulden { x, y, r: Radius, h: Höhe in m }. Zwei davon liegen versetzt neben
+// der Puttlinie, sodass sich das Gefälle unterwegs ändert. Es kommen nur Grüns durch, die sich mit einem Putt lochen lassen,
+// möglichst aber nicht durch bloßes Zielen auf die Lochmitte.
+const STEEP = 0.05;
+function newWaves() {
+  const D = G.dist, k = LEVELS[G.level].tilt / 100, sign = () => Math.random() < 0.5 ? -1 : 1, mix = (a, b) => a + Math.random() * (b - a), base = Math.max(0.55, Math.min(1.5, D * 0.2));
+  for (let i = 0; i < 60; i++) {
+    const s0 = sign(), s1 = Math.random() < 0.9 ? -s0 : s0, weak = Math.random() < 0.3 ? 0 : 1, w = [[0.28, s0], [0.74, s1]].map(([f, sd], n) => { const up = sign(), R = base * mix(0.85, 1.2); return { x: sd * up * R * mix(0.7, 1.1), y: D * (f + mix(-0.06, 0.06)), r: R, h: up * (n === weak ? mix(0.7, 1.2) : mix(1.4, 2.1)) * k * R / 0.607 }; });
+    const R = base * mix(0.9, 1.3); w.push({ x: sign() * (base * 1.6 + 0.4), y: D * mix(0.35, 1), r: R, h: sign() * mix(0.8, 1.6) * k * R / 0.607 });
+    const sl = { x: mix(-0.4, 0.4) * k, y: mix(-0.6, 0.6) * k, w }, q = solve(D, sl), p = simulate(q.len, Math.atan(q.aim / D) / RAD, sl), c = crossing(p, D);
+    if (!c || Math.abs(c[0]) > 0.01 || Math.abs(c[1] ** 2 / (2 * ROLL) - 0.4) > 0.05 || Math.abs(q.aim) > Math.max(0.45, D * 0.3) || (i < 45 && Math.abs(q.aim) < LEVELS[G.level].hole / 100 * 1.25) || p.some(([x, y]) => { const g = slopeAt(sl, x, y); return Math.hypot(g.x, g.y) > STEEP; })) continue;
+    G.slope = sl; G.ideal = q; return;
+  }
+  G.slope = { x: 0.008 * sign(), y: 0 }; G.ideal = solve(D, G.slope);
+}
+function slopeAt(sl, x, y) {   // örtliches Gefälle, zeigt hangabwärts
+  if (!sl.w) return sl;
+  let gx = sl.x, gy = sl.y; for (const o of sl.w) { const dx = x - o.x, dy = y - o.y, e = o.h / (o.r * o.r) * Math.exp(-(dx * dx + dy * dy) / (2 * o.r * o.r)); gx += dx * e; gy += dy * e; }
+  return { x: gx, y: gy };
 }
 function simulate(len, dirDeg, sl) {
   const a = Math.max(-80, Math.min(80, dirDeg)) * RAD; let v = Math.sqrt(2 * ROLL * len), vx = -Math.sin(a) * v, vy = Math.cos(a) * v, x = 0, y = 0; const path = [[0, 0, v]];
   while (v > 0 && path.length < 2000) {
-    const dt = Math.min(STEP, v / ROLL), ax = -ROLL * vx / v + HANG * sl.x, ay = -ROLL * vy / v + HANG * sl.y;
+    const dt = Math.min(STEP, v / ROLL), g = slopeAt(sl, x, y), ax = -ROLL * vx / v + HANG * g.x, ay = -ROLL * vy / v + HANG * g.y;
     x += vx * dt + ax * dt * dt / 2; y += vy * dt + ay * dt * dt / 2; vx += ax * dt; vy += ay * dt; v = Math.hypot(vx, vy);
     if (v < ROLL * STEP * 0.6) v = 0;
     path.push([x, y, v]);
@@ -570,13 +591,19 @@ function evaluate(D, len, dirDeg, sl = { x: 0, y: 0 }) {
   const passed = at < path.length - 1.5;
   return { ...base, holed: false, end: path.length - 1, rest, over: hit, pass: at, lip: !hit && near < R + 0.08 && passed, pts: Math.max(0, Math.round(80 * (1 - rest / (0.5 + 0.2 * D)))) };
 }
+const hideIdeal = () => G.sl && G.pl === 2 && played() % 2 === 1;   // Duell: erst nach dem zweiten Putt auflösen
 const aimDeg = () => Math.atan(G.aim / G.dist) / RAD;
 const aimText = m => Math.abs(m) < 0.025 ? 'Lochmitte' : `${fmt(Math.abs(m) * 100, 0)} cm ${m > 0 ? 'links' : 'rechts'}`;
 function slopeText() {
   const { x, y } = G.slope, i = G.ideal;
   if (!G.sl) return '';
   if (G.level === 0) return `Tipp: Ziel ${aimText(Math.round(i.aim * 20) / 20)}, schlag wie ${fmt(Math.max(0.5, i.len - 0.4))} m`;
-  if (G.level === 2) return 'Lies das Gefälle am Grün';
+  if (G.level === 2) return G.sl === 2 ? 'Lies die Wellen am Grün' : 'Lies das Gefälle am Grün';
+  if (G.slope.w) {
+    const D = G.dist, avg = (a, b) => { let sx = 0, sy = 0; for (let i = 0; i < 20; i++) { const g = slopeAt(G.slope, 0, D * (a + (b - a) * (i + 0.5) / 20)); sx += g.x / 20; sy += g.y / 20; } return [sx, sy]; };
+    const side = v => Math.abs(v) < 0.0005 ? 'gerade' : `${fmt(Math.abs(v) * 100)} % ${v > 0 ? 'rechts' : 'links'}`, all = avg(0, 1)[1];
+    return `Erst ${side(avg(0, 0.5)[0])}, dann ${side(avg(0.5, 1)[0])}` + (Math.abs(all) >= 0.0005 ? `\n${fmt(Math.abs(all) * 100)} % ${all > 0 ? 'bergab' : 'bergauf'}` : '');
+  }
   return [Math.abs(x) >= 0.001 ? `${fmt(Math.abs(x) * 100)} % nach ${x > 0 ? 'rechts' : 'links'}` : '', Math.abs(y) >= 0.001 ? `${fmt(Math.abs(y) * 100)} % ${y > 0 ? 'bergab' : 'bergauf'}` : ''].filter(Boolean).join(' · ');
 }
 function setAim(m) { const lim = Math.max(0.5, G.dist * 0.35); G.aim = Math.max(-lim, Math.min(lim, m)); }
@@ -593,7 +620,7 @@ function settle() {
   $('cTitle').textContent = s.holed ? (streak > 1 ? `${streak} in Folge!` : 'Gelocht!') : s.over ? 'Zu schnell fürs Loch' : s.lip ? 'Am Rand vorbei!' : s.rest < 0.35 ? 'Ganz knapp!'
     : Math.abs(s.lat) > Math.abs(dl) ? (s.lat > 0 ? 'Links vorbei' : 'Rechts vorbei') : dl < 0 ? 'Zu kurz' : 'Zu lang';
   $('cPts').textContent = '+' + (s.pts + bonus);
-  $('cText').textContent = (s.holed ? (bonus ? `100 Punkte + ${bonus} Serienbonus. ` : '') : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s, ideal etwa ${fmt(ideal, 0)}.` + (G.sl ? ` Ziel ${aimText(s.aim)}, ideal ${aimText(G.ideal.aim)}.` : '');
+  $('cText').textContent = (s.holed ? (bonus ? `100 Punkte + ${bonus} Serienbonus. ` : '') : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s` + (hideIdeal() ? `, Ziel ${aimText(s.aim)}. Auflösung nach dem zweiten Putt.` : `, ideal etwa ${fmt(ideal, 0)}.` + (G.sl ? ` Ziel ${aimText(s.aim)}, ideal ${aimText(G.ideal.aim)}.` : ''));
   const put = (id, v) => { $(id).style.left = 50 + 50 * Math.max(-0.96, Math.min(0.96, v)) + '%'; };
   const zone = (id, a, b) => { $(id).style.left = 50 + 50 * Math.max(-1, a) + '%'; $(id).style.width = 50 * (Math.min(1, b) - Math.max(-1, a)) + '%'; };
   const lr = Math.max(1.5, D * 0.5), dr = 0.8, R = cfg.hole / 100;
@@ -669,7 +696,7 @@ function hitMap(R) {
     <p class="dim tip" role="status">Punkt antippen für Details.</p>`;
 }
 function history(level, n) {
-  const all = sameKind(level, n), list = all.slice(-10), best = Math.max(0, ...all.map(r => r.sum)), head = `<h2>Letzte Runden · ${LEVELS[level].name}, ${n} Löcher, ${G.sl ? 'mit Gefälle' : 'eben'}</h2>`;
+  const all = sameKind(level, n), list = all.slice(-10), best = Math.max(0, ...all.map(r => r.sum)), head = `<h2>Letzte Runden · ${LEVELS[level].name}, ${n} Löcher, ${['eben', 'mit Gefälle', 'mit Wellen'][G.sl]}</h2>`;
   if (!all.length) return head + `<p class="dim">Noch keine Runde beendet. Nach ${n} Putts erscheint hier dein Verlauf.</p>`;
   const day = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), top = Math.max(1, ...list.map(r => r.sum)), w = 320 / Math.max(5, list.length);
   const bars = list.map((r, i) => { const h = Math.max(4, r.sum / top * 110), b = Math.min(24, w - 6), x = i * w + (w - b) / 2, y = 136 - h, isBest = r.sum === best;
@@ -690,7 +717,7 @@ function setLevel(l, n = cfg.holes) {
   document.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pl === cfg.players));
   document.querySelectorAll('[data-sl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sl === cfg.slope));
   document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
-  document.querySelectorAll('.lvText').forEach(p => { p.textContent = LEVELS[l].text + (cfg.slope ? [' Sanftes Gefälle mit Ziel-Tipp.', ' Gefälle mit Angabe in Prozent.', ' Starkes Gefälle, lies es am Grün ab.'][l] : ''); });
+  document.querySelectorAll('.lvText').forEach(p => { p.textContent = LEVELS[l].text + (cfg.slope === 2 ? [' Sanfte Wellen mit Ziel-Tipp.', ' Wellen mit Angabe in Prozent.', ' Starke Wellen, lies sie am Grün ab.'][l] : cfg.slope ? [' Sanftes Gefälle mit Ziel-Tipp.', ' Gefälle mit Angabe in Prozent.', ' Starkes Gefälle, lies es am Grün ab.'][l] : ''); });
 }
 
 /* ---------- Spiel: 3D-Szene ---------- */
@@ -757,6 +784,9 @@ function resize() {
 const baseF = () => Math.min(W, H * 0.6) * 2.1;
 function P(x, y, z = 0) { const d = Math.max(0.25, y - cam.y + BACK), s = cam.f / d; return [W / 2 + (x - cam.x) * s, H * (HOR + GROUND * BACK / d) - z * s, s]; }
 function flyIn() { cam.x = 0; cam.f = baseF(); cam.y = calm ? 0 : Math.max(0, G.dist - 1.2); cam.fly = calm ? 1 : 0; cam.from = cam.y; }
+// Höhe der Wellen fürs Bild, 4-fach überhöht, damit man sie auf dem kleinen Display lesen kann
+const Z = (x, y) => { let z = 0; for (const o of G.slope.w || []) z += o.h * Math.exp(-((x - o.x) ** 2 + (y - o.y) ** 2) / (2 * o.r * o.r)); return z * 4; };
+const PG = (x, y, z = 0) => P(x, y, z + Z(x, y));
 const ballPos = () => { const s = G.shot, q = G.roll; if (!s || !q) return [0, 0]; const i = Math.min(s.end, q.t / STEP), k = Math.min(Math.floor(i), s.path.length - 2), a = s.path[k], b = s.path[k + 1], f = i - k; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
 function moveCamera(dt) {
   if (cam.fly < 1) { cam.fly = Math.min(1, cam.fly + dt / 1.3); const e = cam.fly < 0.5 ? 2 * cam.fly ** 2 : 1 - 2 * (1 - cam.fly) ** 2; cam.y = cam.from * (1 - e); return; }
@@ -838,24 +868,44 @@ function drawBack() {
   c.fillStyle = 'rgba(255,255,255,.72)';
   for (const [x, y, k] of scene.clouds) for (const [dx, dy, r] of [[-26, 3, 13], [-8, -5, 19], [14, -1, 16], [32, 4, 10]]) { c.beginPath(); c.ellipse(x * W + dx * k - cam.x * 4, y * H + dy * k, r * k * 1.25, r * k * 0.62, 0, 0, 7); c.fill(); }
   drawWoods(c, m, hy); drawGround(c, m, hy);
-  c.fillStyle = m.green[1]; poly(c, scene.collar.map(p => P(...p))); c.fill();
-  c.save(); poly(c, scene.green.map(p => P(...p))); c.fillStyle = grad(c, hy, H, ...m.green); c.fill(); c.clip();
+  c.fillStyle = m.green[1]; poly(c, scene.collar.map(p => PG(...p))); c.fill();
+  c.save(); poly(c, scene.green.map(p => PG(...p))); c.fillStyle = grad(c, hy, H, ...m.green); c.fill(); c.clip();
   const y0 = cam.y - BACK + 0.26, y1 = D + 5;
+  if (G.slope.w) drawRelief(c, hy);
+  const strip = (x0, x1, a, b) => { const n = G.slope.w ? 40 : 1, m = G.slope.w ? Math.ceil((x1 - x0) / 0.5) : 1, l = [], q = [], e = [], f = []; for (let i = 0; i <= n; i++) { const y = a + (b - a) * (i / n) ** 2; l.push(PG(x0, y)); q.push(PG(x1, y)); } for (let i = 1; i < m; i++) { const x = x0 + (x1 - x0) * i / m; e.push(PG(x, b)); f.push(PG(x, a)); } poly(c, [...l, ...e, ...q.reverse(), ...f.reverse()]); c.fill(); };
   c.fillStyle = 'rgba(255,255,210,.13)';
-  for (let i = -8; i < 8; i += 2) { const q = (i + 0.5) * 0.7; poly(c, [P(q, y0), P(q + 0.7, y0), P(q + 0.7, y1), P(q, y1)]); c.fill(); }
+  for (let i = -8; i < 8; i += 2) { const q = (i + 0.5) * 0.7; strip(q, q + 0.7, y0, y1); }
   c.fillStyle = 'rgba(10,70,20,.09)';
-  for (let y = Math.ceil(y0 / 2) * 2; y < y1; y += 2) { poly(c, [P(-9, y), P(9, y), P(9, y + 1), P(-9, y + 1)]); c.fill(); }
-  for (const [x, y, k] of scene.tufts) { if (y < y0) continue; const [u, v, s] = P(x, y); if (s < 60) continue; c.strokeStyle = k < 0.5 ? 'rgba(20,80,30,.22)' : 'rgba(255,255,200,.22)'; c.lineWidth = Math.min(2, s * 0.004); c.beginPath(); c.moveTo(u, v); c.lineTo(u + (k - 0.5) * s * 0.03, v - s * 0.025); c.stroke(); }
+  for (let y = Math.ceil(y0 / 2) * 2; y < y1; y += 2) { strip(-9, 9, y, y + 1); }
+  for (const [x, y, k] of scene.tufts) { if (y < y0) continue; const [u, v, s] = PG(x, y); if (s < 60) continue; c.strokeStyle = k < 0.5 ? 'rgba(20,80,30,.22)' : 'rgba(255,255,200,.22)'; c.lineWidth = Math.min(2, s * 0.004); c.beginPath(); c.moveTo(u, v); c.lineTo(u + (k - 0.5) * s * 0.03, v - s * 0.025); c.stroke(); }
   c.restore();
-  if (scene.spec.pot) { const o = { x: 1.15, y: D - 0.75, a: 0.34, b: 0.3, p: 1 }; drawBunker(c, o, m); c.fillStyle = 'rgba(70,45,15,.45)'; poly(c, ringOf({ ...o, y: o.y + 0.07, b: 0.19, a: 0.3 }, 0.9)); c.fill(); }
+  if (scene.spec.pot) { const o = { x: 1.15, y: D - 0.75, a: 0.34, b: 0.3, p: 1 }; const z = Z(o.x, o.y); drawBunker(c, o, m, z); c.fillStyle = 'rgba(70,45,15,.45)'; poly(c, ringOf({ ...o, y: o.y + 0.07, b: 0.19, a: 0.3 }, 0.9, z)); c.fill(); }
   // Loch
-  const R = cfg.hole / 100, [hx, h0, hs] = P(0, D), ry = (P(0, D - R)[1] - P(0, D + R)[1]) / 2;
+  const R = cfg.hole / 100, [hx, h0, hs] = PG(0, D), ry = (P(0, D - R)[1] - P(0, D + R)[1]) / 2;
   c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(hx, h0, R * hs * 1.07, ry * 1.1, 0, 0, 7); c.fill();
   c.fillStyle = grad(c, h0 - ry, h0 + ry, '#06140b', '#2b4a35'); c.beginPath(); c.ellipse(hx, h0 + ry * 0.06, R * hs, ry, 0, 0, 7); c.fill();
 }
+// Licht und Schatten der Wellen: klein gerechnet und weich hochskaliert
+const relief = document.createElement('canvas'); relief.width = 48; relief.height = 96;
+function drawRelief(c, hy) {
+  const rc = relief.getContext('2d'), im = rc.createImageData(48, 96), top = hy + H * 0.02, lx = scene.m.sun[0] < 0.5 ? 1 : -1, w = { x: 0, y: 0, w: G.slope.w }, a = im.data;
+  const peak = Math.max(...G.slope.w.map(o => Math.abs(o.h))) * 4;
+  for (let j = 0, i = 0; j < 96; j++) for (let k = 0; k < 48; k++, i += 4) {
+    const u = (k + 0.5) / 48 * W, v = top + (j + 0.5) / 96 * (H - top); let d, x, y, z = 0;
+    for (let n = 0; n < 2; n++) { d = (H * GROUND * BACK - z * cam.f) / (v - hy); x = cam.x + (u - W / 2) * d / cam.f; y = cam.y - BACK + d; z = Z(x, y); }
+    const g = slopeAt(w, x, y), q = (-g.x * lx * 0.9 - g.y * 0.5) * 20 + z / peak * 0.12, on = q > 0;
+    a[i] = on ? 250 : 0; a[i + 1] = on ? 255 : 55; a[i + 2] = on ? 190 : 30; a[i + 3] = 255 * Math.min(0.5, Math.abs(q));
+  }
+  rc.putImageData(im, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(relief, 0, top, W, H - top);
+}
+// Ideallinie nach dem Putt zum Vergleich
+function drawIdeal() {
+  const c = cx, p = G.ideal.path || (G.ideal.path = simulate(G.ideal.len, Math.atan(G.ideal.aim / G.dist) / RAD, G.slope).filter(q => q[1] < G.dist));
+  c.strokeStyle = '#ffd24a'; c.lineWidth = 2.5; c.lineCap = 'round'; c.setLineDash([7, 7]); c.beginPath(); p.forEach((q, i) => { if (q[1] < cam.y - BACK + 0.4) return; const [x, y] = PG(q[0], q[1]); c.lineTo(x, y); }); c.stroke(); c.setLineDash([]);
+}
 function drawFlag(t) {
-  const c = cx, D = G.dist, [x, y, s] = P(0, D), top = Math.max(H * 0.235, P(0, D, 1.05)[1]), w = Math.max(2, s * 0.014), L = s * 0.4, h = s * 0.25;
-  const sh = P(0.75, D + 0.25); c.strokeStyle = 'rgba(10,50,20,.25)'; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(sh[0], sh[1]); c.stroke();
+  const c = cx, D = G.dist, [x, y, s] = PG(0, D), top = Math.max(H * 0.235, PG(0, D, 1.05)[1]), w = Math.max(2, s * 0.014), L = s * 0.4, h = s * 0.25;
+  const sh = PG(0.75, D + 0.25); c.strokeStyle = 'rgba(10,50,20,.25)'; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(sh[0], sh[1]); c.stroke();
   c.strokeStyle = '#fffdf2'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, top); c.stroke();
   const wave = u => Math.sin(t * 4 - u * 5) * h * 0.13 * u;
   c.fillStyle = '#e2402f'; c.beginPath(); c.moveTo(x, top);
@@ -869,9 +919,9 @@ function drawBall() {
   if (drop >= 1) return;
   const D = G.dist, z = drop ? -0.16 * drop * drop : q && q.z || 0;
   if (drop) { x *= 1 - drop; y += (D - y) * drop; }
-  const [u, v, s] = P(x, y), r = Math.max(4.5, s * 0.032);
+  const [u, v, s] = PG(x, y), r = Math.max(4.5, s * 0.032);
   c.save();
-  if (drop) { const R = cfg.hole / 100, [hx, hy, hs] = P(0, D), ry = (P(0, D - R)[1] - P(0, D + R)[1]) / 2; c.beginPath(); c.rect(0, 0, W, hy); c.ellipse(hx, hy, R * hs, ry, 0, 0, 7); c.clip(); }
+  if (drop) { const R = cfg.hole / 100, [hx, hy, hs] = PG(0, D), ry = (P(0, D - R)[1] - P(0, D + R)[1]) / 2; c.beginPath(); c.rect(0, 0, W, hy); c.ellipse(hx, hy, R * hs, ry, 0, 0, 7); c.clip(); }
   else { c.fillStyle = 'rgba(8,45,18,.35)'; c.beginPath(); c.ellipse(u + r * 0.45, v + r * 0.05, r * 1.15, r * 0.42, 0, 0, 7); c.fill(); }
   const by = v - r * 0.8 - z * s, g = c.createRadialGradient(u - r * 0.35, by - r * 0.4, r * 0.1, u, by, r);
   g.addColorStop(0, '#fff'); g.addColorStop(0.65, '#f4f3ea'); g.addColorStop(1, '#b9c0b2'); c.fillStyle = g; c.beginPath(); c.arc(u, by, r, 0, 7); c.fill();
@@ -881,19 +931,19 @@ function drawBall() {
 }
 // Fließlinien laufen hangabwärts, je steiler, desto schneller und länger
 function drawFlow(t) {
-  const c = cx, { x: sx, y: sy } = G.slope, m = Math.hypot(sx, sy); if (m < 0.0005) return;
-  const ux = sx / m, uy = sy / m, D = G.dist, gap = Math.max(0.5, D * 0.11), rx = 1.7 + D * 0.13, L = gap * Math.min(0.75, 0.25 + m * 22), v = m * 26; c.lineCap = 'round';
+  const c = cx, D = G.dist, gap = Math.max(0.5, D * 0.11), rx = 1.7 + D * 0.13; c.lineCap = 'round';
   for (let i = -5; i <= 5; i++) for (let j = -1; j * gap < D + 1.6; j++) {
-    const f = (t * v / gap + Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5)) % 1, x = (i + (j & 1) * 0.5) * gap + ux * (f - 0.5) * gap, y = j * gap + 0.3 + uy * (f - 0.5) * gap;
+    const X = (i + (j & 1) * 0.5) * gap, Y = j * gap + 0.3, { x: sx, y: sy } = slopeAt(G.slope, X, Y), m = Math.hypot(sx, sy); if (m < 0.0005) continue;
+    const ux = sx / m, uy = sy / m, L = gap * Math.min(0.75, 0.25 + m * 22), v = m * 26, f = (t * v / gap + Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5)) % 1, x = X + ux * (f - 0.5) * gap, y = Y + uy * (f - 0.5) * gap;
     if (y < 0.1 || (x / rx) ** 2 + ((y - D / 2 - 0.2) / (D / 2 + 1.6)) ** 2 > 0.92) continue;
-    const a = P(x - ux * L / 2, y - uy * L / 2), b = P(x + ux * L / 2, y + uy * L / 2), al = Math.sin(f * Math.PI) * 0.75;
+    const a = PG(x - ux * L / 2, y - uy * L / 2), b = PG(x + ux * L / 2, y + uy * L / 2), al = Math.sin(f * Math.PI) * 0.75;
     c.strokeStyle = `rgba(255,255,255,${al * 0.6})`; c.lineWidth = Math.max(1.2, b[2] * 0.008); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
     c.fillStyle = `rgba(255,255,255,${al})`; c.beginPath(); c.ellipse(b[0], b[1], Math.max(1.8, b[2] * 0.014), Math.max(1.2, b[2] * 0.008), 0, 0, 7); c.fill();
   }
 }
 function drawGhost() {
   const o = G.ghost; if (!o || o.along - cam.y + BACK < 0.4) return;
-  const c = cx, [x, y, s] = P(-o.lat, o.along), q = Math.max(4, s * 0.028);
+  const c = cx, [x, y, s] = PG(-o.lat, o.along), q = Math.max(4, s * 0.028);
   c.fillStyle = 'rgba(8,45,18,.3)'; c.beginPath(); c.ellipse(x + q * 0.4, y, q * 1.1, q * 0.4, 0, 0, 7); c.fill();
   c.fillStyle = PCOL[1 - G.p]; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y - q * 0.8, q, 0, 7); c.fill(); c.stroke();
   const name = players[1 - G.p].name; c.font = '700 12px system-ui'; const w = c.measureText(name).width + 14, left = Math.max(4, Math.min(W - w - 4, x + q + 5));
@@ -904,10 +954,10 @@ function drawPutter() {
   let th = det.theta, fa = det.face - cfg.offset * Math.min(1, Math.abs(det.face / (cfg.offset || 1))), al = 1;
   if (G.phase === 'rolling') { if (putter.follow >= 1) return; th = -38 * Math.sin(putter.follow * 1.57); fa = 0; al = 1 - putter.follow; }
   else if (G.phase !== 'armed') return;
-  const c = cx, hand = cfg.hand, y = -0.13 - Math.sin(Math.min(75, th) * RAD) * 0.75, a = (fa * cfg.dirGain + aimDeg()) * RAD, lift = (1 - Math.cos(th * RAD)) * 0.35;
-  const pt = (x, v, z) => P(x * Math.cos(a) - v * Math.sin(a), y + x * Math.sin(a) + v * Math.cos(a), z + lift);
+  const c = cx, hand = cfg.hand, y = -0.13 - Math.sin(Math.min(75, th) * RAD) * 0.75, a = (fa * cfg.dirGain + aimDeg()) * RAD, lift = (1 - Math.cos(th * RAD)) * 0.35, z0 = Z(0, 0);
+  const pt = (x, v, z) => P(x * Math.cos(a) - v * Math.sin(a), y + x * Math.sin(a) + v * Math.cos(a), z + lift + z0);
   const w = 0.085, d = 0.04; c.globalAlpha = al;
-  c.fillStyle = 'rgba(8,45,18,.3)'; poly(c, [[-w, -d], [w, -d], [w, d], [-w, d]].map(p => P(p[0] + 0.03, y + p[1]))); c.fill();
+  c.fillStyle = 'rgba(8,45,18,.3)'; poly(c, [[-w, -d], [w, -d], [w, d], [-w, d]].map(p => P(p[0] + 0.03, y + p[1], z0))); c.fill();
   const g0 = pt(-hand * w * 0.55, 0, 0.05), g1 = pt(-hand * 0.42, 0, 0.85);
   c.lineCap = 'round'; c.strokeStyle = '#dfe5e8'; c.lineWidth = g0[2] * 0.013; c.beginPath(); c.moveTo(g0[0], g0[1]); c.lineTo(g1[0], g1[1]); c.stroke();
   const t = 0.62; c.strokeStyle = '#1b1f22'; c.lineWidth = g0[2] * 0.03; c.beginPath(); c.moveTo(g0[0] + (g1[0] - g0[0]) * t, g0[1] + (g1[1] - g0[1]) * t); c.lineTo(g1[0], g1[1]); c.stroke();
@@ -929,7 +979,7 @@ function stepRoll(dt) {
   if ((s.over || s.lip) && !q.hop && q.t >= s.pass * STEP) { q.hop = true; q.hopT = 0; noise(1000, 5, 0.06, 0, 0.9); }
   if (q.hop) { q.hopT += dt; q.z = Math.max(0, 0.5 * q.hopT - 3 * q.hopT ** 2); }
   if (q.t < s.end * STEP - 1e-6) return;
-  if (s.holed) { q.drop = 0.01; const k = streakOf(G.results) + 1, p = P(0, G.dist); sndHole(k); burst(p[0], p[1], 70 + 30 * Math.min(5, k)); }
+  if (s.holed) { q.drop = 0.01; const k = streakOf(G.results) + 1, p = PG(0, G.dist); sndHole(k); burst(p[0], p[1], 70 + 30 * Math.min(5, k)); }
   else settle();
 }
 function drawOverlay() {
@@ -956,13 +1006,14 @@ function frame(now) {
   if (G.sl && !G.roll) drawFlow(t);
   if (!G.roll) {
     const k = -G.aim / G.dist;
-    for (let m = 0.5; m < G.dist - 0.2; m += 0.5) { const [x, y, s] = P(k * m, m), big = m % 1 === 0; c.fillStyle = big ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x, y, s * (big ? 0.022 : 0.012) + 0.6, s * (big ? 0.01 : 0.006) + 0.4, 0, 0, 7); c.fill(); }
-    if (G.sl) { const [x, y, s] = P(-G.aim, G.dist), w = Math.max(9, s * 0.1); c.lineWidth = 2.5; c.strokeStyle = PCOL[G.p]; c.beginPath(); c.ellipse(x, y, w, w * 0.45, 0, 0, 7); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, w + 2, w * 0.45 + 2, 0, 0, 7); c.stroke();
+    for (let m = 0.5; m < G.dist - 0.2; m += 0.5) { const [x, y, s] = PG(k * m, m), big = m % 1 === 0; c.fillStyle = big ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x, y, s * (big ? 0.022 : 0.012) + 0.6, s * (big ? 0.01 : 0.006) + 0.4, 0, 0, 7); c.fill(); }
+    if (G.sl) { const [x, y, s] = PG(-G.aim, G.dist), w = Math.max(9, s * 0.1); c.lineWidth = 2.5; c.strokeStyle = PCOL[G.p]; c.beginPath(); c.ellipse(x, y, w, w * 0.45, 0, 0, 7); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, w + 2, w * 0.45 + 2, 0, 0, 7); c.stroke();
       if (Math.abs(G.aim) >= 0.025) { const q = aimText(G.aim); c.font = '700 13px system-ui'; const tw = c.measureText(q).width + 16, l = Math.max(6, Math.min(W - tw - 6, G.aim > 0 ? x - tw - w - 6 : x + w + 6)); c.fillStyle = 'rgba(14,40,24,.8)'; c.fillRect(l, y - 11, tw, 22); c.fillStyle = '#fff'; c.fillText(q, l + 8, y + 4.5); } }
   } else if (G.roll.d > 0.02) {
-    const s = G.shot, n = Math.floor(Math.min(s.end, G.roll.t / STEP)), pts = []; for (let i = 0; i <= n; i += 3) pts.push(P(s.path[i][0], s.path[i][1])); const b = ballPos(); pts.push(P(b[0], b[1]));
+    const s = G.shot, n = Math.floor(Math.min(s.end, G.roll.t / STEP)), pts = []; for (let i = 0; i <= n; i += 3) pts.push(PG(s.path[i][0], s.path[i][1])); const b = ballPos(); pts.push(PG(b[0], b[1]));
     c.fillStyle = 'rgba(255,255,255,.3)'; poly(c, [...pts.map(p => [p[0] - p[2] * 0.016, p[1]]), ...pts.reverse().map(p => [p[0] + p[2] * 0.016, p[1]])]); c.fill();
   }
+  if (G.sl && G.phase === 'done' && !G.shot.holed && !hideIdeal()) drawIdeal();
   drawGhost();
   if (ballPos()[1] > G.dist && !(G.roll && G.roll.drop)) { drawBall(); drawFlag(t); } else { drawFlag(t); drawBall(); }
   drawPutter();
@@ -1078,7 +1129,7 @@ $('bCsv').onclick = async () => {
   catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
 };
 renderLog();
-addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; if (cfg.slope !== 0) cfg.slope = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
+addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; if (![0, 1, 2].includes(cfg.slope)) cfg.slope = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
