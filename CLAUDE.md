@@ -12,5 +12,8 @@
 - Neue Funktionen bekommen einen Testfall in `tests/faelle.js`.
 - Die Sensoren sind simuliert. Das Verhalten auf einem echten iPhone prüfen die Tests nicht.
 
+## Texte
+- Das Spiel gibt es auf Deutsch und Englisch. Jeder sichtbare Text läuft über `T` und braucht einen Eintrag im Wörterbuch `EN`. Der Testfall `sprache` meldet fehlende Übersetzungen.
+
 ## Daten der Spieler
 - Bestwerte, Namen und Kalibrierung liegen im `localStorage` (Schlüssel `putt-…`) und müssen Updates überstehen. Geht das nicht, vorher fragen.

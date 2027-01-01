@@ -56,6 +56,8 @@
     background:linear-gradient(#ffd866,#f0ac1f); box-shadow:0 5px 0 #b87a0c,0 12px 24px rgba(8,28,16,.3); }
   .gold:active { transform:translateY(4px); box-shadow:0 1px 0 #b87a0c; }
   #vStart { overflow:auto; } #vStart > * { flex-shrink:0; }
+  .flag { flex:none !important; width:56px; height:44px; min-height:44px; padding:7px 8px; border:0; border-radius:12px; background:rgba(253,248,234,.92); box-shadow:0 3px 12px rgba(8,28,16,.3); } .flag svg { display:block; width:40px; height:30px; margin:0; border-radius:4px; }
+  #vStart .flag { position:absolute; z-index:2; top:8px; right:10px; background:none; box-shadow:none; } #vStart summary { margin-right:64px; } #vStart .flag svg { height:30px; margin:0; }
   #vStart h1 { margin:auto 0; text-align:center; color:#fff; font-size:38px; line-height:1; padding:14px 0; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(8,40,20,.55); }
   #vStart .paper { padding:16px 18px 20px; } #vStart ol { margin:6px 0 10px; } #vStart .dim { color:#52665a; } #vStart .bad { color:#a4341a; }
   #vStart svg { display:block; margin:0 auto; height:78px; } #vStart li { font-size:15px; margin:4px 0; } .rock { transform-origin:80px 8px; animation:rock 2.4s ease-in-out infinite; }
@@ -116,7 +118,8 @@
 
 <section id="vStart">
   <h1>Putting-Trainer</h1>
-  <div class="paper">
+  <div class="paper" style="position:relative">
+    <button class="flag" data-flag></button>
     <details id="how"><summary>So funktioniert’s</summary>
     <svg viewBox="0 0 160 92" role="img" aria-label="iPhone schwingt wie ein Pendel"><path d="M28 78Q80 100 132 78" fill="none" stroke="#c9bf9f" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
       <g class="rock"><rect x="62" y="12" width="36" height="66" rx="8" fill="#14291d"/><rect x="66" y="18" width="28" height="54" rx="4" fill="#5fb265"/><path d="M80 62V30l12 6-12 6" fill="#ffc93c" stroke="#fff" stroke-width="2"/></g></svg>
@@ -137,12 +140,12 @@
   <p id="sensorMsg" class="bad" role="alert" hidden style="position:fixed;z-index:3;left:14px;right:14px;top:45%;padding:14px;border-radius:14px;background:#3a1a10"></p>
 
   <section id="vTest" hidden>
-    <button id="tabGame">‹ Zurück zum Spiel</button>
+    <div class="row" style="justify-content:space-between;align-items:center"><button id="tabGame">‹ Zurück zum Spiel</button><button class="flag" data-flag></button></div>
     <div class="card">
       <div id="status" role="status"></div>
       <p><button class="main" id="bTest">Testschlag starten</button></p>
       <canvas id="chart" height="150"></canvas>
-      <div class="dim"><span style="color:var(--accent)">━</span> Drehrate gesamt &nbsp; <span style="color:var(--blue)">━</span> um die Längsachse &nbsp; (5 s)</div>
+      <div class="dim"><span style="color:var(--accent)">━</span> Drehrate gesamt &nbsp; <span style="color:var(--blue)">━</span> um die Längsachse (5 s)</div>
     </div>
     <div class="card">
       <h2>Rohwerte</h2>
@@ -227,8 +230,267 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const fmt = (n, d = 1) => n == null || !isFinite(n) ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (n, d = 1) => n == null || !isFinite(n) ? '–' : n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const RAD = Math.PI / 180;
+/* ---------- Sprache ---------- */
+// Deutsch steht direkt im Code, Englisch im Wörterbuch. T übersetzt Texte und Vorlagen: aus einer Vorlage wird der Schlüssel „Loch {}: {}“.
+// Im Englischen dürfen Platzhalter mit {0}, {1} … umgestellt werden.
+const EN = {
+  "Putting-Trainer": "Putting Trainer",
+  "So funktioniert’s": "How it works",
+  "iPhone schwingt wie ein Pendel": "iPhone swinging like a pendulum",
+  "Display nach oben": "Screen facing up",
+  ", Oberkante vom Körper weg, mit beiden Händen halten.": ", top edge pointing away from you, held with both hands.",
+  "Putt starten und ruhig halten. Nach 3 Sekunden kommt der Startton.": "Start the putt and hold still. The start tone plays after 3 seconds.",
+  "Vom Loch weg ausholen und gleichmäßig durchschwingen. Gut festhalten und auf freien Platz achten.": "Swing back away from the hole, then follow through smoothly. Hold on tight and make sure you have space.",
+  "Bei Gefälle und Wellen vorhalten: Ziel per Wischen oder mit ‹ › verschieben, dann normal geradeaus schlagen.": "Allow for the break on slopes and waves: move your aim by swiping or with ‹ ›, then putt straight as usual.",
+  "Anzahl Spieler": "Number of players",
+  "1 Spieler": "1 player",
+  "2 Spieler": "2 players",
+  "Anzahl Löcher": "Number of holes",
+  "18 Löcher": "18 holes",
+  "Schwierigkeit": "Difficulty",
+  "Leicht": "Easy",
+  "Mittel": "Medium",
+  "Profi": "Pro",
+  "Gefälle": "Slope",
+  "Eben": "Flat",
+  "Wellen": "Waves",
+  "Los geht’s": "Let’s go",
+  "Safari fragt gleich nach den Bewegungssensoren. Bitte erlauben.": "Safari will ask for access to the motion sensors. Please allow it.",
+  "‹ Zurück zum Spiel": "‹ Back to the game",
+  "Testschlag starten": "Start test stroke",
+  "Drehrate gesamt": "Total rotation rate",
+  "um die Längsachse (5 s)": "around the long axis (5 s)",
+  "Rohwerte": "Raw values",
+  "Letzte Schwünge": "Recent strokes",
+  "Rück °": "Back °",
+  "Tempo °/s": "Speed °/s",
+  "Dreh °": "Twist °",
+  "Länge m": "Length m",
+  "Richtung": "Direction",
+  "Löcher und Schwierigkeit": "Holes and difficulty",
+  "Werte gelten für": "Settings apply to",
+  "Schlagrichtung, Länge und Richtungs-Nullpunkt hat jeder Spieler für sich. Testschläge zählen für den gewählten Spieler.": "Each player has their own stroke side, length and direction zero. Test strokes count for the selected player.",
+  "Schlagrichtung": "Stroke side",
+  "Rechtshändig": "Right-handed",
+  "Linkshändig": "Left-handed",
+  "Kalibrieren": "Calibration",
+  "Geführt kalibrieren (5 Schläge)": "Guided calibration (5 strokes)",
+  "Mindestens 3 Schwünge machen, als läge das Loch in der Referenzdistanz. Dann übernehmen. Gerechnet wird mit dem Median der letzten 5 Schwünge.": "Make at least 3 strokes as if the hole were at the reference distance, then apply. The median of the last 5 strokes is used.",
+  "Länge übernehmen": "Apply length",
+  "Richtung nullen": "Zero direction",
+  "Schwellenwerte": "Thresholds",
+  "Zurücksetzen": "Reset",
+  "CSV kopieren": "Copy CSV",
+  "CSV: Rohdaten rund um den letzten Schwung, dazu Protokoll und Einstellungen.": "CSV: raw data around the last stroke, plus log and settings.",
+  "Putt": "Putt",
+  "Distanz": "Distance",
+  "Punkte": "Points",
+  "Einstellungen und Testansicht": "Settings and test view",
+  "Scorekarte": "Scorecard",
+  "Karte": "Card",
+  "zu kurz": "too short",
+  "zu lang": "too long",
+  "links": "left",
+  "rechts": "right",
+  "Weiter links zielen": "Aim further left",
+  "Weiter rechts zielen": "Aim further right",
+  "Neue Runde": "New round",
+  "Kalibrierung": "Calibration",
+  "Zurück zum Putt": "Back to the putt",
+  "Ruhe: maximale Drehrate": "Hold still: max. rotation rate",
+  "Ruhe: Dauer vor dem Startton": "Hold still: time before start tone",
+  "Rückschwung mindestens": "Minimum backswing",
+  "Rückschwung höchstens": "Maximum backswing",
+  "Tempo im Treffpunkt mindestens": "Minimum speed at impact",
+  "Länge bei 100 °/s": "Length at 100 °/s",
+  "Richtungs-Nullpunkt": "Direction zero",
+  "Referenzdistanz": "Reference distance",
+  "Großes Loch, Verdrehen zählt kaum.": "Large hole, face twist hardly matters.",
+  "Größeres Loch, Verdrehen zählt halb.": "Larger hole, face twist counts half.",
+  "Echte Lochgröße, Verdrehen zählt voll.": "Real hole size, face twist counts fully.",
+  "Sanfte Wellen mit Ziel-Tipp.": "Gentle waves with aiming tip.",
+  "Wellen mit Angabe in Prozent.": "Waves shown in percent.",
+  "Starke Wellen, lies sie am Grün ab.": "Strong waves, read them on the green.",
+  "Sanftes Gefälle mit Ziel-Tipp.": "Gentle slope with aiming tip.",
+  "Gefälle mit Angabe in Prozent.": "Slope shown in percent.",
+  "Starkes Gefälle, lies es am Grün ab.": "Strong slope, read it on the green.",
+  "Halbinsel-Grün am Abhang": "Peninsula green, steep drops",
+  "Plateau über einer Wand aus Sand": "Plateau above a wall of sand",
+  "Par 3 im Sand, Bunker links": "Par 3 in the sand, bunker left",
+  "Lichtung im Kiefernwald": "Clearing in the pine forest",
+  "Hoch über Tal und Wasser": "High above valley and water",
+  "Bunker rechts, Wald links": "Bunker right, trees left",
+  "Hell’s Half Acre, Sand überall": "Hell’s Half Acre, sand everywhere",
+  "Das Loch mit zwei Grüns": "The hole with two greens",
+  "Zwei Grüns am Abhang": "Two greens above the drop",
+  "Vorsicht, Topfbunker!": "Watch out, pot bunker!",
+  "Erhöhtes Grün in einem kleinen Tal": "Raised green in a little valley",
+  "Langer Bunker am Waldrand": "Long bunker along the trees",
+  "Offener Sand zur Linken": "Open sand on the left",
+  "Inselgrün im See": "Island green in the lake",
+  "Der Wald rückt eng heran": "The trees close in",
+  "Der See lauert rechts": "The lake lurks on the right",
+  "Erhöhtes Grün im Sand": "Raised green in the sand",
+  "Finale mit Wasser und Bunkern": "Finale with water and bunkers",
+  "Spieler {}": "Player {}",
+  "Loch {}: {}": "Hole {}: {}",
+  "{} ist dran": "{} to putt",
+  ", gleiche Distanz": ", same distance",
+  ". Serie {}, nächster +{}": ". Streak {}, next +{}",
+  "Putt starten": "Start putt",
+  "Abbrechen": "Cancel",
+  "Ball rollt …": "Ball rolling …",
+  "Ergebnis anzeigen": "Show result",
+  "Weiter an {}": "Pass to {}",
+  "Nächster Putt": "Next putt",
+  "Serie {} · nächster +{}": "Streak {} · next +{}",
+  "Nächster Treffer +{}": "Next hole-out +{}",
+  "Lochmitte": "dead center",
+  "{} cm {}": "{} cm {}",
+  "Tipp: Ziel {}, schlag wie {} m": "Tip: aim {}, hit it like {} m",
+  "Lies die Wellen am Grün": "Read the waves on the green",
+  "Lies das Gefälle am Grün": "Read the slope on the green",
+  "gerade": "straight",
+  "{} % {}": "{}% {}",
+  "{} % nach {}": "{}% to the {}",
+  "Erst {}, dann {}": "First {}, then {}",
+  "bergab": "downhill",
+  "bergauf": "uphill",
+  "kurz": "short",
+  "lang": "long",
+  "{} in Folge!": "{} in a row!",
+  "Gelocht!": "Holed!",
+  "Zu schnell fürs Loch": "Too fast for the hole",
+  "Am Rand vorbei!": "Lipped out!",
+  "Ganz knapp!": "So close!",
+  "Links vorbei": "Missed left",
+  "Rechts vorbei": "Missed right",
+  "Zu kurz": "Too short",
+  "Zu lang": "Too long",
+  "100 Punkte + {} Serienbonus. ": "100 points + {} streak bonus. ",
+  "{} m zu {}, {}": "{} m too {}, {}",
+  "Tempo {} °/s": "Speed {} °/s",
+  ", Ziel {}. Auflösung nach dem zweiten Putt.": ", aim {}. Solution after the second putt.",
+  ", ideal etwa {}.": ", ideal about {}.",
+  " Ziel {}, ideal {}.": " Aim {}, ideal {}.",
+  "Bilanz: {} {} : {} {}": "Head to head: {} {} : {} {}",
+  ", {} unentschieden": ", {} tied",
+  "Noch kein beendetes Duell mit diesen Namen.": "No finished duel with these names yet.",
+  "Unentschieden!": "It’s a tie!",
+  "{} gewinnt!": "{} wins!",
+  "mit {} Punkten Vorsprung · ": "by {} points · ",
+  "{}, {} Löcher": "{}, {} holes",
+  "gelocht": "holed",
+  "daneben": "missed",
+  "Ø Rest": "Avg. left",
+  "beste Serie": "best streak",
+  "Bestwert": "Best",
+  "Trefferbild": "Shot pattern",
+  "Neuer Bestwert!": "New best score!",
+  "Weltklasse-Runde!": "World-class round!",
+  "Starke Runde!": "Great round!",
+  "Ordentliche Runde": "Solid round",
+  "Runde beendet": "Round finished",
+  "Punkte · {}, {} Löcher": "Points · {}, {} holes",
+  " · {} mehr als bisher": " · {} more than before",
+  "{} Punkte": "{} points",
+  "Gelb: gelocht, mit Serienbonus. Distanz in Metern.": "Yellow: holed, including streak bonus. Distance in meters.",
+  "Putt {} ({} m): ": "Putt {} ({} m): ",
+  ", außerhalb des Bilds": ", outside the chart",
+  "Deine Länge passt im Schnitt.": "Your length is right on average.",
+  "Im Schnitt {} m zu {}.": "On average {} m too {}.",
+  "Tendenz {} m nach {}.": "Tendency: {} m to the {}.",
+  "In der Richtung keine Tendenz.": "No directional tendency.",
+  "Lage der Bälle zum Loch": "Ball positions relative to the hole",
+  "Punkt antippen für Details.": "Tap a dot for details.",
+  "Letzte Runden · {}, {} Löcher, {}": "Recent rounds · {}, {} holes, {}",
+  "eben": "flat",
+  "mit Gefälle": "slope",
+  "mit Wellen": "waves",
+  "Noch keine Runde beendet. Nach {} Putts erscheint hier dein Verlauf.": "No finished round yet. Your history appears here after {} putts.",
+  "{}: {} Punkte, {} gelocht": "{}: {} points, {} holed",
+  "Runde": "round",
+  "Runden": "rounds",
+  "Bestwert {} Punkte aus {} {}": "Best {} points from {} {}",
+  "Punkte der letzten Runden": "Points in recent rounds",
+  "Älteste links, neueste rechts. Balken antippen für Details.": "Oldest left, newest right. Tap a bar for details.",
+  "Name Spieler {}": "Name of player {}",
+  "Schlaghand wechseln": "Switch hand",
+  "Start in {} …": "Starting in {} …",
+  "Ruhig halten …": "Hold still …",
+  "Ruhig halten": "Hold still",
+  "Display nach oben drehen": "Turn the screen to face up",
+  "Bereit für den nächsten Testschlag": "Ready for the next test stroke",
+  "Jetzt schwingen": "Swing now",
+  "Schwung läuft …": "Swinging …",
+  "Jetzt!": "Now!",
+  "Kein Schwung erkannt": "No stroke detected",
+  "Noch kein Schwung erkannt": "No stroke detected yet",
+  "Zuerst vom Loch weg ausholen": "Swing back away from the hole first",
+  "Rückschwung über {}°, kürzer ausholen": "Backswing over {}°, take it back shorter",
+  "Zu langsam im Treffpunkt ({} °/s)": "Too slow at impact ({} °/s)",
+  "Vor dem Treffpunkt abgebremst ({} auf {} °/s), durchschwingen": "Slowed down before impact ({} to {} °/s), follow through",
+  "Durchschwung fehlt: Ansprechposition nicht erreicht": "No follow-through: did not return to the ball",
+  "Schwung dauert länger als 5 s": "Stroke takes longer than 5 s",
+  "Unterbrochen": "Interrupted",
+  "Ruhe {}": "Still {}",
+  "Beschl. x/y/z m/s²": "Accel. x/y/z m/s²",
+  "mit Schwerkraft": "with gravity",
+  "Drehrate α/β/γ °/s": "Rotation α/β/γ °/s",
+  "Lage α/β/γ °": "Orientation α/β/γ °",
+  "{} Hz · Display-Neigung {}° · Pendel {}° · Drehung {}° · Achsen {} {}": "{} Hz · screen tilt {}° · pendulum {}° · twist {}° · axes {} {}",
+  "(bestätigt)": "(confirmed)",
+  "(noch nicht geprüft)": "(not checked yet)",
+  ". Zählt nicht, gleich nochmal.": ". Doesn’t count, try again.",
+  "Verworfen: ": "Rejected: ",
+  " für {}": " for {}",
+  "Fertig kalibriert": "Calibration done",
+  "Kurz einstellen{}": "Quick setup{}",
+  "Deine Schläge waren sehr unterschiedlich kräftig. Besser noch einmal. ": "Your strokes varied a lot in strength. Better try again. ",
+  "Dein Tempo für 5 m: {} °/s. ": "Your speed for 5 m: {} °/s. ",
+  "Deine Schlagfläche trifft gerade.": "Your putter face is square.",
+  "Deine Schlagfläche steht im Schnitt {}° nach {}, das Spiel gleicht das aus.": "Your putter face points {}° to the {} on average. The game corrects for it.",
+  "5 m sitzen!": "5 m dialed in!",
+  "Übernehmen": "Apply",
+  "Nochmal von vorn": "Start over",
+  "5 Schläge auf ein gedachtes Loch in 5 m (etwa 5 große Schritte). Display nach oben, mit beiden Händen gut festhalten. Das Loch liegt {} von dir.": "5 strokes at an imaginary hole 5 m away (about 5 big steps). Screen facing up, hold on tight with both hands. The hole is on your {}.",
+  "Schlag {} erfasst": "Stroke {} recorded",
+  "Noch kein Schlag": "No stroke yet",
+  "Schlag {} starten": "Start stroke {}",
+  "Zurück": "Back",
+  "Überspringen": "Skip",
+  "Die Sensoren funktionieren nur über HTTPS. Bitte die Seite über eine https://-Adresse öffnen.": "The sensors only work over HTTPS. Please open the page via an https:// address.",
+  "Dieser Browser liefert keine Bewegungsdaten.": "This browser does not provide motion data.",
+  "Freigabe abgelehnt. Safari vollständig schließen, die Seite neu öffnen und „Erlauben“ wählen.": "Access denied. Close Safari completely, reopen the page and choose “Allow”.",
+  "Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.": "No sensor data. Please open on an iPhone in Safari.",
+  "Abgebrochen. Zählt nicht.": "Canceled. Doesn’t count.",
+  "Mit dieser Änderung beginnt die Runde von vorn. Wechseln?": "This change restarts the round. Continue?",
+  "Länge: {} °/s entsprechen jetzt {} m.": "Length: {} °/s now equals {} m.",
+  " Der Wert liegt am Rand des Einstellbereichs.": " The value is at the limit of the range.",
+  "Richtungs-Nullpunkt: {}°.": "Direction zero: {}°.",
+  "Loch liegt links von dir: nach rechts ausholen, nach links schlagen.": "The hole is on your left: swing back to the right, putt to the left.",
+  "Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.": "The hole is on your right: swing back to the left, putt to the right.",
+  "Kopiert. Einfach in den Chat einfügen.": "Copied. Just paste it into the chat.",
+  "Automatisch kopieren ging nicht: Text unten markieren und kopieren.": "Automatic copying failed: select and copy the text below.",
+};
+let lang = (() => { let l; try { l = localStorage.getItem('putt-lang'); } catch {} return l === 'de' || l === 'en' ? l : /^de/i.test(navigator.language || '') ? 'de' : 'en'; })();
+const T = (s, ...v) => { const de = Array.isArray(s) ? s.join('{}') : s; let i = 0; return (lang === 'en' && EN[de] || de).replace(/\{(\d?)\}/g, (_, k) => v[k ? +k : i++]); };
+const fixed = [];   // feste Texte der Seite: [Setzer, deutscher Text]
+for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); w.nextNode();) { const n = w.currentNode, de = n.data.trim(), raw = n.data; if (EN[de]) fixed.push([t => { n.data = raw.replace(de, () => t); }, de]); }
+document.querySelectorAll('[aria-label]').forEach(e => { const de = e.getAttribute('aria-label'); if (EN[de]) fixed.push([t => e.setAttribute('aria-label', t), de]); });
+const FLAGS = { de: '<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M0 0h40v10H0z" fill="#111"/><path d="M0 10h40v10H0z" fill="#d00"/><path d="M0 20h40v10H0z" fill="#ffce00"/></svg>',
+  en: '<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M0 0h40v30H0z" fill="#012169"/><path d="M0 0l40 30M40 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l40 30M40 0L0 30" stroke="#c8102e" stroke-width="2.4"/><path d="M20 0v30M0 15h40" stroke="#fff" stroke-width="10"/><path d="M20 0v30M0 15h40" stroke="#c8102e" stroke-width="6"/></svg>' };
+function applyLang() {
+  document.documentElement.lang = lang; document.title = T('Putting-Trainer'); for (const [set, de] of fixed) set(T(de));
+  document.querySelectorAll('[data-flag]').forEach(b => { b.innerHTML = FLAGS[lang]; b.setAttribute('aria-label', lang === 'de' ? 'Sprache: Deutsch. Switch to English' : 'Language: English. Auf Deutsch umstellen'); });
+  players.forEach((p, i) => { if (canon(p.name) === `Spieler ${i + 1}`) p.name = T`Spieler ${i + 1}`; });
+  for (const id of ['reject', 'calMsg', 'startMsg']) $(id).textContent = '';
+  setLevel(cfg.level); setHand(cfg.hand); refresh();
+  if (G.phase === 'done') renderCard(); else if (G.phase === 'idle') turnText();
+  renderGame();
+}
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 /* ---------- Einstellungen (Startwerte aus 5 gemessenen Schlägen auf gedachte 5 m) ---------- */
@@ -259,6 +521,7 @@ try {
 // Spieler: Name und persönliche Werte. cfg enthält immer die Werte des Spielers, der gerade dran ist.
 const OWN = ['hand', 'gain', 'offset'], own = o => Object.fromEntries(OWN.map(k => [k, o[k]])), PCOL = ['#e2402f', '#2a78d6'];
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const canon = n => String(n).replace(/^Player ([12])$/, 'Spieler $1');   // Standardnamen gelten in beiden Sprachen als derselbe Spieler
 let cur = 0, players = [{ name: 'Spieler 1', ...own(cfg) }, { name: 'Spieler 2', ...own(defaults()) }];
 try {
   const a = JSON.parse(localStorage.getItem('putt-players') || '[]');
@@ -271,9 +534,9 @@ const save = () => { Object.assign(players[cur], own(cfg)); try { localStorage.s
 function slider(def, box) {
   const [key, label, unit, min, max, step, , dec] = def;
   const el = document.createElement('label'); el.className = 'set'; el.style.display = 'block';
-  el.innerHTML = `<div><span>${label}</span><output></output></div><input type="range" min="${min}" max="${max}" step="${step}">`;
+  el.innerHTML = `<div><span></span><output></output></div><input type="range" min="${min}" max="${max}" step="${step}">`;
   const inp = el.querySelector('input'), out = el.querySelector('output');
-  const show = () => { inp.value = cfg[key]; out.textContent = fmt(cfg[key], dec) + ' ' + unit; };
+  const show = () => { el.querySelector('span').textContent = T(label); inp.value = cfg[key]; out.textContent = fmt(cfg[key], dec) + ' ' + unit; };
   inp.oninput = () => { cfg[key] = +inp.value; show(); save(); renderLog(); };
   box.append(el); show(); return show;
 }
@@ -384,8 +647,8 @@ const det = {
   arm() { this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; this.count = 4; this.startAt = S.t + 3000; },
   flat() { return S.up && S.up[2] > 0.5; },   // Display nach oben, bis 60° Neigung
   text() {
-    if (this.state === 'ruhe') return S.t < this.startAt ? `Start in ${Math.max(1, Math.min(3, this.count))} …` : this.flat() ? 'Ruhig halten …' : 'Display nach oben drehen';
-    return { aus: 'Bereit für den nächsten Testschlag', bereit: 'Jetzt schwingen', schwung: 'Schwung läuft …' }[this.state];
+    if (this.state === 'ruhe') return S.t < this.startAt ? T`Start in ${Math.max(1, Math.min(3, this.count))} …` : this.flat() ? T('Ruhig halten …') : T('Display nach oben drehen');
+    return { aus: T('Bereit für den nächsten Testschlag'), bereit: T('Jetzt schwingen'), schwung: T('Schwung läuft …') }[this.state];
   },
   disarm() { this.state = 'aus'; },
   anchor(t) { this.q = [1, 0, 0, 0]; this.u0 = S.up; this.a = null; this.max = this.ampMax = this.peak = this.theta = this.face = 0; this.trail = []; this.t0 = t; },
@@ -395,7 +658,7 @@ const det = {
     const still = Math.hypot(...w) < cfg.still;
     this.stillT = still ? this.stillT + dt * 1000 : 0;
     const posture = this.flat();
-    if (this.state !== 'schwung' && t > this.startAt + 15000) return this.reject('Kein Schwung erkannt');
+    if (this.state !== 'schwung' && t > this.startAt + 15000) return this.reject(T('Kein Schwung erkannt'));
     if (this.state === 'ruhe') {
       if (!posture) this.stillT = 0;
       const c = Math.ceil((this.startAt - t) / 1000);
@@ -439,25 +702,25 @@ const det = {
       else if (t - this.t0 > 4000) this.reset();
       return;
     }
-    if (this.towardHole(this.a)) return this.reject('Zuerst vom Loch weg ausholen');
-    if (this.max > cfg.maxBack) return this.reject(`Rückschwung über ${fmt(cfg.maxBack, 0)}°, kürzer ausholen`);
+    if (this.towardHole(this.a)) return this.reject(T('Zuerst vom Loch weg ausholen'));
+    if (this.max > cfg.maxBack) return this.reject(T`Rückschwung über ${fmt(cfg.maxBack, 0)}°, kürzer ausholen`);
     if (prev && prev.th > 0 && this.theta <= 0) {
       const f = prev.th / (prev.th - this.theta);
       const face = prev.f + f * (this.face - prev.f);
-      if (speed < cfg.minSpeed) return this.reject(`Zu langsam im Treffpunkt (${fmt(speed, 0)} °/s)`);
-      if (speed < 0.5 * this.peak) return this.reject(`Vor dem Treffpunkt abgebremst (${fmt(this.peak, 0)} auf ${fmt(speed, 0)} °/s), durchschwingen`);
+      if (speed < cfg.minSpeed) return this.reject(T`Zu langsam im Treffpunkt (${fmt(speed, 0)} °/s)`);
+      if (speed < 0.5 * this.peak) return this.reject(T`Vor dem Treffpunkt abgebremst (${fmt(this.peak, 0)} auf ${fmt(speed, 0)} °/s), durchschwingen`);
       const hit = { t, back: this.max, speed, face, tBack: this.tPeak - this.t0, tFwd: t - this.tPeak };
       this.disarm(); sndHit();
       if (this.onHit) this.onHit(hit);
       return;
     }
-    if (this.stillT > 900) return this.reject('Durchschwung fehlt: Ansprechposition nicht erreicht');
-    if (t - this.t0 > 5000) return this.reject('Schwung dauert länger als 5 s');
+    if (this.stillT > 900) return this.reject(T('Durchschwung fehlt: Ansprechposition nicht erreicht'));
+    if (t - this.t0 > 5000) return this.reject(T('Schwung dauert länger als 5 s'));
   }
 };
 // Rolllänge ~ Tempo², Richtung in Grad (+ = links)
 const roll = h => ({ len: cfg.gain * (h.speed / 100) ** 2, dir: (h.face - cfg.offset) * cfg.dirGain });
-const side = (x, unit, dec = 1) => Math.abs(x) < 0.5 * 10 ** -dec ? 'gerade' : `${fmt(Math.abs(x), dec)}${unit} ${x > 0 ? 'links' : 'rechts'}`;
+const side = (x, unit, dec = 1) => Math.abs(x) < 0.5 * 10 ** -dec ? T('gerade') : `${fmt(Math.abs(x), dec)}${unit} ${x > 0 ? T('links') : T('rechts')}`;
 
 /* ---------- Testansicht ---------- */
 const swings = []; let snapshot = null;
@@ -469,18 +732,18 @@ function testHit(h) {
 function renderLog() {
   $('log').innerHTML = swings.slice(0, 5).map(h => { const r = roll(h);
     return `<tr><td>${fmt(h.back, 0)}</td><td>${fmt(h.speed, 0)}</td><td>${fmt(h.face)}</td><td>${fmt(r.len)}</td><td>${side(r.dir, '°')}</td></tr>`; }).join('')
-    || '<tr><td colspan="5" class="dim">Noch kein Schwung erkannt</td></tr>';
+    || '<tr><td colspan="5" class="dim">' + T('Noch kein Schwung erkannt') + '</td></tr>';
   $('bCalLen').disabled = $('bCalDir').disabled = swings.length < 3;
 }
 function renderTest() {
-  const row = (n, o, k, d = 1) => `<tr><td>${n}</td>${k.map(x => `<td>${fmt(o && o[x], d)}</td>`).join('')}</tr>`;
+  const row = (n, o, k, d = 1) => `<tr><td>${T(n)}</td>${k.map(x => `<td>${fmt(o && o[x], d)}</td>`).join('')}</tr>`;
   const xyz = ['x', 'y', 'z'], abg = ['alpha', 'beta', 'gamma'];
   $('raw').innerHTML = row('Beschl. x/y/z m/s²', S.acc, xyz, 2) + row('mit Schwerkraft', S.accG, xyz, 2)
     + row('Drehrate α/β/γ °/s', S.rot, abg) + row('Lage α/β/γ °', S.ori, abg);
   const tilt = S.up ? Math.acos(Math.max(-1, Math.min(1, S.up[2]))) / RAD : null;
-  $('derived').textContent = `${fmt(S.hz, 0)} Hz · Display-Neigung ${fmt(tilt, 0)}° · Pendel ${fmt(det.theta)}° · Drehung ${fmt(det.face)}° · Achsen ${axis.name}${axis.sure ? ' (bestätigt)' : ' (noch nicht geprüft)'}`;
+  $('derived').textContent = T`${fmt(S.hz, 0)} Hz · Display-Neigung ${fmt(tilt, 0)}° · Pendel ${fmt(det.theta)}° · Drehung ${fmt(det.face)}° · Achsen ${axis.name} ${axis.sure ? T('(bestätigt)') : T('(noch nicht geprüft)')}`;
   $('status').textContent = det.text();
-  $('bTest').textContent = det.state === 'aus' ? 'Testschlag starten' : 'Abbrechen';
+  $('bTest').textContent = det.state === 'aus' ? T('Testschlag starten') : T('Abbrechen');
   drawChart();
 }
 function ctxOf(c, h) {
@@ -493,7 +756,7 @@ function drawChart() {
   const top = Math.max(50, ...data.map(s => s.mag)) * 1.1, lo = -top;
   const X = t => w - (now - t) / 5000 * w, Y = v => h - (v - lo) / (top - lo) * h;
   g.font = '11px system-ui'; g.lineWidth = 1;
-  for (const [v, c, l] of [[0, '#5d8a72', '0'], [cfg.still, '#b3c9ba', 'Ruhe ' + cfg.still]]) {
+  for (const [v, c, l] of [[0, '#5d8a72', '0'], [cfg.still, '#b3c9ba', T`Ruhe ${cfg.still}`]]) {
     g.strokeStyle = g.fillStyle = c; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(w, Y(v)); g.stroke();
     g.fillText(l, 2, v ? Y(v) - 4 : Y(v) + 12);
   }
@@ -539,19 +802,19 @@ function nextPutt() {
   if (!second) buildScene(); flyIn(); renderGame();
 }
 function turnText() {
-  const second = played() % 2 === 1, st = streakOf(G.results), hole = G.results.length, info = `Loch ${hole + 1}: ${HOLES[hole].t}`;
-  $('gStatus').textContent = G.pl === 2 ? `${players[G.p].name} ist dran` + (second ? ', gleiche Distanz' : '') + (st ? `. Serie ${st}, nächster +${bonusFor(st + 1)}` : '') + (G.sl ? '\n' + slopeText() : second ? '' : `\n${info}`) : info + (G.sl ? '\n' + slopeText() : '');
+  const second = played() % 2 === 1, st = streakOf(G.results), hole = G.results.length, info = T`Loch ${hole + 1}: ${T(HOLES[hole].t)}`;
+  $('gStatus').textContent = G.pl === 2 ? T`${players[G.p].name} ist dran` + (second ? T(', gleiche Distanz') : '') + (st ? T`. Serie ${st}, nächster +${bonusFor(st + 1)}` : '') + (G.sl ? '\n' + slopeText() : second ? '' : `\n${info}`) : info + (G.sl ? '\n' + slopeText() : '');
 }
 function renderGame() {
   const n = G.results.length, no = G.phase === 'done' ? n : n + 1, p = G.phase, b = $('bPutt');
   $('gNo').textContent = `${no}/${G.n}`; $('gDist').textContent = fmt(G.dist) + ' m';
-  b.textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: finished() ? 'Ergebnis anzeigen' : playerAt(played()) !== G.p ? `Weiter an ${players[1 - G.p].name}` : 'Nächster Putt' }[p];
+  b.textContent = { idle: T('Putt starten'), armed: T('Abbrechen'), rolling: T('Ball rollt …'), done: finished() ? T('Ergebnis anzeigen') : playerAt(played()) !== G.p ? T`Weiter an ${players[1 - G.p].name}` : T('Nächster Putt') }[p];
   b.disabled = p === 'rolling'; b.style.visibility = p === 'rolling' ? 'hidden' : ''; b.classList.toggle('cancel', p === 'armed');
   $('aimL').hidden = $('aimR').hidden = !(G.sl && p === 'idle');
   $('card').hidden = p !== 'done'; $('gStatus').hidden = p === 'done' || p === 'rolling';
-  const st = streakOf(G.results); $('streak').hidden = st < 1 || n >= G.n || G.pl === 2; $('streak').textContent = st > 1 ? `Serie ${st} · nächster +${bonusFor(st + 1)}` : `Nächster Treffer +${bonusFor(2)}`;
+  const st = streakOf(G.results); $('streak').hidden = st < 1 || n >= G.n || G.pl === 2; $('streak').textContent = st > 1 ? T`Serie ${st} · nächster +${bonusFor(st + 1)}` : T`Nächster Treffer +${bonusFor(2)}`;
   $('under').style.visibility = p === 'idle' || p === 'done' && G.pl === 2 ? '' : 'hidden';
-  $('bCard').textContent = G.pl === 2 ? 'Karte' : 'Scorekarte'; $('duel').hidden = G.pl !== 2;
+  $('bCard').textContent = G.pl === 2 ? T('Karte') : T('Scorekarte'); $('duel').hidden = G.pl !== 2;
   if (G.pl === 2) $('duel').innerHTML = players.map((q, i) => `<span class="${i === G.p ? 'on' : ''}"><i class="pdot" style="background:${PCOL[i]}"></i><em>${esc(q.name)}</em><b>${fmt(total(G.all[i]), 0)}</b></span>`).join('');
   $('dots').innerHTML = Array.from({ length: G.n }, (_, i) => { const r = G.results[i];
     return `<i class="${r ? (r.holed ? 'in' : r.pts >= 40 ? 'ok' : 'off') : i === n ? 'now' : ''}"></i>`; }).join('');
@@ -613,18 +876,18 @@ function evaluate(D, len, dirDeg, sl = { x: 0, y: 0 }) {
 }
 const hideIdeal = () => G.sl && G.pl === 2 && played() % 2 === 1;   // Duell: erst nach dem zweiten Putt auflösen
 const aimDeg = () => Math.atan(G.aim / G.dist) / RAD;
-const aimText = m => Math.abs(m) < 0.025 ? 'Lochmitte' : `${fmt(Math.abs(m) * 100, 0)} cm ${m > 0 ? 'links' : 'rechts'}`;
+const aimText = m => Math.abs(m) < 0.025 ? T('Lochmitte') : T`${fmt(Math.abs(m) * 100, 0)} cm ${m > 0 ? T('links') : T('rechts')}`;
 function slopeText() {
   const { x, y } = G.slope, i = G.ideal;
   if (!G.sl) return '';
-  if (G.level === 0) return `Tipp: Ziel ${aimText(Math.round(i.aim * 20) / 20)}, schlag wie ${fmt(Math.max(0.5, i.len - 0.4))} m`;
-  if (G.level === 2) return G.sl === 2 ? 'Lies die Wellen am Grün' : 'Lies das Gefälle am Grün';
+  if (G.level === 0) return T`Tipp: Ziel ${aimText(Math.round(i.aim * 20) / 20)}, schlag wie ${fmt(Math.max(0.5, i.len - 0.4))} m`;
+  if (G.level === 2) return G.sl === 2 ? T('Lies die Wellen am Grün') : T('Lies das Gefälle am Grün');
   if (G.slope.w) {
     const D = G.dist, avg = (a, b) => { let sx = 0, sy = 0; for (let i = 0; i < 20; i++) { const g = slopeAt(G.slope, 0, D * (a + (b - a) * (i + 0.5) / 20)); sx += g.x / 20; sy += g.y / 20; } return [sx, sy]; };
-    const side = v => Math.abs(v) < 0.0005 ? 'gerade' : `${fmt(Math.abs(v) * 100)} % ${v > 0 ? 'rechts' : 'links'}`, all = avg(0, 1)[1];
-    return `Erst ${side(avg(0, 0.5)[0])}, dann ${side(avg(0.5, 1)[0])}` + (Math.abs(all) >= 0.0005 ? `\n${fmt(Math.abs(all) * 100)} % ${all > 0 ? 'bergab' : 'bergauf'}` : '');
+    const side = v => Math.abs(v) < 0.0005 ? T('gerade') : T`${fmt(Math.abs(v) * 100)} % ${v > 0 ? T('rechts') : T('links')}`, all = avg(0, 1)[1];
+    return T`Erst ${side(avg(0, 0.5)[0])}, dann ${side(avg(0.5, 1)[0])}` + (Math.abs(all) >= 0.0005 ? '\n' + T`${fmt(Math.abs(all) * 100)} % ${all > 0 ? T('bergab') : T('bergauf')}` : '');
   }
-  return [Math.abs(x) >= 0.001 ? `${fmt(Math.abs(x) * 100)} % nach ${x > 0 ? 'rechts' : 'links'}` : '', Math.abs(y) >= 0.001 ? `${fmt(Math.abs(y) * 100)} % ${y > 0 ? 'bergab' : 'bergauf'}` : ''].filter(Boolean).join(' · ');
+  return [Math.abs(x) >= 0.001 ? T`${fmt(Math.abs(x) * 100)} % nach ${x > 0 ? T('rechts') : T('links')}` : '', Math.abs(y) >= 0.001 ? T`${fmt(Math.abs(y) * 100)} % ${y > 0 ? T('bergab') : T('bergauf')}` : ''].filter(Boolean).join(' · ');
 }
 function setAim(m) { const lim = Math.max(0.5, G.dist * 0.35); G.aim = Math.max(-lim, Math.min(lim, m)); }
 function gameHit(h) {
@@ -634,13 +897,16 @@ function gameHit(h) {
   G.roll = { t: 0, d: 0, drop: 0, hop: false };
   G.phase = 'rolling'; putter.follow = 0; renderGame();
 }
+function renderCard() {
+  const { s, dl, streak, bonus, ideal } = G.done;
+  $('cTitle').textContent = s.holed ? (streak > 1 ? T`${streak} in Folge!` : T('Gelocht!')) : s.over ? T('Zu schnell fürs Loch') : s.lip ? T('Am Rand vorbei!') : s.rest < 0.35 ? T('Ganz knapp!')
+    : Math.abs(s.lat) > Math.abs(dl) ? (s.lat > 0 ? T('Links vorbei') : T('Rechts vorbei')) : dl < 0 ? T('Zu kurz') : T('Zu lang');
+  $('cPts').textContent = '+' + (s.pts + bonus);
+  $('cText').textContent = (s.holed ? (bonus ? T`100 Punkte + ${bonus} Serienbonus. ` : '') : T`${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? T('kurz') : T('lang')}, ${side(s.lat, ' m', 2)}` + '. ') + T`Tempo ${fmt(s.speed, 0)} °/s` + (hideIdeal() ? T`, Ziel ${aimText(s.aim)}. Auflösung nach dem zweiten Putt.` : T`, ideal etwa ${fmt(ideal, 0)}.` + (G.sl ? T` Ziel ${aimText(s.aim)}, ideal ${aimText(G.ideal.aim)}.` : ''));
+}
 function settle() {
   const s = G.shot, D = G.dist; const streak = s.holed ? streakOf(G.results) + 1 : 0, bonus = bonusFor(streak); G.results.push({ dist: D, ...s, bonus }); G.phase = 'done';
-  const dl = s.along - D, ideal = 100 * Math.sqrt(G.ideal.len / cfg.gain);
-  $('cTitle').textContent = s.holed ? (streak > 1 ? `${streak} in Folge!` : 'Gelocht!') : s.over ? 'Zu schnell fürs Loch' : s.lip ? 'Am Rand vorbei!' : s.rest < 0.35 ? 'Ganz knapp!'
-    : Math.abs(s.lat) > Math.abs(dl) ? (s.lat > 0 ? 'Links vorbei' : 'Rechts vorbei') : dl < 0 ? 'Zu kurz' : 'Zu lang';
-  $('cPts').textContent = '+' + (s.pts + bonus);
-  $('cText').textContent = (s.holed ? (bonus ? `100 Punkte + ${bonus} Serienbonus. ` : '') : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s` + (hideIdeal() ? `, Ziel ${aimText(s.aim)}. Auflösung nach dem zweiten Putt.` : `, ideal etwa ${fmt(ideal, 0)}.` + (G.sl ? ` Ziel ${aimText(s.aim)}, ideal ${aimText(G.ideal.aim)}.` : ''));
+  const dl = s.along - D; G.done = { s, dl, streak, bonus, ideal: 100 * Math.sqrt(G.ideal.len / cfg.gain) }; renderCard();
   const put = (id, v) => { $(id).style.left = 50 + 50 * Math.max(-0.96, Math.min(0.96, v)) + '%'; };
   const zone = (id, a, b) => { $(id).style.left = 50 + 50 * Math.max(-1, a) + '%'; $(id).style.width = 50 * (Math.min(1, b) - Math.max(-1, a)) + '%'; };
   const lr = Math.max(1.5, D * 0.5), dr = 0.8, R = cfg.hole / 100;
@@ -652,19 +918,19 @@ let duels = [];
 try { const a = JSON.parse(localStorage.getItem('putt-duels') || '[]'); if (Array.isArray(a)) duels = a.filter(d => d && Array.isArray(d.names) && Array.isArray(d.sums)); } catch {}
 const bestRun = R => { let run = 0, top = 0; for (const r of R) top = Math.max(top, run = r.holed ? run + 1 : 0); return top; };
 function tally() {   // Bilanz dieser beiden Namen, unabhängig von der Reihenfolge
-  const [a, b] = players.map(p => p.name); let x = 0, y = 0, d = 0;
-  for (const { names, sums } of duels) { const i = names.indexOf(a), j = names.indexOf(b); if (i < 0 || j < 0 || i === j) continue; if (sums[i] > sums[j]) x++; else if (sums[i] < sums[j]) y++; else d++; }
-  return x + y + d ? `Bilanz: ${a} ${x} : ${y} ${b}` + (d ? `, ${d} unentschieden` : '') : 'Noch kein beendetes Duell mit diesen Namen.';
+  const [a, b] = players.map(p => p.name), A = canon(a), B = canon(b); let x = 0, y = 0, d = 0;
+  for (const { names, sums } of duels) { const q = names.map(canon), i = q.indexOf(A), j = q.indexOf(B); if (i < 0 || j < 0 || i === j) continue; if (sums[i] > sums[j]) x++; else if (sums[i] < sums[j]) y++; else d++; }
+  return x + y + d ? T`Bilanz: ${a} ${x} : ${y} ${b}` + (d ? T`, ${d} unentschieden` : '') : T('Noch kein beendetes Duell mit diesen Namen.');
 }
 const head = i => `<i class="pdot" style="background:${PCOL[i]}"></i>${esc(players[i].name)}`;
 function showDuel() {
   const sums = G.all.map(total), w = sums[0] === sums[1] ? -1 : sums[0] > sums[1] ? 0 : 1;
   if (!G.saved) { G.saved = true; duels.push({ t: Date.now(), names: players.map(p => p.name), sums, level: G.level, n: G.n }); duels = duels.slice(-200); try { localStorage.setItem('putt-duels', JSON.stringify(duels)); } catch {} }
   const row = (label, f) => `<tr><td>${f(G.all[0])}</td><th>${label}</th><td>${f(G.all[1])}</td></tr>`;
-  $('eDuel').innerHTML = `<div style="font-size:26px;font-weight:900">${w < 0 ? 'Unentschieden!' : esc(players[w].name) + ' gewinnt!'}</div><div class="dim">${w < 0 ? '' : `mit ${fmt(Math.abs(sums[0] - sums[1]), 0)} Punkten Vorsprung · `}${LEVELS[G.level].name}, ${G.n} Löcher</div>
+  $('eDuel').innerHTML = `<div style="font-size:26px;font-weight:900">${w < 0 ? T('Unentschieden!') : T`${esc(players[w].name)} gewinnt!`}</div><div class="dim">${w < 0 ? '' : T`mit ${fmt(Math.abs(sums[0] - sums[1]), 0)} Punkten Vorsprung · `}${T`${T(LEVELS[G.level].name)}, ${G.n} Löcher`}</div>
     <div class="vs">${sums.map((v, i) => `<div class="${i === w ? 'win' : ''}">${head(i)}<b>${fmt(v, 0)}</b></div>`).join('')}</div>
-    <table class="cmp">${row('gelocht', R => `${R.filter(r => r.holed).length}/${G.n}`)}${row('Ø Rest', R => fmt(R.reduce((s, r) => s + r.rest, 0) / R.length, 2) + ' m')}${row('beste Serie', bestRun)}</table><p class="dim" style="margin-bottom:0">${esc(tally())}</p>`;
-  $('eMap').innerHTML = `<h2>Trefferbild ${head(0)}</h2>` + hitMap(G.all[0]); $('eMap2').innerHTML = `<h2>Trefferbild ${head(1)}</h2>` + hitMap(G.all[1]);
+    <table class="cmp">${row(T('gelocht'), R => `${R.filter(r => r.holed).length}/${G.n}`)}${row(T('Ø Rest'), R => fmt(R.reduce((s, r) => s + r.rest, 0) / R.length, 2) + ' m')}${row(T('beste Serie'), bestRun)}</table><p class="dim" style="margin-bottom:0">${esc(tally())}</p>`;
+  $('eMap').innerHTML = `<h2>${T('Trefferbild')} ${head(0)}</h2>` + hitMap(G.all[0]); $('eMap2').innerHTML = `<h2>${T('Trefferbild')} ${head(1)}</h2>` + hitMap(G.all[1]);
   $('eCard').innerHTML = scoreCard(G.all[0], 0); $('eHist').innerHTML = scoreCard(G.all[1], 1);
   if (w >= 0) burst(innerWidth / 2, innerHeight * 0.3, 140);
 }
@@ -677,11 +943,11 @@ function showEnd() {
   const top = bestRun(R);
   if (!G.saved) { G.saved = true; rounds.push({ t: Date.now(), level: G.level, n: G.n, slope: G.sl, sum, holed, rest: +rest.toFixed(3) }); rounds = rounds.slice(-200); try { localStorage.setItem('putt-rounds', JSON.stringify(rounds)); } catch {} }
   const record = old.length && sum > before;
-  $('eTitle').textContent = record ? 'Neuer Bestwert!' : sum >= 83 * G.n ? 'Weltklasse-Runde!' : sum >= 55 * G.n ? 'Starke Runde!' : sum >= 33 * G.n ? 'Ordentliche Runde' : 'Runde beendet';
+  $('eTitle').textContent = record ? T('Neuer Bestwert!') : sum >= 83 * G.n ? T('Weltklasse-Runde!') : sum >= 55 * G.n ? T('Starke Runde!') : sum >= 33 * G.n ? T('Ordentliche Runde') : T('Runde beendet');
   $('eSum').textContent = fmt(sum, 0);
-  $('eInfo').textContent = `Punkte · ${LEVELS[G.level].name}, ${G.n} Löcher` + (record ? ` · ${fmt(sum - before, 0)} mehr als bisher` : '');
-  $('eTiles').innerHTML = [[holed + '/' + G.n, 'gelocht'], [fmt(rest, 2) + ' m', 'Ø Rest'], [top, 'beste Serie'], [fmt(Math.max(before, sum), 0), 'Bestwert']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('');
-  $('eMap').innerHTML = '<h2>Trefferbild</h2>' + hitMap(R); $('eCard').innerHTML = scoreCard(R); $('eHist').innerHTML = history(G.level, G.n);
+  $('eInfo').textContent = T`Punkte · ${T(LEVELS[G.level].name)}, ${G.n} Löcher` + (record ? T` · ${fmt(sum - before, 0)} mehr als bisher` : '');
+  $('eTiles').innerHTML = [[holed + '/' + G.n, 'gelocht'], [fmt(rest, 2) + ' m', 'Ø Rest'], [top, 'beste Serie'], [fmt(Math.max(before, sum), 0), 'Bestwert']].map(([v, l]) => `<div><b>${v}</b>${T(l)}</div>`).join('');
+  $('eMap').innerHTML = `<h2>${T('Trefferbild')}</h2>` + hitMap(R); $('eCard').innerHTML = scoreCard(R); $('eHist').innerHTML = history(G.level, G.n);
   if (record || sum >= 55 * G.n) burst(innerWidth / 2, innerHeight * 0.3, 140);
 }
 
@@ -696,7 +962,7 @@ function scoreCard(R, who) {
       <tr class="r1">${ids.map(i => `<td>${R[i] ? fmt(R[i].dist) : ''}</td>`).join('')}<td class="sum">m</td></tr>
       <tr>${ids.map(i => `<td>${R[i] ? `<i class="${R[i].holed ? 'in' : ''}">${R[i].pts + R[i].bonus}</i>` : '·'}</td>`).join('')}<td class="sum">${part.length ? fmt(total(part), 0) : ''}</td></tr></table>`;
   };
-  return `<h2>${who == null ? 'Scorekarte' : head(who)} · ${fmt(total(R), 0)} Punkte</h2>${half(0)}${G.n > 9 ? half(9) : ''}<p class="dim">Gelb: gelocht, mit Serienbonus. Distanz in Metern.</p>`;
+  return `<h2>${who == null ? T('Scorekarte') : head(who)} · ${T`${fmt(total(R), 0)} Punkte`}</h2>${half(0)}${G.n > 9 ? half(9) : ''}<p class="dim">${T('Gelb: gelocht, mit Serienbonus. Distanz in Metern.')}</p>`;
 }
 const INK = { in: '#b06f00', out: '#2a78d6', grid: '#ddd3b6' };
 function hitMap(R) {
@@ -705,28 +971,28 @@ function hitMap(R) {
   const E = Math.max(1, Math.min(3, far * 1.08)), W0 = 320, c = 160, k = 138 / E, cl = v => Math.max(-E, Math.min(E, v));
   const rings = [0.5, 1, 2, 3].filter(m => m <= E && m >= E / 5).map(m => `<circle cx="${c}" cy="${c}" r="${m * k}" fill="none" stroke="${INK.grid}"/><text x="${c + m * k * 0.71 + 3}" y="${c - m * k * 0.71 - 3}">${fmt(m, m % 1 ? 1 : 0)} m</text>`).join('');
   const dots = pts.map(p => { const X = c + cl(p.x) * k, Y = c - cl(p.y) * k, dl = p.y;
-    const tip = `Putt ${p.i + 1} (${fmt(p.r.dist)} m): ` + (p.r.holed ? 'gelocht' : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(p.r.lat, ' m', 2)}`) + (Math.abs(p.x) > E || Math.abs(p.y) > E ? ', außerhalb des Bilds' : '');
+    const tip = T`Putt ${p.i + 1} (${fmt(p.r.dist)} m): ` + (p.r.holed ? 'gelocht' : T`${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? T('kurz') : T('lang')}, ${side(p.r.lat, ' m', 2)}`) + (Math.abs(p.x) > E || Math.abs(p.y) > E ? T(', außerhalb des Bilds') : '');
     return `<g data-tip="${tip}"><circle cx="${X}" cy="${Y}" r="15" fill="transparent"/>` + (p.r.holed ? `<circle cx="${X}" cy="${Y}" r="6" fill="${INK.in}" stroke="#fdf8ea" stroke-width="2"/>` : `<circle cx="${X}" cy="${Y}" r="5" fill="#fdf8ea" stroke="${INK.out}" stroke-width="2.5"/>`) + '</g>'; }).join('');
   const my = pts.reduce((s, p) => s + p.y, 0) / pts.length, mx = pts.reduce((s, p) => s - p.x, 0) / pts.length;
-  const len = Math.abs(my) < 0.1 ? 'Deine Länge passt im Schnitt.' : `Im Schnitt ${fmt(Math.abs(my), 2)} m zu ${my < 0 ? 'kurz' : 'lang'}.`, dir = `Tendenz ${fmt(Math.abs(mx), 2)} m nach ${mx > 0 ? 'links' : 'rechts'}.`;
-  return `<p style="margin:0 2px 8px"><b>${len}</b> ${Math.abs(mx) < 0.05 ? 'In der Richtung keine Tendenz.' : dir}</p>
-    <svg viewBox="0 0 ${W0} 320" role="img" aria-label="Lage der Bälle zum Loch"><path d="M${c} 22V298M22 ${c}H298" stroke="${INK.grid}"/>${rings}<circle cx="${c}" cy="${c}" r="${Math.max(3, cfg.hole / 100 * k)}" fill="#14291d" opacity=".85"/>
-    <text x="${c}" y="14" text-anchor="middle">zu lang</text><text x="${c}" y="316" text-anchor="middle">zu kurz</text><text x="2" y="${c - 6}">links</text><text x="318" y="${c - 6}" text-anchor="end">rechts</text>${dots}</svg>
-    <div class="legend"><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="${INK.in}"/></svg> gelocht</span><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="${INK.out}" stroke-width="2.5"/></svg> daneben</span></div>
-    <p class="dim tip" role="status">Punkt antippen für Details.</p>`;
+  const len = Math.abs(my) < 0.1 ? T('Deine Länge passt im Schnitt.') : T`Im Schnitt ${fmt(Math.abs(my), 2)} m zu ${my < 0 ? T('kurz') : T('lang')}.`, dir = T`Tendenz ${fmt(Math.abs(mx), 2)} m nach ${mx > 0 ? T('links') : T('rechts')}.`;
+  return `<p style="margin:0 2px 8px"><b>${len}</b> ${Math.abs(mx) < 0.05 ? T('In der Richtung keine Tendenz.') : dir}</p>
+    <svg viewBox="0 0 ${W0} 320" role="img" aria-label="${T('Lage der Bälle zum Loch')}"><path d="M${c} 22V298M22 ${c}H298" stroke="${INK.grid}"/>${rings}<circle cx="${c}" cy="${c}" r="${Math.max(3, cfg.hole / 100 * k)}" fill="#14291d" opacity=".85"/>
+    <text x="${c}" y="14" text-anchor="middle">${T('zu lang')}</text><text x="${c}" y="316" text-anchor="middle">${T('zu kurz')}</text><text x="2" y="${c - 6}">${T('links')}</text><text x="318" y="${c - 6}" text-anchor="end">${T('rechts')}</text>${dots}</svg>
+    <div class="legend"><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="${INK.in}"/></svg> ${T('gelocht')}</span><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="${INK.out}" stroke-width="2.5"/></svg> ${T('daneben')}</span></div>
+    <p class="dim tip" role="status">${T('Punkt antippen für Details.')}</p>`;
 }
 function history(level, n) {
-  const all = sameKind(level, n), list = all.slice(-10), best = Math.max(0, ...all.map(r => r.sum)), head = `<h2>Letzte Runden · ${LEVELS[level].name}, ${n} Löcher, ${['eben', 'mit Gefälle', 'mit Wellen'][G.sl]}</h2>`;
-  if (!all.length) return head + `<p class="dim">Noch keine Runde beendet. Nach ${n} Putts erscheint hier dein Verlauf.</p>`;
-  const day = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), top = Math.max(1, ...list.map(r => r.sum)), w = 320 / Math.max(5, list.length);
+  const all = sameKind(level, n), list = all.slice(-10), best = Math.max(0, ...all.map(r => r.sum)), head = `<h2>${T`Letzte Runden · ${T(LEVELS[level].name)}, ${n} Löcher, ${T(['eben', 'mit Gefälle', 'mit Wellen'][G.sl])}`}</h2>`;
+  if (!all.length) return head + `<p class="dim">${T`Noch keine Runde beendet. Nach ${n} Putts erscheint hier dein Verlauf.`}</p>`;
+  const day = t => new Date(t).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: lang === 'de' ? '2-digit' : 'short', year: 'numeric' }), top = Math.max(1, ...list.map(r => r.sum)), w = 320 / Math.max(5, list.length);
   const bars = list.map((r, i) => { const h = Math.max(4, r.sum / top * 110), b = Math.min(24, w - 6), x = i * w + (w - b) / 2, y = 136 - h, isBest = r.sum === best;
-    return `<g data-tip="${day(r.t)}: ${fmt(r.sum, 0)} Punkte, ${r.holed} gelocht"><rect x="${i * w}" y="0" width="${w}" height="150" fill="transparent"/><path d="M${x} 136V${y + 4}q0-4 4-4h${b - 8}q4 0 4 4V136z" fill="${isBest ? INK.in : '#4b8f5f'}"/>${isBest || i === list.length - 1 ? `<text x="${Math.max(16, Math.min(304, x + b / 2))}" y="${y - 6}" text-anchor="middle">${fmt(r.sum, 0)}</text>` : ''}</g>`; }).join('');
-  return head + `<p class="dim" style="margin:0 2px 6px">Bestwert ${fmt(best, 0)} Punkte aus ${all.length} ${all.length === 1 ? 'Runde' : 'Runden'}</p><svg viewBox="0 0 320 142" role="img" aria-label="Punkte der letzten Runden">${bars}<path d="M0 136.5H320" stroke="${INK.grid}"/></svg><p class="dim tip" role="status">Älteste links, neueste rechts. Balken antippen für Details.</p>`;
+    return `<g data-tip="${T`${day(r.t)}: ${fmt(r.sum, 0)} Punkte, ${r.holed} gelocht`}"><rect x="${i * w}" y="0" width="${w}" height="150" fill="transparent"/><path d="M${x} 136V${y + 4}q0-4 4-4h${b - 8}q4 0 4 4V136z" fill="${isBest ? INK.in : '#4b8f5f'}"/>${isBest || i === list.length - 1 ? `<text x="${Math.max(16, Math.min(304, x + b / 2))}" y="${y - 6}" text-anchor="middle">${fmt(r.sum, 0)}</text>` : ''}</g>`; }).join('');
+  return head + `<p class="dim" style="margin:0 2px 6px">${T`Bestwert ${fmt(best, 0)} Punkte aus ${all.length} ${all.length === 1 ? T('Runde') : T('Runden')}`}</p><svg viewBox="0 0 320 142" role="img" aria-label="${T('Punkte der letzten Runden')}">${bars}<path d="M0 136.5H320" stroke="${INK.grid}"/></svg><p class="dim tip" role="status">${T('Älteste links, neueste rechts. Balken antippen für Details.')}</p>`;
 }
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-tip]'); if (g) g.closest('.panel').querySelector('.tip').textContent = g.dataset.tip; });
 function renderNames() {
   const two = cfg.players === 2;
-  document.querySelectorAll('.names').forEach(box => { box.hidden = !two; if (two) box.innerHTML = players.map((p, i) => `<div><i class="pdot" style="background:${PCOL[i]};margin:0"></i><input data-name="${i}" maxlength="12" autocomplete="off" aria-label="Name Spieler ${i + 1}" value="${esc(p.name)}"><button data-hand="${i}" aria-label="Schlaghand wechseln">${(i === cur ? cfg : p).hand === 1 ? 'Rechtshändig' : 'Linkshändig'}</button></div>`).join(''); });
+  document.querySelectorAll('.names').forEach(box => { box.hidden = !two; if (two) box.innerHTML = players.map((p, i) => `<div><i class="pdot" style="background:${PCOL[i]};margin:0"></i><input data-name="${i}" maxlength="12" autocomplete="off" aria-label="${T`Name Spieler ${i + 1}`}" value="${esc(p.name)}"><button data-hand="${i}" aria-label="${T('Schlaghand wechseln')}">${(i === cur ? cfg : p).hand === 1 ? T('Rechtshändig') : T('Linkshändig')}</button></div>`).join(''); });
   $('edBox').hidden = !two;
   document.querySelectorAll('[data-ed]').forEach(b => { b.textContent = players[b.dataset.ed].name; b.setAttribute('aria-pressed', +b.dataset.ed === cur); });
 }
@@ -737,7 +1003,7 @@ function setLevel(l, n = cfg.holes) {
   document.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pl === cfg.players));
   document.querySelectorAll('[data-sl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sl === cfg.slope));
   document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
-  document.querySelectorAll('.lvText').forEach(p => { p.textContent = LEVELS[l].text + (cfg.slope === 2 ? [' Sanfte Wellen mit Ziel-Tipp.', ' Wellen mit Angabe in Prozent.', ' Starke Wellen, lies sie am Grün ab.'][l] : cfg.slope ? [' Sanftes Gefälle mit Ziel-Tipp.', ' Gefälle mit Angabe in Prozent.', ' Starkes Gefälle, lies es am Grün ab.'][l] : ''); });
+  document.querySelectorAll('.lvText').forEach(p => { p.textContent = T(LEVELS[l].text) + (cfg.slope === 2 ? ' ' + T(['Sanfte Wellen mit Ziel-Tipp.', 'Wellen mit Angabe in Prozent.', 'Starke Wellen, lies sie am Grün ab.'][l]) : cfg.slope ? ' ' + T(['Sanftes Gefälle mit Ziel-Tipp.', 'Gefälle mit Angabe in Prozent.', 'Starkes Gefälle, lies es am Grün ab.'][l]) : ''); });
 }
 
 /* ---------- Spiel: 3D-Szene ---------- */
@@ -1006,7 +1272,7 @@ function drawOverlay() {
   const armed = G.phase === 'armed', st = det.state, left = det.startAt - S.t, count = armed && st === 'ruhe' && left > 0, go = armed && (st === 'bereit' || st === 'schwung');
   const el = $('cd'); el.hidden = !(count || go); el.classList.toggle('go', go); $('glow').classList.toggle('on', go);
   if (count) { $('cdNum').textContent = Math.min(3, Math.ceil(left / 1000)); $('cdRing').style.strokeDashoffset = 100 - left / 30; }
-  else if (go) { $('cdNum').textContent = 'Jetzt!'; $('cdRing').style.strokeDashoffset = 0; }
+  else if (go) { $('cdNum').textContent = T('Jetzt!'); $('cdRing').style.strokeDashoffset = 0; }
   const goal = total(G.results), d = goal - G.ptsShown;
   G.ptsShown = Math.abs(d) < 1 ? goal : G.ptsShown + d * 0.12; $('gPts').textContent = fmt(Math.round(G.ptsShown), 0);
 }
@@ -1046,9 +1312,9 @@ function frame(now) {
 function show(game) {
   $('vTest').hidden = game; $('vGame').hidden = cv.hidden = !game; scrollTo(0, 0);
   if (game) {
-    det.onHit = gameHit; det.onReject = m => { if (G.phase === 'armed') G.phase = 'idle'; $('gStatus').textContent = m + '. Zählt nicht, gleich nochmal.'; renderGame(); };
+    det.onHit = gameHit; det.onReject = m => { if (G.phase === 'armed') G.phase = 'idle'; $('gStatus').textContent = m + T('. Zählt nicht, gleich nochmal.'); renderGame(); };
     det.disarm(); usePlayer(G.p); setHand(cfg.hand); renderNames(); renderGame();
-  } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; const t = S.t; setTimeout(() => { snapshot = hist.filter(s => s.t > t - 5000); }, 1000); }; det.disarm(); }
+  } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = T('Verworfen: ') + m; const t = S.t; setTimeout(() => { snapshot = hist.filter(s => s.t > t - 5000); }, 1000); }; det.disarm(); }
 }
 // Finger liegen am Bildschirmrand: Während eines Schlags wirkt nur der Abbrechen-Button
 for (const type of ['touchstart', 'pointerdown', 'click'])
@@ -1056,32 +1322,32 @@ for (const type of ['touchstart', 'pointerdown', 'click'])
 
 let started = false;
 async function wake() { try { await navigator.wakeLock.request('screen'); } catch {} }
-document.addEventListener('visibilitychange', () => { if (started && !document.hidden) { wake(); if (det.state !== 'aus') det.reject('Unterbrochen'); } });
+document.addEventListener('visibilitychange', () => { if (started && !document.hidden) { wake(); if (det.state !== 'aus') det.reject(T('Unterbrochen')); } });
 
 /* ---------- Geführte Kalibrierung: 5 Schläge auf gedachte 5 m, daraus Länge und Richtung ---------- */
 let cal = null;   // { hits, err, back: zurück ins Spiel (true) oder in die Einstellungen }
 const needCal = () => !players[cur].cal;
 function openCal(back) {
   cal = { hits: [], err: '', back }; $('vCal').hidden = false; $('vCal').scrollTop = 0;
-  det.disarm(); det.onHit = h => { cal.hits.push(h); cal.err = ''; renderCal(); }; det.onReject = m => { cal.err = m + '. Zählt nicht, gleich nochmal.'; renderCal(); };
+  det.disarm(); det.onHit = h => { cal.hits.push(h); cal.err = ''; renderCal(); }; det.onReject = m => { cal.err = m + T('. Zählt nicht, gleich nochmal.'); renderCal(); };
   renderCal();
 }
 function closeCal(done) { det.disarm(); if (done !== 'zurück') players[cur].cal = true; save(); $('vCal').hidden = true; const back = cal.back; cal = null; show(back); }
 function calResult() { const v = cal.hits.map(h => h.speed).sort((a, b) => a - b), f = median(cal.hits.map(h => h.face)), m = v[2];
   return { m, face: Math.round(Math.max(-15, Math.min(15, f)) * 10) / 10, gain: Math.round(Math.max(0.2, Math.min(15, 5 / (m / 100) ** 2)) * 20) / 20, loose: (v[3] - v[1]) / m > 0.35 }; }
 function renderCal() {
-  const n = cal.hits.length, end = n >= 5, armed = det.state !== 'aus', big = $('calBig'), name = cfg.players === 2 ? ` für ${players[cur].name}` : '';
-  $('calHead').textContent = end ? 'Fertig kalibriert' : `Kurz einstellen${name}`;
+  const n = cal.hits.length, end = n >= 5, armed = det.state !== 'aus', big = $('calBig'), name = cfg.players === 2 ? T` für ${players[cur].name}` : '';
+  $('calHead').textContent = end ? T('Fertig kalibriert') : T`Kurz einstellen${name}`;
   $('calHand').hidden = end || n > 0; document.querySelectorAll('[data-ch]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ch === cfg.hand));
   document.querySelectorAll('#calDots i').forEach((d, i) => d.classList.toggle('on', i < n));
   big.className = '';
   if (end) { const q = calResult();
-    $('calText').textContent = (q.loose ? 'Deine Schläge waren sehr unterschiedlich kräftig. Besser noch einmal. ' : '') + `Dein Tempo für 5 m: ${fmt(q.m, 0)} °/s. ` + (Math.abs(q.face) < 0.5 ? 'Deine Schlagfläche trifft gerade.' : `Deine Schlagfläche steht im Schnitt ${fmt(Math.abs(q.face))}° nach ${q.face > 0 ? 'links' : 'rechts'}, das Spiel gleicht das aus.`);
-    big.textContent = '5 m sitzen!'; $('calGo').textContent = 'Übernehmen'; $('calAlt').textContent = 'Nochmal von vorn'; $('calAlt').hidden = false; return; }
-  $('calText').textContent = `5 Schläge auf ein gedachtes Loch in 5 m (etwa 5 große Schritte). Display nach oben, mit beiden Händen gut festhalten. Das Loch liegt ${cfg.hand === 1 ? 'links' : 'rechts'} von dir.`;
+    $('calText').textContent = (q.loose ? T('Deine Schläge waren sehr unterschiedlich kräftig. Besser noch einmal. ') : '') + T`Dein Tempo für 5 m: ${fmt(q.m, 0)} °/s. ` + (Math.abs(q.face) < 0.5 ? T('Deine Schlagfläche trifft gerade.') : T`Deine Schlagfläche steht im Schnitt ${fmt(Math.abs(q.face))}° nach ${q.face > 0 ? T('links') : T('rechts')}, das Spiel gleicht das aus.`);
+    big.textContent = T('5 m sitzen!'); $('calGo').textContent = T('Übernehmen'); $('calAlt').textContent = T('Nochmal von vorn'); $('calAlt').hidden = false; return; }
+  $('calText').textContent = T`5 Schläge auf ein gedachtes Loch in 5 m (etwa 5 große Schritte). Display nach oben, mit beiden Händen gut festhalten. Das Loch liegt ${cfg.hand === 1 ? T('links') : T('rechts')} von dir.`;
   const go = det.state === 'bereit' || det.state === 'schwung';
-  big.textContent = armed ? (go ? 'Jetzt!' : det.text()) : cal.err || (n ? `Schlag ${n} erfasst` : 'Noch kein Schlag'); big.classList.toggle('go', go); big.classList.toggle('err', !armed && !!cal.err);
-  $('calGo').textContent = armed ? 'Abbrechen' : `Schlag ${n + 1} starten`; $('calAlt').textContent = players[cur].cal ? 'Zurück' : 'Überspringen'; $('calAlt').hidden = armed;
+  big.textContent = armed ? (go ? T('Jetzt!') : det.text()) : cal.err || (n ? T`Schlag ${n} erfasst` : T('Noch kein Schlag')); big.classList.toggle('go', go); big.classList.toggle('err', !armed && !!cal.err);
+  $('calGo').textContent = armed ? T('Abbrechen') : T`Schlag ${n + 1} starten`; $('calAlt').textContent = players[cur].cal ? T('Zurück') : T('Überspringen'); $('calAlt').hidden = armed;
 }
 $('calGo').onclick = () => {
   initAudio();
@@ -1094,14 +1360,14 @@ $('bGuide').onclick = () => { initAudio(); openCal(false); };
 
 $('bStart').onclick = async () => {
   const msg = $('startMsg'); msg.textContent = '';
-  if (!window.isSecureContext) return void (msg.textContent = 'Die Sensoren funktionieren nur über HTTPS. Bitte die Seite über eine https://-Adresse öffnen.');
-  if (!window.DeviceMotionEvent || !window.DeviceOrientationEvent) return void (msg.textContent = 'Dieser Browser liefert keine Bewegungsdaten.');
+  if (!window.isSecureContext) return void (msg.textContent = T('Die Sensoren funktionieren nur über HTTPS. Bitte die Seite über eine https://-Adresse öffnen.'));
+  if (!window.DeviceMotionEvent || !window.DeviceOrientationEvent) return void (msg.textContent = T('Dieser Browser liefert keine Bewegungsdaten.'));
   initAudio();
   try {
     // Beide Anfragen direkt im Tipp auslösen, sonst lehnt iOS ab
     const ask = [DeviceMotionEvent, DeviceOrientationEvent].filter(E => typeof E.requestPermission === 'function').map(E => E.requestPermission());
     if ((await Promise.all(ask)).some(r => r !== 'granted')) throw 0;
-  } catch { return void (msg.textContent = 'Freigabe abgelehnt. Safari vollständig schließen, die Seite neu öffnen und „Erlauben“ wählen.'); }
+  } catch { return void (msg.textContent = T('Freigabe abgelehnt. Safari vollständig schließen, die Seite neu öffnen und „Erlauben“ wählen.')); }
   if (started) return;
   started = true;
   addEventListener('devicemotion', onMotion); addEventListener('deviceorientation', onOrientation);
@@ -1109,11 +1375,11 @@ $('bStart').onclick = async () => {
   setInterval(() => {
     if (cal) renderCal();
     else if (!$('vTest').hidden) renderTest();
-    else if (G.phase === 'armed') $('gStatus').textContent = det.state === 'ruhe' && S.t < det.startAt ? 'Ruhig halten' : det.state === 'ruhe' ? det.text() : '';
+    else if (G.phase === 'armed') $('gStatus').textContent = det.state === 'ruhe' && S.t < det.startAt ? T('Ruhig halten') : det.state === 'ruhe' ? det.text() : '';
   }, 100);
   setInterval(() => {
     const ok = S.got && S.up; $('sensorMsg').hidden = !!ok;
-    if (!ok) $('sensorMsg').textContent = 'Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.';
+    if (!ok) $('sensorMsg').textContent = T('Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.');
   }, 2000);
 };
 $('bTest').onclick = () => {
@@ -1127,7 +1393,7 @@ $('bPutt').onclick = () => {
   initAudio();
   if (G.phase === 'idle' && needCal()) return openCal(true);   // zweiter Spieler vor seinem ersten Putt
   if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = det.text(); renderGame(); }
-  else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen. Zählt nicht.'; renderGame(); }
+  else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = T('Abgebrochen. Zählt nicht.'); renderGame(); }
   else if (G.phase === 'done') { if (finished()) showEnd(); else nextPutt(); }
 };
 $('aimL').onclick = () => setAim(Math.round(G.aim * 20 + 1) / 20); $('aimR').onclick = () => setAim(Math.round(G.aim * 20 - 1) / 20);
@@ -1139,7 +1405,7 @@ $('bNew').onclick = newGame;
 $('bCard').onclick = () => { const two = G.pl === 2; $('sCard').innerHTML = two ? scoreCard(G.all[0], 0) + '<div style="height:14px"></div>' + scoreCard(G.all[1], 1) : scoreCard(G.results); $('sHist').innerHTML = two ? `<b>${esc(tally())}</b>` : history(G.level, G.n); $('sheet').hidden = false; $('sheet').scrollTop = 0; };
 const nameInput = e => {
   const i = e.target.dataset && e.target.dataset.name; if (i == null) return;
-  players[i].name = e.target.value.trim().slice(0, 12) || `Spieler ${+i + 1}`; save();
+  players[i].name = e.target.value.trim().slice(0, 12) || T`Spieler ${+i + 1}`; save();
   document.querySelectorAll(`[data-name="${i}"]`).forEach(el => { if (el !== e.target || e.type === 'change') el.value = players[i].name; });
   document.querySelectorAll(`[data-ed="${i}"]`).forEach(b => { b.textContent = players[i].name; });
   if (G.phase === 'idle') { turnText(); renderGame(); }
@@ -1156,7 +1422,7 @@ document.querySelectorAll('[data-lv],[data-n],[data-pl],[data-sl]').forEach(b =>
   const l = b.dataset.lv ? +b.dataset.lv : cfg.level, holes = b.dataset.n ? +b.dataset.n : cfg.holes, pl = b.dataset.pl ? +b.dataset.pl : cfg.players, sl = b.dataset.sl ? +b.dataset.sl : cfg.slope, k = played();
   if (l === cfg.level && holes === cfg.holes && pl === cfg.players && sl === cfg.slope) return;
   const over = finished();
-  if (k && !over && !confirm('Mit dieser Änderung beginnt die Runde von vorn. Wechseln?')) return;
+  if (k && !over && !confirm(T('Mit dieser Änderung beginnt die Runde von vorn. Wechseln?'))) return;
   cfg.players = pl; cfg.slope = sl; if (pl === 1) usePlayer(0); setLevel(l, holes); setHand(cfg.hand); refresh();
   if (!over) newGame();
 }; });
@@ -1166,28 +1432,29 @@ const refresh = () => { shows.forEach(f => f()); save(); renderLog(); };
 $('bCalLen').onclick = () => {
   const s = median(swings.slice(0, 5).map(h => h.speed)), raw = cfg.ref / (s / 100) ** 2;
   cfg.gain = Math.round(Math.max(0.2, Math.min(15, raw)) * 20) / 20; players[cur].cal = true; refresh();
-  $('calMsg').textContent = `Länge: ${fmt(s, 0)} °/s entsprechen jetzt ${fmt(cfg.gain * (s / 100) ** 2)} m.` + (raw > 15 || raw < 0.2 ? ' Der Wert liegt am Rand des Einstellbereichs.' : '');
+  $('calMsg').textContent = T`Länge: ${fmt(s, 0)} °/s entsprechen jetzt ${fmt(cfg.gain * (s / 100) ** 2)} m.` + (raw > 15 || raw < 0.2 ? T(' Der Wert liegt am Rand des Einstellbereichs.') : '');
 };
 $('bCalDir').onclick = () => {
   cfg.offset = Math.round(Math.max(-15, Math.min(15, median(swings.slice(0, 5).map(h => h.face)))) * 10) / 10; refresh();
-  $('calMsg').textContent = `Richtungs-Nullpunkt: ${fmt(cfg.offset)}°.`;
+  $('calMsg').textContent = T`Richtungs-Nullpunkt: ${fmt(cfg.offset)}°.`;
 };
 const setHand = h => {
   cfg.hand = h; save();
   $('handR').setAttribute('aria-pressed', h === 1); $('handL').setAttribute('aria-pressed', h === -1);
-  $('handMsg').textContent = h === 1 ? 'Loch liegt links von dir: nach rechts ausholen, nach links schlagen.' : 'Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.';
+  $('handMsg').textContent = h === 1 ? T('Loch liegt links von dir: nach rechts ausholen, nach links schlagen.') : T('Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.');
 };
 $('handR').onclick = () => setHand(1); $('handL').onclick = () => setHand(-1); setHand(cfg.hand === -1 ? -1 : 1);
 $('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes, players: cfg.players, slope: cfg.slope }; setLevel(cfg.level); refresh(); };
 $('bCsv').onclick = async () => {
   const text = csv();
-  try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = 'Kopiert. Einfach in den Chat einfügen.'; }
-  catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
+  try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = T('Kopiert. Einfach in den Chat einfügen.'); }
+  catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = T('Automatisch kopieren ging nicht: Text unten markieren und kopieren.'); }
 };
 renderLog();
 if (rounds.length || duels.length) players[0].cal = true;   // Wer schon Runden gespielt hat, behält seine Werte
 if (duels.length) players[1].cal = true;
-addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; if (![0, 1, 2].includes(cfg.slope)) cfg.slope = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
+addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; if (![0, 1, 2].includes(cfg.slope)) cfg.slope = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); applyLang(); requestAnimationFrame(frame);
+document.querySelectorAll('[data-flag]').forEach(b => { b.onclick = () => { lang = lang === 'de' ? 'en' : 'de'; try { localStorage.setItem('putt-lang', lang); } catch {} applyLang(); }; });
 </script>
 </body>
 </html>

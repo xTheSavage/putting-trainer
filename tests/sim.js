@@ -3,10 +3,10 @@ const { chromium, devices } = require('playwright');
 // Ein Spieler, der schon kalibriert hat. Ohne diese Daten startet die geführte Kalibrierung.
 const SPIELER = [{ name: 'Spieler 1', hand: 1, gain: 1.45, offset: -4.6, cal: true }, { name: 'Spieler 2', hand: 1, gain: 1.45, offset: 0, cal: true }];
 
-// map: Achsenbelegung der Drehraten (xyz oder zxy), grip: Haltung (flach, angehoben, geneigt), hand: 1 rechts, -1 links
-module.exports = async (url, { map = 'xyz', grip = 'flach', hand = 1, neu = false } = {}) => {
+// map: Achsenbelegung der Drehraten (xyz oder zxy), grip: Haltung (flach, angehoben, geneigt), hand: 1 rechts, -1 links, sprache: Sprache des Handys
+module.exports = async (url, { map = 'xyz', grip = 'flach', hand = 1, neu = false, sprache = 'de-DE' } = {}) => {
  const b=await chromium.launch(),log=[];const ok=(c,m)=>log.push([!!c,m]);
- const c=await b.newContext({...devices['iPhone 13'],permissions:['clipboard-write','clipboard-read']});const p=await c.newPage();p.on('pageerror',e=>ok(false,'JS '+e));
+ const c=await b.newContext({...devices['iPhone 13'],locale:sprache,permissions:['clipboard-write','clipboard-read']});const p=await c.newPage();p.on('pageerror',e=>ok(false,'JS '+e));
  await p.addInitScript(()=>{for(const E of [DeviceMotionEvent,DeviceOrientationEvent])E.requestPermission=async()=>'granted'});
  if(!neu)await p.addInitScript(s=>{if(!localStorage.getItem('putt-players'))localStorage.setItem('putt-players',s)},JSON.stringify(SPIELER));
  await p.goto(url);

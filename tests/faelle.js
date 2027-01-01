@@ -112,6 +112,39 @@ F.wellen = fall({}, async ({p,ok,ev,sl,st,go}) => {
 // Andere Achsenbelegung der Sensoren
 F.achsen = fall({ map: 'zxy', grip: 'angehoben' });
 
+// Alle Schlüssel von T`…` und T('…') im Quelltext, auch verschachtelte Vorlagen
+const schluessel = q => {
+ const k=new Set();for(const m of q.matchAll(/(?<![\w$])T\('([^']*)'\)/g))k.add(m[1]);
+ for(const m of q.matchAll(/(?<![\w$])T`/g)){let i=m.index+2,s='';while(q[i]!='`'){if(q[i]=='$'&&q[i+1]=='{'){let d=1,j=i+2;for(let b=false;d;j++){if(q[j]=='`')b=!b;if(q[j]=='{')d++;if(q[j]=='}')d--}s+='{}';i=j}else s+=q[i++]}k.add(s)}
+ return[...k];
+};
+// Englisch: Erkennung, Flagge, Speichern, Wörterbuch vollständig, kein deutscher Text auf den Bildschirmen
+F.sprache = fall({ neu: true, sprache: 'en-GB' }, async ({p,ok,ev,sl}) => {
+ const text=()=>ev(()=>{const a=[];for(const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);w.nextNode();){const n=w.currentNode,e=n.parentElement;if(e.tagName!='SCRIPT'&&e.checkVisibility())a.push(n.data.trim())}document.querySelectorAll('[aria-label]').forEach(e=>{if(!e.dataset.flag&&!e.hasAttribute('data-flag'))a.push(e.getAttribute('aria-label'))});return a.join('\n')});
+ const deutsch=async wo=>{const f=(await text()).split('\n').filter(z=>/[äöüÄÖÜß]|\b(der|die|das|und|nicht|dein|Loch|Löcher|Punkte|Schlag|links|rechts|gelocht|Spieler|Runde|zu|nach|Ziel|Karte|Zurück)\b/.test(z));ok(!f.length,'nur Englisch: '+wo+(f.length?' → '+f.join(' | '):''))};
+ const q=require('fs').readFileSync(process.env.SPIEL||require('path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1],keys=schluessel(q);
+ const tab=await ev(()=>[...DEFS.map(d=>d[1]),REF[1],...LEVELS.flatMap(l=>[l.name,l.text]),...HOLES.map(h=>h.t)]);
+ const fehlt=await ev(k=>k.filter(x=>!(x in EN)),[...keys,...tab]);ok(keys.length>100&&!fehlt.length,keys.length+' Texte, ohne Übersetzung: '+fehlt.join(' | '));
+ const platz=await ev(()=>Object.entries(EN).filter(([d,e])=>(d.match(/\{\d?\}/g)||[]).length!=(e.match(/\{\d?\}/g)||[]).length).map(x=>x[0]));ok(!platz.length,'Platzhalter vollständig '+platz);
+ ok(await ev(()=>lang=='en'&&document.documentElement.lang=='en'&&players[0].name=='Player 1'),'Handy auf Englisch → Spiel Englisch');
+ await p.click('#vStart [data-pl="2"]');await deutsch('Start');
+ await p.click('#vStart [data-flag]');ok(await ev(()=>lang=='de'&&players[0].name=='Spieler 1'&&/Los geht/.test($('bStart').textContent)&&$('bStart').isConnected),'Flagge → Deutsch');
+ await p.reload();ok(await ev(()=>lang=='de'),'Auswahl gespeichert');await p.click('#vStart [data-flag]');ok(await ev(()=>lang=='en'&&$('bStart').textContent=='Let’s go'),'Flagge → Englisch');
+ await p.click('#vStart [data-pl="1"]');await p.click('#vStart [data-n="3"]');await p.click('#vStart [data-sl="2"]');await p.click('#bStart');await sl(300);await deutsch('Kalibrierung');
+ await ev(()=>{cal.hits=[1,2,3,4,5].map(i=>({speed:180+i,face:-4}));renderCal()});await deutsch('Kalibrierung fertig');await p.click('#calGo');await deutsch('Putt');
+ await ev(()=>gameHit({speed:60,face:0}));await p.waitForFunction(()=>G.phase=='done',null,{timeout:12000});await deutsch('Ergebniskarte');
+ // Wechsel mitten in der Runde: Karte wechselt mit, Punkte bleiben
+ const vor=await ev(()=>JSON.stringify([total(G.results),G.dist,G.slope]));await ev(()=>{G.phase='done'});await ev(()=>$('tabTest').click());await deutsch('Einstellungen');
+ await p.click('#vTest [data-flag]');ok(await ev(()=>/Tempo/.test($('cText').textContent)&&G.phase=='done'),'Karte nach Wechsel deutsch');await p.click('#vTest [data-flag]');await p.click('#tabGame');ok(vor==await ev(()=>JSON.stringify([total(G.results),G.dist,G.slope]))&&/Speed/.test(await p.textContent('#cText')),'Wechsel mitten in der Runde');
+ for(const l of [0,1,2])for(const s of [1,2]){await ev(([l,s])=>{cfg.slope=s;setLevel(l);newGame()},[l,s]);await deutsch('Hinweise Stufe '+l+' Grün '+s)}
+ await p.click('#bCard');await deutsch('Scorekarte leer');await p.click('#bClose');
+ for(let i=0;i<3;i++){await ev(()=>{G.phase='armed';gameHit({speed:90,face:0});settle()});await p.click('#bPutt')}
+ await deutsch('Ergebnis');ok(await ev(()=>fmt(1234.5)=='1,234.5'),'Zahlenformat');
+ await ev(()=>{cfg.players=2;newGame()});for(let i=0;i<6;i++)await ev(()=>{G.phase='armed';gameHit({speed:90+played(),face:0});settle();finished()?showEnd():nextPutt()});
+ await deutsch('Duell');
+ ok(await ev(()=>{duels=[{names:['Spieler 1','Spieler 2'],sums:[5,3]},{names:['Player 2','Player 1'],sums:[9,3]}];return tally()=='Head to head: Player 1 1 : 1 Player 2'}),'Bilanz über beide Sprachen');
+});
+
 // Geführte Kalibrierung beim ersten Start, alte Spielstände bleiben erhalten
 F.neu = fall({ neu: true }, async ({p,ok,ev,sl,st}) => {
  const vis=()=>p.isVisible('#vCal');
