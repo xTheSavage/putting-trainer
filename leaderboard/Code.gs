@@ -68,6 +68,7 @@ function schreibe(code, name, runden) {
   });
 }
 function setze(b, nr, werte) {
+  if (nr > b.getMaxRows()) b.insertRowsAfter(b.getMaxRows(), 200);   // Google-Tabellen wachsen beim Schreiben nicht von selbst
   b.getRange(nr, 2).setNumberFormat('@'); b.getRange(nr, 9).setNumberFormat('@');   // Name und Code immer als Text
   b.getRange(nr, 1, 1, werte.length).setValues([werte]);
 }

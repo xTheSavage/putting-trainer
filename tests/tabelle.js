@@ -3,9 +3,9 @@
 const vm = require('vm'), fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
 module.exports = () => new Promise(fertig => {
   const blaetter = {}, neu = () => {
-    const z = [], fmt = {};
-    return { z, setFrozenRows() {}, deleteRow(n) { z.splice(n - 1, 1); }, getDataRange: () => ({ getValues: () => z.map(r => [...r]) }),
-      getRange: (r, c) => ({ setNumberFormat(f) { fmt[r + ':' + c] = f; }, setValues(v) { v.forEach((zeile, i) => { z[r - 1 + i] = z[r - 1 + i] || []; zeile.forEach((w, j) => { z[r - 1 + i][c - 1 + j] = typeof w === 'string' && /^[=+]/.test(w) && fmt[(r + i) + ':' + (c + j)] !== '@' ? '#FORMEL' : w; }); }); } }) };
+    const z = [], fmt = {}; let max = 4;   // kleines Raster: Zugriffe außerhalb scheitern wie bei Google
+    return { z, setFrozenRows() {}, getMaxRows: () => max, insertRowsAfter(n, k) { max += k; }, deleteRow(n) { z.splice(n - 1, 1); max--; }, getDataRange: () => ({ getValues: () => z.map(r => [...r]) }),
+      getRange: (r, c) => { if (r > max) throw Error('außerhalb der Tabelle'); return { setNumberFormat(f) { fmt[r + ':' + c] = f; }, setValues(v) { v.forEach((zeile, i) => { z[r - 1 + i] = z[r - 1 + i] || []; zeile.forEach((w, j) => { z[r - 1 + i][c - 1 + j] = typeof w === 'string' && /^[=+]/.test(w) && fmt[(r + i) + ':' + (c + j)] !== '@' ? '#FORMEL' : w; }); }); } }; } };
   };
   const text = t => ({ t, setMimeType() { return this; } });
   const ctx = vm.createContext({ SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSheetByName: n => blaetter[n] || null, insertSheet: n => blaetter[n] = neu() }) },

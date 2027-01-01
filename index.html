@@ -534,6 +534,7 @@ function applyLang() {
   document.querySelectorAll('[data-flag]').forEach(b => { b.innerHTML = FLAGS[lang]; b.setAttribute('aria-label', lang === 'de' ? 'Sprache: Deutsch. Switch to English' : 'Language: English. Auf Deutsch umstellen'); });
   players.forEach((p, i) => { if (canon(p.name) === `Spieler ${i + 1}`) p.name = T`Spieler ${i + 1}`; });
   for (const id of ['reject', 'calMsg', 'startMsg']) $(id).textContent = '';
+  $('sensorMsg').textContent = T('Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.');
   setLevel(cfg.level); setHand(cfg.hand); refresh();
   if (G.phase === 'done') renderCard(); else if (G.phase === 'idle') turnText();
   renderGame();
@@ -1490,7 +1491,6 @@ $('bStart').onclick = async () => {
   }, 100);
   setInterval(() => {
     const ok = S.got && S.up; $('sensorMsg').hidden = !!ok;
-    if (!ok) $('sensorMsg').textContent = T('Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.');
   }, 2000);
 };
 $('bTest').onclick = () => {
