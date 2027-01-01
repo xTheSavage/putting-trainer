@@ -114,9 +114,10 @@ const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
 /* ---------- Einstellungen (Startwerte sind vorläufig, per Testansicht kalibrieren) ---------- */
 // [Schlüssel, Text, Einheit, min, max, Schritt, Startwert, Nachkommastellen]
 const DEFS = [
-  ['still',   'Ruhe: maximale Drehrate', '°/s', 2, 25, 1, 8, 0],
+  ['still',   'Ruhe: maximale Drehrate', '°/s', 2, 25, 1, 10, 0],
   ['stillMs', 'Ruhe: Dauer bis Bereit-Ton', 'ms', 300, 2000, 100, 700, 0],
   ['minBack', 'Rückschwung mindestens', '°', 2, 20, 1, 5, 0],
+  ['maxBack', 'Rückschwung höchstens', '°', 30, 110, 5, 60, 0],
   ['minSpeed','Tempo im Treffpunkt mindestens', '°/s', 5, 60, 1, 15, 0],
   ['gain',    'Länge bei 100 °/s', 'm', 1, 30, 0.1, 10, 1],
   ['dirGain', 'Richtungsfaktor', '×', 0.1, 1.5, 0.1, 0.5, 1],
@@ -220,12 +221,12 @@ function onMotion(e) {
 // Achse = Pendelwinkel (theta), Drehen um das Lot = Schlagfläche (face). Treffpunkt: theta geht durch 0.
 const det = {
   state: 'aus', theta: 0, face: 0, onHit: null, onReject: null,
-  q: [1, 0, 0, 0], u0: null, a: null, max: 0, stillT: 0, t0: 0, tPeak: 0, trail: [],
+  q: [1, 0, 0, 0], u0: null, a: null, max: 0, ampMax: 0, peak: 0, stillT: 0, t0: 0, tPeak: 0, trail: [],
   busy() { return this.state === 'schwung'; },
   reset() { if (this.state !== 'aus') this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
   arm() { this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
   disarm() { this.state = 'aus'; },
-  anchor(t) { this.q = [1, 0, 0, 0]; this.u0 = S.up; this.a = null; this.max = this.theta = this.face = 0; this.trail = []; this.t0 = t; },
+  anchor(t) { this.q = [1, 0, 0, 0]; this.u0 = S.up; this.a = null; this.max = this.ampMax = this.peak = this.theta = this.face = 0; this.trail = []; this.t0 = t; },
   reject(msg) { this.reset(); if (this.onReject) this.onReject(msg); },
   step(w, dt, t) {
     if (this.state === 'aus') return;
@@ -257,25 +258,28 @@ const det = {
     const h = v.map((c, i) => c - vu * this.u0[i]), hl = Math.hypot(...h);
     const amp = 2 * Math.asin(Math.min(1, hl)) / RAD;
     const fwd = this.max >= cfg.minBack && this.theta < 0.8 * this.max;
-    if (!fwd && amp > this.max && (!this.a || v3(h, this.a) > 0 || this.max < cfg.minBack)) {
-      this.max = amp; this.a = h.map(c => c / hl); this.tPeak = t;
+    if (!fwd && amp > this.ampMax && (!this.a || v3(h, this.a) > 0 || this.max < cfg.minBack)) {
+      this.ampMax = amp; this.a = h.map(c => c / hl);
     }
     const prev = this.trail[this.trail.length - 1];
     this.theta = this.a ? 2 * Math.atan2(v3(v, this.a), q[0]) / RAD : 0;
+    if (this.theta > this.max) { this.max = this.theta; this.tPeak = t; }
     this.trail.push({ t, th: this.theta, f: this.face });
     if (this.trail.length > 4) this.trail.shift();
+    const old = this.trail[0], speed = t > old.t ? (old.th - this.theta) / (t - old.t) * 1000 : 0; // + = Durchschwung
+    this.peak = Math.max(this.peak, speed);
 
     if (this.max < cfg.minBack) {                          // nur gewackelt: neu ansetzen
       if (this.stillT > 300) { this.state = 'bereit'; this.anchor(t); }
       else if (t - this.t0 > 4000) this.reset();
       return;
     }
-    if (this.max > 110) return this.reject('Bewegung zu groß');
+    if (this.max > cfg.maxBack) return this.reject(`Rückschwung über ${fmt(cfg.maxBack, 0)}°, kürzer ausholen`);
     if (prev && prev.th > 0 && this.theta <= 0) {
-      const f = prev.th / (prev.th - this.theta), old = this.trail[0];
-      const speed = (old.th - this.theta) / (t - old.t) * 1000;
+      const f = prev.th / (prev.th - this.theta);
       const face = prev.f + f * (this.face - prev.f);
       if (speed < cfg.minSpeed) return this.reject(`Zu langsam im Treffpunkt (${fmt(speed, 0)} °/s)`);
+      if (speed < 0.5 * this.peak) return this.reject(`Vor dem Treffpunkt abgebremst (${fmt(this.peak, 0)} auf ${fmt(speed, 0)} °/s), durchschwingen`);
       const hit = { t, back: this.max, speed, face, tBack: this.tPeak - this.t0, tFwd: t - this.tPeak };
       this.reset(); sndHit();
       if (this.onHit) this.onHit(hit);
@@ -335,6 +339,7 @@ function drawChart() {
 function csv() {
   const src = snapshot || hist, t0 = src.length ? src[0].t : 0, n = (x, d = 3) => x == null ? '' : (+x).toFixed(d);
   return ['# Einstellungen ' + JSON.stringify(cfg) + ' Achsen ' + axis.name,
+    '# ' + ($('reject').textContent || 'Zuletzt nichts verworfen'),
     '# Schwuenge (neueste zuerst): rueck_grad;tempo_grad_s;drehung_grad;rueck_ms;durch_ms',
     ...swings.map(h => '# ' + [h.back, h.speed, h.face, h.tBack, h.tFwd].map(x => n(x, 1)).join(';')),
     't_ms;ax;ay;az;agx;agy;agz;rot_alpha;rot_beta;rot_gamma;ori_alpha;ori_beta;ori_gamma;zustand;pendel;drehung',
@@ -418,7 +423,7 @@ function show(game) {
   if (game) {
     det.onHit = gameHit; det.onReject = m => { $('gStatus').textContent = m + '. Nochmal, zählt nicht.'; };
     det.disarm(); if (!G) newGame(); else { if (G.phase === 'armed') { G.phase = 'idle'; $('gStatus').textContent = 'Auf „Putt starten“ tippen, dann in Schlaghaltung gehen.'; } renderGame(); }
-  } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; }; det.arm(); }
+  } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; const t = S.t; setTimeout(() => { snapshot = hist.filter(s => s.t > t - 5000); }, 1000); }; det.arm(); }
 }
 // Hände liegen beim Putten auf dem Bildschirm: Berührungen in Schlaghaltung sperren
 for (const type of ['touchstart', 'pointerdown', 'click'])
