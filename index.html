@@ -41,11 +41,11 @@
   <h1>Putting-Trainer</h1>
   <p>Dein iPhone ist der Putter.</p>
   <ol>
-    <li>iPhone im Hochformat mit beiden Händen greifen wie einen Puttergriff. Die <b>Oberkante zeigt zum Boden</b>, das <b>Display zu dir</b>.</li>
-    <li>Ruhig halten, bis der Bereit-Ton kommt.</li>
-    <li>Vom Loch weg ausholen und gleichmäßig durchschwingen.</li>
+    <li>iPhone mit beiden Händen vor dem Körper halten. Das <b>Display zeigt nach oben</b>, die Oberkante vom Körper weg.</li>
+    <li>Auf „Starten“ tippen und ruhig halten. Nach 3 Sekunden kommt der Startton.</li>
+    <li>Vom Loch weg ausholen und gleichmäßig durchschwingen, wie mit einem Putter.</li>
   </ol>
-  <p class="dim">Halte das iPhone gut fest und achte auf freien Platz. Solange die Oberkante nach unten zeigt, reagiert der Bildschirm nicht auf Berührung.</p>
+  <p class="dim">Halte das iPhone gut fest und achte auf freien Platz. Während eines Schlags reagiert nur der Button „Abbrechen“.</p>
   <button class="main" id="bStart">Start und Sensoren freigeben</button>
   <p id="startMsg" class="bad" role="alert"></p>
 </section>
@@ -56,9 +56,10 @@
 
   <section id="vTest">
     <div class="card">
-      <div id="status"></div>
+      <div id="status" role="status"></div>
+      <p><button class="main" id="bTest">Testschlag starten</button></p>
       <canvas id="chart" height="150"></canvas>
-      <div class="dim"><span style="color:var(--accent)">━</span> Drehrate gesamt &nbsp; <span style="color:var(--blue)">━</span> um die Längsachse &nbsp; (°/s, 5 s)</div>
+      <div class="dim"><span style="color:var(--accent)">━</span> Drehrate gesamt &nbsp; <span style="color:var(--blue)">━</span> um die Längsachse &nbsp; (5 s)</div>
     </div>
     <div class="card">
       <h2>Rohwerte</h2>
@@ -120,7 +121,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
 // [Schlüssel, Text, Einheit, min, max, Schritt, Startwert, Nachkommastellen]
 const DEFS = [
   ['still',   'Ruhe: maximale Drehrate', '°/s', 2, 25, 1, 10, 0],
-  ['stillMs', 'Ruhe: Dauer bis Bereit-Ton', 'ms', 300, 2000, 100, 700, 0],
+  ['stillMs', 'Ruhe: Dauer vor dem Startton', 'ms', 300, 2000, 100, 700, 0],
   ['minBack', 'Rückschwung mindestens', '°', 2, 20, 1, 5, 0],
   ['maxBack', 'Rückschwung höchstens', '°', 30, 110, 5, 60, 0],
   ['minSpeed','Tempo im Treffpunkt mindestens', '°/s', 5, 60, 1, 15, 0],
@@ -162,7 +163,8 @@ function tone(freq, dur, delay = 0, type = 'sine', vol = 0.5) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
 }
-const sndReady = () => tone(520, 0.15);
+const sndTick = () => tone(520, 0.1);
+const sndGo = () => tone(880, 0.4);
 const sndHit = () => tone(1500, 0.07, 0, 'triangle', 0.9);
 const sndHole = () => [660, 880, 1320].forEach((f, i) => tone(f, 0.2, i * 0.11));
 
@@ -228,26 +230,34 @@ function onMotion(e) {
 const det = {
   state: 'aus', theta: 0, face: 0, onHit: null, onReject: null,
   q: [1, 0, 0, 0], u0: null, a: null, max: 0, ampMax: 0, peak: 0, stillT: 0, t0: 0, tPeak: 0, trail: [],
-  // Dreht die Achse a den Schläger Richtung Loch? Maßstab ist die Drehachse "nach links aus Spielersicht":
-  // Display zum Spieler: -z. Liegt das Display quer, zählt die Richtung, in die der Schaft vom Körper weg zeigt.
+  // Dreht die Achse a Richtung Loch? Die Oberkante zeigt vom Körper weg; eine Drehung um ihre
+  // waagerechte Richtung schwingt aus Spielersicht nach links.
   towardHole(a) {
-    const left = Math.abs(a[2]) > 0.5 ? -a[2] : a[1] - v3(a, this.u0) * this.u0[1];
-    return left * cfg.hand > 0;
+    return (a[1] - v3(a, this.u0) * this.u0[1]) * cfg.hand > 0;
   },
   busy() { return this.state === 'schwung'; },
   reset() { if (this.state !== 'aus') this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
-  arm() { this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
+  // Countdown 3 s, danach Startton, sobald das iPhone ruhig liegt
+  arm() { this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; this.count = 4; this.startAt = S.t + 3000; },
+  flat() { return S.up && S.up[2] > 0.5; },   // Display nach oben, bis 60° Neigung
+  text() {
+    if (this.state === 'ruhe') return S.t < this.startAt ? `Start in ${Math.max(1, Math.min(3, this.count))} …` : this.flat() ? 'Ruhig halten …' : 'Display nach oben drehen';
+    return { aus: 'Bereit für den nächsten Testschlag', bereit: 'Jetzt schwingen', schwung: 'Schwung läuft …' }[this.state];
+  },
   disarm() { this.state = 'aus'; },
   anchor(t) { this.q = [1, 0, 0, 0]; this.u0 = S.up; this.a = null; this.max = this.ampMax = this.peak = this.theta = this.face = 0; this.trail = []; this.t0 = t; },
-  reject(msg) { this.reset(); if (this.onReject) this.onReject(msg); },
+  reject(msg) { this.disarm(); if (this.onReject) this.onReject(msg); },
   step(w, dt, t) {
     if (this.state === 'aus') return;
     const still = Math.hypot(...w) < cfg.still;
     this.stillT = still ? this.stillT + dt * 1000 : 0;
-    const posture = S.up[1] < -0.6;       // Oberkante nach unten, bis ca. 53° Neigung
+    const posture = this.flat();
+    if (this.state !== 'schwung' && t > this.startAt + 15000) return this.reject('Kein Schwung erkannt');
     if (this.state === 'ruhe') {
       if (!posture) this.stillT = 0;
-      if (this.stillT >= cfg.stillMs) { this.state = 'bereit'; this.anchor(t); sndReady(); }
+      const c = Math.ceil((this.startAt - t) / 1000);
+      if (c > 0) { if (c < this.count) { this.count = c; sndTick(); } return; }
+      if (this.stillT >= cfg.stillMs) { this.state = 'bereit'; this.anchor(t); sndGo(); }
       return;
     }
     if (this.state === 'bereit') {
@@ -294,7 +304,7 @@ const det = {
       if (speed < cfg.minSpeed) return this.reject(`Zu langsam im Treffpunkt (${fmt(speed, 0)} °/s)`);
       if (speed < 0.5 * this.peak) return this.reject(`Vor dem Treffpunkt abgebremst (${fmt(this.peak, 0)} auf ${fmt(speed, 0)} °/s), durchschwingen`);
       const hit = { t, back: this.max, speed, face, tBack: this.tPeak - this.t0, tFwd: t - this.tPeak };
-      this.reset(); sndHit();
+      this.disarm(); sndHit();
       if (this.onHit) this.onHit(hit);
       return;
     }
@@ -308,7 +318,6 @@ const side = (x, unit, dec = 1) => Math.abs(x) < 0.5 * 10 ** -dec ? 'gerade' : `
 
 /* ---------- Testansicht ---------- */
 const swings = []; let snapshot = null;
-const STATE = { aus: 'Erkennung aus', ruhe: 'Oberkante nach unten, ruhig halten …', bereit: 'Bereit: schwingen', schwung: 'Schwung läuft …' };
 function testHit(h) {
   swings.unshift(h); swings.length = Math.min(swings.length, 20);
   $('reject').textContent = ''; $('calMsg').textContent = ''; renderLog();
@@ -325,9 +334,10 @@ function renderTest() {
   const xyz = ['x', 'y', 'z'], abg = ['alpha', 'beta', 'gamma'];
   $('raw').innerHTML = row('Beschl. x/y/z m/s²', S.acc, xyz, 2) + row('mit Schwerkraft', S.accG, xyz, 2)
     + row('Drehrate α/β/γ °/s', S.rot, abg) + row('Lage α/β/γ °', S.ori, abg);
-  const tilt = S.up ? Math.acos(Math.max(-1, Math.min(1, -S.up[1]))) / RAD : null;
-  $('derived').textContent = `${fmt(S.hz, 0)} Hz · Neigung zum Lot ${fmt(tilt, 0)}° · Pendel ${fmt(det.theta)}° · Drehung ${fmt(det.face)}° · Achsen ${axis.name}${axis.sure ? ' (bestätigt)' : ' (noch nicht geprüft)'}`;
-  $('status').textContent = STATE[det.state];
+  const tilt = S.up ? Math.acos(Math.max(-1, Math.min(1, S.up[2]))) / RAD : null;
+  $('derived').textContent = `${fmt(S.hz, 0)} Hz · Display-Neigung ${fmt(tilt, 0)}° · Pendel ${fmt(det.theta)}° · Drehung ${fmt(det.face)}° · Achsen ${axis.name}${axis.sure ? ' (bestätigt)' : ' (noch nicht geprüft)'}`;
+  $('status').textContent = det.text();
+  $('bTest').textContent = det.state === 'aus' ? 'Testschlag starten' : 'Abbrechen';
   drawChart();
 }
 function ctxOf(c, h) {
@@ -337,7 +347,7 @@ function ctxOf(c, h) {
 }
 function drawChart() {
   const [g, w, h] = ctxOf($('chart'), 150), now = S.t, data = hist.filter(s => now - s.t < 5000);
-  const top = Math.max(50, ...data.map(s => s.mag)) * 1.1, lo = -top / 2;
+  const top = Math.max(50, ...data.map(s => s.mag)) * 1.1, lo = -top;
   const X = t => w - (now - t) / 5000 * w, Y = v => h - (v - lo) / (top - lo) * h;
   g.font = '11px system-ui'; g.lineWidth = 1;
   for (const [v, c, l] of [[0, '#5d8a72', '0'], [cfg.still, '#b3c9ba', 'Ruhe ' + cfg.still]]) {
@@ -368,7 +378,7 @@ function newGame() {
 }
 function nextPutt() {
   G.dist = Math.round(10 + Math.random() * 90) / 10; G.shot = null; G.phase = 'idle'; det.disarm();
-  $('gStatus').textContent = 'Auf „Putt starten“ tippen, dann in Schlaghaltung gehen.'; renderGame();
+  $('gStatus').textContent = 'Auf „Putt starten“ tippen und ruhig halten.'; renderGame();
 }
 function renderGame() {
   const n = G.results.length, no = G.phase === 'done' ? n : n + 1;
@@ -434,17 +444,17 @@ function show(game) {
   $('vTest').hidden = game; $('vGame').hidden = !game;
   $('tabTest').setAttribute('aria-pressed', !game); $('tabGame').setAttribute('aria-pressed', game);
   if (game) {
-    det.onHit = gameHit; det.onReject = m => { $('gStatus').textContent = m + '. Nochmal, zählt nicht.'; };
-    det.disarm(); if (!G) newGame(); else { if (G.phase === 'armed') { G.phase = 'idle'; $('gStatus').textContent = 'Auf „Putt starten“ tippen, dann in Schlaghaltung gehen.'; } renderGame(); }
-  } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; const t = S.t; setTimeout(() => { snapshot = hist.filter(s => s.t > t - 5000); }, 1000); }; det.arm(); }
+    det.onHit = gameHit; det.onReject = m => { G.phase = 'idle'; $('gStatus').textContent = m + '. Nochmal, zählt nicht.'; renderGame(); };
+    det.disarm(); if (!G) newGame(); else renderGame();
+  } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; const t = S.t; setTimeout(() => { snapshot = hist.filter(s => s.t > t - 5000); }, 1000); }; det.disarm(); }
 }
-// Hände liegen beim Putten auf dem Bildschirm: Berührungen in Schlaghaltung sperren
+// Finger liegen am Bildschirmrand: Während eines Schlags wirkt nur der Abbrechen-Button
 for (const type of ['touchstart', 'pointerdown', 'click'])
-  document.addEventListener(type, e => { if (S.up && S.up[1] < -0.3) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
+  document.addEventListener(type, e => { if (det.state !== 'aus' && !(e.target.closest && e.target.closest('#bTest,#bPutt'))) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
 
 let started = false;
 async function wake() { try { await navigator.wakeLock.request('screen'); } catch {} }
-document.addEventListener('visibilitychange', () => { if (started && !document.hidden) { wake(); det.reset(); } });
+document.addEventListener('visibilitychange', () => { if (started && !document.hidden) { wake(); if (det.state !== 'aus') det.reject('Unterbrochen'); } });
 
 $('bStart').onclick = async () => {
   const msg = $('startMsg'); msg.textContent = '';
@@ -462,20 +472,23 @@ $('bStart').onclick = async () => {
   wake(); $('vStart').hidden = true; $('app').hidden = false; show(false);
   setInterval(() => {
     if (!$('vTest').hidden) renderTest();
-    else if (G.phase === 'armed' && det.state !== lastState) $('gStatus').textContent = STATE[det.state];
-    lastState = det.state;
+    else if (G.phase === 'armed') $('gStatus').textContent = det.text();
   }, 100);
   setInterval(() => {
     const ok = S.got && S.up; $('sensorMsg').hidden = !!ok;
     if (!ok) $('sensorMsg').textContent = 'Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.';
   }, 2000);
 };
-let lastState = '';
+$('bTest').onclick = () => {
+  initAudio();
+  if (det.state !== 'aus') det.disarm(); else { $('reject').textContent = ''; det.arm(); }
+  renderTest();
+};
 $('tabTest').onclick = () => { initAudio(); if (!G || G.phase !== 'rolling') show(false); };
 $('tabGame').onclick = () => { initAudio(); show(true); };
 $('bPutt').onclick = () => {
   initAudio();
-  if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = STATE.ruhe; renderGame(); }
+  if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = det.text(); renderGame(); }
   else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen, zählt nicht.'; renderGame(); }
   else if (G.phase === 'done') { if (G.results.length >= PUTTS) showEnd(); else nextPutt(); }
 };
