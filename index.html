@@ -32,29 +32,76 @@
   .set output { font-variant-numeric:tabular-nums; white-space:nowrap; } input[type=range] { width:100%; height:32px; margin:0; accent-color:var(--accent); }
   .head { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
   .big { font-size:54px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
-  #status,#gStatus { font-weight:600; min-height:1.5em; }
+  #status { font-weight:600; min-height:1.5em; }
+  /* ---------- Spiel ---------- */
+  #green { position:fixed; inset:0; width:100%; height:100%; border-radius:0; z-index:0; touch-action:none; }
+  #vStart,#vGame { position:fixed; inset:0; z-index:1; font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif; color:#14291d;
+    padding:calc(10px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
+  #vTest { position:relative; z-index:1; }
+  .paper { background:#fdf8ea; border-radius:22px; box-shadow:0 10px 34px rgba(8,28,16,.32); }
+  .gold { width:100%; min-height:62px; border:0; border-radius:20px; font-size:21px; font-weight:800; color:#2a1d00;
+    background:linear-gradient(#ffd866,#f0ac1f); box-shadow:0 5px 0 #b87a0c,0 12px 24px rgba(8,28,16,.3); }
+  .gold:active { transform:translateY(4px); box-shadow:0 1px 0 #b87a0c; }
+  #vStart { justify-content:flex-end; overflow:auto; }
+  #vStart h1 { margin:auto 0; text-align:center; color:#fff; font-size:46px; line-height:1; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(8,40,20,.55); }
+  #vStart .paper { padding:16px 18px 20px; } #vStart ol { margin:6px 0 10px; } #vStart .dim { color:#52665a; } #vStart .bad { color:#a4341a; }
+  #vStart svg { display:block; margin:0 auto; height:92px; } .rock { transform-origin:80px 8px; animation:rock 2.4s ease-in-out infinite; }
+  @keyframes rock { 0%,20%,100% { transform:rotate(0); } 48% { transform:rotate(-24deg); } 76% { transform:rotate(24deg); } }
+  .hud { display:flex; align-items:center; padding:8px 8px 8px 16px; gap:10px; font-variant-numeric:tabular-nums; }
+  .hud > div { flex:1; } .hud small { display:block; font-size:12px; line-height:1.2; color:#52665a; } .hud b { font-size:20px; line-height:1.15; }
+  .hud .dist { text-align:center; flex:1.3; } .hud .dist b { font-size:34px; font-weight:900; letter-spacing:-.02em; line-height:1; }
+  .hud .pts { text-align:right; } #tabTest { border:0; background:#e9e2cc; color:#14291d; border-radius:14px; width:44px; padding:0; display:grid; place-items:center; }
+  #dots { display:flex; gap:4px; margin:9px 6px 0; } #dots i { flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,.38); }
+  #dots i.now { background:#fff; } #dots i.in { background:#ffc93c; } #dots i.ok { background:#bfe8a6; } #dots i.off { background:#e9876a; }
+  #gStatus { align-self:center; margin:auto 0 12px; padding:8px 16px; border-radius:16px; background:rgba(14,40,24,.78); color:#fff; text-align:center; font-size:16px; min-height:0; }
+  #gStatus:empty { visibility:hidden; }
+  #bPutt { flex-shrink:0; }
+  #bPutt.cancel { width:auto; align-self:center; min-height:48px; font-size:16px; color:#fff; background:rgba(14,40,24,.78); box-shadow:none; padding:8px 26px; }
+  #card { padding:14px 18px 16px; margin:auto 0 16px; animation:up .45s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes up { from { transform:translateY(60px); opacity:0; } }
+  #card .top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; } #cTitle { font-size:26px; font-weight:900; line-height:1.15; } #cPts { font-size:24px; font-weight:900; color:#a96f00; white-space:nowrap; }
+  #cText { color:#40544a; font-size:15px; margin:2px 0 10px; }
+  .scale { display:grid; grid-template-columns:62px 1fr 62px; align-items:center; gap:8px; font-size:13px; color:#52665a; margin-top:7px; } .scale span:last-child { text-align:right; }
+  .bar { position:relative; height:10px; border-radius:5px; background:#e4dcc4; } .bar em { position:absolute; top:0; bottom:0; background:#ffc93c; border-radius:5px; }
+  .bar u { position:absolute; top:-4px; width:18px; height:18px; margin-left:-9px; border-radius:50%; background:#fff; border:3px solid #14291d; }
+  #cd { position:absolute; left:50%; top:40%; width:170px; height:170px; margin:-85px; pointer-events:none; display:grid; place-items:center; color:#fff; font-weight:900; font-size:92px; line-height:1; text-shadow:0 3px 14px rgba(0,0,0,.45); }
+  #cd svg { position:absolute; inset:0; transform:rotate(-90deg); } #cd circle { fill:rgba(14,40,24,.45); stroke:#fff; stroke-width:9; stroke-linecap:round; }
+  #cd.go { font-size:38px; color:#2a1d00; text-shadow:none; animation:pop .9s ease-out forwards; } #cd.go circle { fill:#ffc93c; stroke:#ffc93c; }
+  @keyframes pop { 0% { transform:scale(.7); } 25% { transform:scale(1.18); } 60% { transform:scale(1); opacity:1; } 100% { transform:scale(1.5); opacity:0; } }
+  #glow { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .15s; box-shadow:inset 0 0 0 7px #ffc93c,inset 0 0 60px rgba(255,201,60,.75); } #glow.on { opacity:1; }
+  #end { position:absolute; inset:0; overflow:auto; padding:calc(24px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); background:rgba(10,34,20,.45); }
+  #end .paper { padding:20px 18px; margin-bottom:18px; text-align:center; } #end .big { font-size:64px; font-weight:900; } #end .dim { color:#52665a; }
+  #end th { color:#52665a; } #end th,#end td { border-color:#e4dcc4; }
+  #play { flex:1; display:flex; flex-direction:column; }
+  @media (prefers-reduced-motion:reduce) { .rock,#card { animation:none; } }
 </style>
 </head>
 <body>
 
+<canvas id="green" aria-hidden="true"></canvas>
+
 <section id="vStart">
-  <h1>Putting-Trainer</h1>
-  <p>Dein iPhone ist der Putter.</p>
-  <ol>
-    <li>iPhone mit beiden Händen vor dem Körper halten. Das <b>Display zeigt nach oben</b>, die Oberkante vom Körper weg.</li>
-    <li>Auf „Starten“ tippen und ruhig halten. Nach 3 Sekunden kommt der Startton.</li>
-    <li>Vom Loch weg ausholen und gleichmäßig durchschwingen, wie mit einem Putter.</li>
-  </ol>
-  <p class="dim">Halte das iPhone gut fest und achte auf freien Platz. Während eines Schlags reagiert nur der Button „Abbrechen“.</p>
-  <button class="main" id="bStart">Start und Sensoren freigeben</button>
-  <p id="startMsg" class="bad" role="alert"></p>
+  <h1>Putting-<br>Trainer</h1>
+  <div class="paper">
+    <svg viewBox="0 0 160 92" role="img" aria-label="iPhone schwingt wie ein Pendel"><path d="M28 78Q80 100 132 78" fill="none" stroke="#c9bf9f" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
+      <g class="rock"><rect x="62" y="12" width="36" height="66" rx="8" fill="#14291d"/><rect x="66" y="18" width="28" height="54" rx="4" fill="#5fb265"/><path d="M80 62V30l12 6-12 6" fill="#ffc93c" stroke="#fff" stroke-width="2"/></g></svg>
+    <ol>
+      <li><b>Display nach oben</b>, Oberkante vom Körper weg, mit beiden Händen halten.</li>
+      <li>Putt starten und ruhig halten. Nach 3 Sekunden kommt der Startton.</li>
+      <li>Vom Loch weg ausholen und gleichmäßig durchschwingen.</li>
+    </ol>
+    <p class="dim">Gut festhalten und auf freien Platz achten.</p>
+    <button class="gold" id="bStart">Los geht’s</button>
+    <p class="dim" style="margin-bottom:0">Safari fragt gleich nach den Bewegungssensoren. Bitte erlauben.</p>
+    <p id="startMsg" class="bad" role="alert"></p>
+  </div>
 </section>
 
 <div id="app" hidden>
-  <nav><button id="tabTest" aria-pressed="true">Test</button><button id="tabGame" aria-pressed="false">Spiel</button></nav>
-  <p id="sensorMsg" class="bad" role="alert" hidden></p>
+  <p id="sensorMsg" class="bad" role="alert" hidden style="position:fixed;z-index:3;left:14px;right:14px;top:45%;padding:14px;border-radius:14px;background:#3a1a10"></p>
 
-  <section id="vTest">
+  <section id="vTest" hidden>
+    <button id="tabGame">‹ Zurück zum Spiel</button>
     <div class="card">
       <div id="status" role="status"></div>
       <p><button class="main" id="bTest">Testschlag starten</button></p>
@@ -92,20 +139,30 @@
     </div>
   </section>
 
-  <section id="vGame" hidden>
+  <section id="vGame">
     <div id="play">
-      <div class="card">
-        <div class="head"><span id="gNo"></span><span id="gPts"></span></div>
-        <div class="big" id="gDist"></div>
-        <div id="gStatus" role="status"></div>
+      <div class="paper hud">
+        <div><small>Putt</small><b id="gNo"></b></div>
+        <div class="dist"><small>Distanz</small><b id="gDist"></b></div>
+        <div class="pts"><small>Punkte</small><b id="gPts"></b></div>
+        <button id="tabTest" aria-label="Einstellungen und Testansicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
       </div>
-      <canvas id="green" height="340"></canvas>
-      <p><button class="main" id="bPutt"></button></p>
+      <div id="dots" aria-hidden="true"></div>
+      <div id="glow"></div>
+      <div id="cd" hidden><svg viewBox="0 0 170 170"><circle id="cdRing" cx="85" cy="85" r="78" pathLength="100" stroke-dasharray="100"/></svg><span id="cdNum" style="position:relative"></span></div>
+      <div id="gStatus" role="status"></div>
+      <div id="card" class="paper" hidden>
+        <div class="top"><div id="cTitle"></div><div id="cPts"></div></div>
+        <div id="cText"></div>
+        <div class="scale"><span>zu kurz</span><div class="bar"><em id="lZone"></em><u id="lMark"></u></div><span>zu lang</span></div>
+        <div class="scale"><span>links</span><div class="bar"><em id="dZone"></em><u id="dMark"></u></div><span>rechts</span></div>
+      </div>
+      <button class="gold" id="bPutt"></button>
     </div>
     <div id="end" hidden>
-      <div class="card"><div>Runde beendet</div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div></div>
-      <button class="main" id="bNew">Neue Runde</button>
-      <div class="card"><table><thead><tr><th>Putt</th><th>Distanz</th><th>Rest</th><th>Punkte</th></tr></thead><tbody id="eRows"></tbody></table></div>
+      <div class="paper"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div></div>
+      <button class="gold" id="bNew">Neue Runde</button>
+      <div class="paper" style="margin-top:22px"><table><thead><tr><th>Putt</th><th>Distanz</th><th>Rest</th><th>Punkte</th></tr></thead><tbody id="eRows"></tbody></table></div>
     </div>
   </section>
 </div>
@@ -163,10 +220,25 @@ function tone(freq, dur, delay = 0, type = 'sine', vol = 0.5) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
 }
+let noiseBuf;
+// Gefiltertes Rauschen: Grundlage für Schlag, Lochklappern und Publikum
+function noise(freq, q, dur, delay = 0, vol = 0.5, attack = 0.002) {
+  if (!ac) return;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(ac.destination); s.start(t, Math.random() * 0.5); s.stop(t + dur);
+}
 const sndTick = () => tone(520, 0.1);
 const sndGo = () => tone(880, 0.4);
-const sndHit = () => tone(1500, 0.07, 0, 'triangle', 0.9);
-const sndHole = () => [660, 880, 1320].forEach((f, i) => tone(f, 0.2, i * 0.11));
+const sndHit = () => { tone(1750, 0.06, 0, 'triangle', 0.9); tone(240, 0.09, 0, 'sine', 0.6); noise(3200, 1, 0.03, 0, 0.8); };
+const sndHole = () => {
+  [0, 0.09, 0.16, 0.21].forEach((d, i) => { noise(900 + i * 150, 6, 0.06, d, 1.2 - i * 0.25); tone(420 - i * 40, 0.06, d, 'triangle', 0.5 - i * 0.1); });
+  noise(1300, 0.6, 1.9, 0.25, 0.35, 0.35); noise(2400, 0.8, 1.6, 0.3, 0.2, 0.4);
+  [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.28, 0.3 + i * 0.1, 'triangle', 0.3));
+};
+const sndNear = () => { noise(520, 1.2, 1, 0, 0.35, 0.25); tone(330, 0.25, 0, 'sine', 0.2); tone(262, 0.4, 0.2, 'sine', 0.2); };
 
 /* ---------- Sensoren ---------- */
 const S = { acc: null, accG: null, rot: null, ori: null, hz: 0, up: null, t: 0, got: false };
@@ -369,83 +441,253 @@ function csv() {
     ...src.map(s => [n(s.t - t0, 0), ...s.row.map(x => n(x)), s.st, n(s.th, 2), n(s.face, 2)].join(';'))].join('\n');
 }
 
-/* ---------- Spiel ---------- */
+/* ---------- Spiel: Regeln ---------- */
 const PUTTS = 18, OVER = 1;  // OVER: höchstens 1 m zu lang, sonst läuft der Ball über das Loch
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let G;
 function newGame() {
-  G = { results: [], dist: 0, phase: 'idle', shot: null, anim: 0 };
+  G = { results: [], dist: 0, phase: 'idle', shot: null, roll: null, ptsShown: 0 };
   $('end').hidden = true; $('play').hidden = false; nextPutt();
 }
 function nextPutt() {
-  G.dist = Math.round(10 + Math.random() * 90) / 10; G.shot = null; G.phase = 'idle'; det.disarm();
-  $('gStatus').textContent = 'Auf „Putt starten“ tippen und ruhig halten.'; renderGame();
+  G.dist = Math.round(10 + Math.random() * 90) / 10; G.shot = G.roll = null; G.phase = 'idle'; det.disarm();
+  $('gStatus').textContent = ''; buildScene(); flyIn(); renderGame();
 }
 function renderGame() {
-  const n = G.results.length, no = G.phase === 'done' ? n : n + 1;
-  $('gNo').textContent = `Putt ${no} von ${PUTTS}`;
-  $('gPts').textContent = `${fmt(G.results.reduce((s, r) => s + r.pts, 0), 0)} Punkte`;
-  $('gDist').textContent = fmt(G.dist) + ' m';
-  $('bPutt').textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: n >= PUTTS ? 'Ergebnis anzeigen' : 'Nächster Putt' }[G.phase];
-  $('bPutt').disabled = G.phase === 'rolling';
-  drawGreen();
+  const n = G.results.length, no = G.phase === 'done' ? n : n + 1, p = G.phase, b = $('bPutt');
+  $('gNo').textContent = `${no}/${PUTTS}`; $('gDist').textContent = fmt(G.dist) + ' m';
+  b.textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: n >= PUTTS ? 'Ergebnis anzeigen' : 'Nächster Putt' }[p];
+  b.disabled = p === 'rolling'; b.style.visibility = p === 'rolling' ? 'hidden' : ''; b.classList.toggle('cancel', p === 'armed');
+  $('card').hidden = p !== 'done'; $('gStatus').hidden = p === 'done' || p === 'rolling';
+  $('dots').innerHTML = Array.from({ length: PUTTS }, (_, i) => { const r = G.results[i];
+    return `<i class="${r ? (r.holed ? 'in' : r.pts >= 40 ? 'ok' : 'off') : i === n ? 'now' : ''}"></i>`; }).join('');
 }
 function evaluate(D, len, dirDeg) {
   const a = Math.max(-80, Math.min(80, dirDeg)) * RAD, along = len * Math.cos(a), lat = len * Math.sin(a);
-  const R = cfg.hole / 100, atHole = D * Math.tan(a);
+  const R = cfg.hole / 100, atHole = D * Math.tan(a), base = { a, along, lat, atHole };
   if (Math.abs(atHole) <= R && along >= D - R && along <= D + OVER)
-    return { holed: true, len: D / Math.cos(a), a, rest: 0, pts: 100, along, lat };
+    return { ...base, holed: true, len: D / Math.cos(a), rest: 0, pts: 100 };
   const rest = Math.hypot(along - D, lat);
-  return { holed: false, len, a, rest, along, lat, pts: Math.max(0, Math.round(80 * (1 - rest / (0.5 + 0.2 * D)))) };
+  return { ...base, holed: false, len, rest, over: Math.abs(atHole) <= R && along > D, lip: Math.abs(atHole) > R && Math.abs(atHole) < R + 0.08 && along > D,
+    pts: Math.max(0, Math.round(80 * (1 - rest / (0.5 + 0.2 * D)))) };
 }
 function gameHit(h) {
   det.disarm();
-  const r = roll(h), s = evaluate(G.dist, r.len, r.dir);
-  G.shot = s; G.phase = 'rolling'; $('gStatus').textContent = 'Ball rollt …'; renderGame();
-  const dur = 1000 * Math.min(3.5, 0.8 + 0.8 * Math.sqrt(s.len)), t0 = performance.now(), game = G;
-  const tick = () => {
-    if (G !== game) return;
-    const x = Math.min(1, (performance.now() - t0) / dur);
-    G.anim = 1 - (1 - x) ** 2; drawGreen();          // gleichmäßig verzögert
-    if (x < 1) return requestAnimationFrame(tick);
-    G.results.push({ dist: G.dist, ...s }); G.phase = 'done';
-    if (s.holed) sndHole();
-    const dl = s.along - G.dist;
-    $('gStatus').textContent = s.holed ? 'Gelocht! 100 Punkte'
-      : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. ${s.pts} Punkte`;
-    renderGame();
-  };
-  requestAnimationFrame(tick);
+  const r = roll(h);
+  G.shot = { ...evaluate(G.dist, r.len, r.dir), speed: h.speed };
+  // Gleichmäßig verzögertes Rollen mit der echten Schlaglänge; gelochte Bälle fallen unterwegs ins Loch
+  const acc = 1.1;
+  G.roll = { full: Math.max(r.len, G.shot.len), v: Math.sqrt(2 * acc * Math.max(r.len, G.shot.len)), acc, t: 0, d: 0, drop: 0, hop: false };
+  G.phase = 'rolling'; putter.follow = 0; renderGame();
 }
-function drawGreen() {
-  if (!G || $('vGame').hidden || $('play').hidden) return;
-  const [g, w, h] = ctxOf($('green'), 340), s = G.shot;
-  g.fillStyle = '#2f7d4f'; g.fillRect(0, 0, w, h);
-  const far = Math.max(G.dist * 1.15, s ? Math.min(s.len, G.dist * 2) * 1.08 : 0), k = (h - 50) / far, x0 = w / 2, y0 = h - 24;
-  const hx = x0, hy = y0 - G.dist * k;
-  g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(hx, hy); g.stroke(); g.setLineDash([]);
-  g.fillStyle = '#0c1f15'; g.beginPath(); g.ellipse(hx, hy, 9, 6, 0, 0, 7); g.fill();
-  g.strokeStyle = '#f3f6ee'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, hy - 24); g.stroke();
-  g.fillStyle = '#ffd34d'; g.beginPath(); g.moveTo(hx, hy - 24); g.lineTo(hx + 14, hy - 19); g.lineTo(hx, hy - 14); g.fill();
-  let bx = x0, by = y0;
-  if (s) { const d = s.len * G.anim * k; bx = x0 - Math.sin(s.a) * d; by = y0 - Math.cos(s.a) * d;
-    g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke(); }
-  if (!(s && s.holed && G.phase === 'done')) { g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 6, 0, 7); g.fill(); }
+function settle() {
+  const s = G.shot, D = G.dist; G.results.push({ dist: D, ...s }); G.phase = 'done';
+  const dl = s.along - D, ideal = 100 * Math.sqrt((D + 0.4) / cfg.gain);
+  $('cTitle').textContent = s.holed ? 'Gelocht!' : s.over ? 'Zu schnell fürs Loch' : s.lip ? 'Am Rand vorbei!' : s.rest < 0.35 ? 'Ganz knapp!'
+    : Math.abs(s.lat) > Math.abs(dl) ? (s.lat > 0 ? 'Links vorbei' : 'Rechts vorbei') : dl < 0 ? 'Zu kurz' : 'Zu lang';
+  $('cPts').textContent = '+' + s.pts;
+  $('cText').textContent = (s.holed ? '' : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s, ideal etwa ${fmt(ideal, 0)}.`;
+  const put = (id, v) => { $(id).style.left = 50 + 50 * Math.max(-0.96, Math.min(0.96, v)) + '%'; };
+  const zone = (id, a, b) => { $(id).style.left = 50 + 50 * Math.max(-1, a) + '%'; $(id).style.width = 50 * (Math.min(1, b) - Math.max(-1, a)) + '%'; };
+  const lr = Math.max(1.5, D * 0.5), dr = 0.8, R = cfg.hole / 100;
+  zone('lZone', -R / lr, OVER / lr); put('lMark', dl / lr); zone('dZone', -R / dr, R / dr); put('dMark', -s.atHole / dr);
+  if (!s.holed && (s.rest < 0.35 || s.over || s.lip)) sndNear();
+  renderGame();
 }
 function showEnd() {
   det.disarm(); $('play').hidden = true; $('end').hidden = false;
-  const R = G.results;
-  $('eSum').textContent = fmt(R.reduce((s, r) => s + r.pts, 0), 0) + ' Punkte';
-  $('eInfo').textContent = `von ${fmt(PUTTS * 100, 0)} möglichen · ${R.filter(r => r.holed).length} gelocht · Ø Rest ${fmt(R.reduce((s, r) => s + r.rest, 0) / R.length, 2)} m`;
+  const R = G.results, sum = R.reduce((s, r) => s + r.pts, 0);
+  $('eTitle').textContent = sum >= 1400 ? 'Weltklasse-Runde!' : sum >= 1000 ? 'Starke Runde!' : sum >= 600 ? 'Ordentliche Runde' : 'Runde beendet';
+  $('eSum').textContent = fmt(sum, 0);
+  $('eInfo').textContent = `von ${fmt(PUTTS * 100, 0)} Punkten · ${R.filter(r => r.holed).length} gelocht · Ø Rest ${fmt(R.reduce((s, r) => s + r.rest, 0) / R.length, 2)} m`;
   $('eRows').innerHTML = R.map((r, i) => `<tr><td>${i + 1}</td><td>${fmt(r.dist)} m</td><td>${r.holed ? 'gelocht' : fmt(r.rest, 2) + ' m'}</td><td>${r.pts}</td></tr>`).join('');
+  if (sum >= 1000) burst(innerWidth / 2, innerHeight * 0.3, 120);
+}
+
+/* ---------- Spiel: 3D-Szene ---------- */
+// Welt in Metern: x nach rechts, y vom Ball zum Loch, z nach oben. Die Kamera steht BACK Meter hinter cam.y.
+const BACK = 2, HOR = 0.25;
+const cv = $('green'), cx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
+const cam = { x: 0, y: 0, f: 800 }, putter = { follow: 1 };
+let W = 0, H = 0, DPR = 1, scene, backKey = '', confetti = [];
+const MOODS = [
+  { sky: ['#8fc7e8', '#fde9c8'], sun: [0.24, 0.155, '#fff3c9'], hills: ['#a9cdb4', '#7fb391'], rough: ['#5d9c55', '#3f7f40'], green: ['#8fd070', '#55a84c'], tree: ['#3f7d48', '#67a65a'] },
+  { sky: ['#3f9fe0', '#cdeefb'], sun: [0.8, 0.15, '#ffffff'], hills: ['#8fc3b0', '#5ea57b'], rough: ['#4b9a4c', '#2f7a37'], green: ['#84d567', '#3fa146'], tree: ['#2f7440', '#58a050'] },
+  { sky: ['#5b6fb5', '#ffb877'], sun: [0.7, 0.215, '#ffe2a0'], hills: ['#b58a86', '#6f7f6c'], rough: ['#6d8a42', '#3f6a35'], green: ['#b3c95c', '#5c9642'], tree: ['#3c5f3a', '#8a9448'] },
+];
+function rng(seed) { return () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; }; }
+function buildScene() {
+  const r = rng(1 + Math.floor(Math.random() * 1e9)), D = G.dist, n = G.results.length;
+  const rx = 2.6 + D * 0.22, ry = D / 2 + 3, cy = D / 2 + 0.4, ph = r() * 6;
+  const ring = k => Array.from({ length: 80 }, (_, i) => { const a = i / 80 * 2 * Math.PI, w = 1 + 0.07 * Math.sin(3 * a + ph) + 0.05 * Math.sin(5 * a + 2 * ph); return [Math.cos(a) * (rx * w + k), cy + Math.sin(a) * (ry * w + k)]; });
+  const s = r() < 0.5 ? -1 : 1;
+  scene = {
+    m: MOODS[Math.min(2, Math.floor(n / 6))], no: n + 1, ph, green: ring(0), collar: ring(0.45),
+    bunkers: [[s * (rx + 1.5), cy + ry * 0.55, 1.1, 1], [-s * (rx + 2), cy + ry * 0.95, 1.3, 0.9]],
+    clouds: Array.from({ length: 5 }, () => [r(), 0.05 + r() * 0.13, 0.6 + r() * 0.9]),
+    trees: Array.from({ length: 30 }, () => ({ x: (r() - 0.5) * 26, y: D + 7 + r() * 16, h: 1.5 + r() * 1.5, k: r() < 0.4, t: r() })).sort((a, b) => b.y - a.y),
+    tufts: Array.from({ length: 420 }, () => [(r() - 0.5) * 2 * rx, -2 + r() * (D + 5), r()]),
+  };
+  backKey = '';
+}
+function resize() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
+  for (const c of [cv, back]) { c.width = W * DPR; c.height = H * DPR; }
+  backKey = '';
+}
+const baseF = () => Math.min(W, H * 0.6) * 2.1;
+function P(x, y, z = 0) { const d = Math.max(0.25, y - cam.y + BACK), s = cam.f / d; return [W / 2 + (x - cam.x) * s, H * (HOR + 0.49 * BACK / d) - z * s, s]; }
+function flyIn() { cam.x = 0; cam.f = baseF(); cam.y = calm ? 0 : Math.max(0, G.dist - 1.2); cam.fly = calm ? 1 : 0; cam.from = cam.y; }
+const ballPos = () => { const s = G.shot, d = G.roll ? G.roll.d : 0; return s ? [-Math.sin(s.a) * d, Math.cos(s.a) * d] : [0, 0]; };
+function moveCamera(dt) {
+  if (cam.fly < 1) { cam.fly = Math.min(1, cam.fly + dt / 1.3); const e = cam.fly < 0.5 ? 2 * cam.fly ** 2 : 1 - 2 * (1 - cam.fly) ** 2; cam.y = cam.from * (1 - e); return; }
+  let ty = 0, tx = 0, tf = baseF();
+  if (G.roll) {
+    const [x, y] = ballPos(), D = G.dist;
+    ty = Math.max(0, Math.min(y, D) - 1.5); tx = x * 0.5;
+    for (const [px, py] of [[x, y], [0, D]]) { const d = Math.max(1, py - ty + BACK), off = Math.abs(px - tx); if (off > 0.05) tf = Math.min(tf, 0.4 * W * d / off); }
+    tf = Math.max(120, tf);
+  }
+  const e = 1 - Math.exp(-dt * 3.5);
+  for (const [k, v, eps] of [['y', ty, 0.004], ['x', tx, 0.002], ['f', tf, 0.8]]) cam[k] = Math.abs(v - cam[k]) < eps ? v : cam[k] + (v - cam[k]) * e;
+}
+function poly(c, pts) { c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); }
+function grad(c, y0, y1, a, b) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+function drawBack() {
+  const c = bx, m = scene.m, hy = H * HOR, D = G.dist;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.fillStyle = grad(c, 0, hy, ...m.sky); c.fillRect(0, 0, W, hy + 2);
+  const sx = W * m.sun[0], sy = H * m.sun[1], g = c.createRadialGradient(sx, sy, 4, sx, sy, W * 0.55);
+  g.addColorStop(0, m.sun[2]); g.addColorStop(0.07, m.sun[2]); g.addColorStop(0.1, 'rgba(255,240,200,.45)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, hy);
+  c.fillStyle = 'rgba(255,255,255,.72)';
+  for (const [x, y, k] of scene.clouds) for (const [dx, dy, r] of [[-26, 3, 13], [-8, -5, 19], [14, -1, 16], [32, 4, 10]]) { c.beginPath(); c.ellipse(x * W + dx * k - cam.x * 4, y * H + dy * k, r * k * 1.25, r * k * 0.62, 0, 0, 7); c.fill(); }
+  m.hills.forEach((col, i) => {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, hy + 2);
+    for (let x = 0; x <= W + 8; x += 8) { const u = x / W * 5 + cam.x * 0.08 * (i + 1) + scene.ph + i * 2; c.lineTo(x, hy - H * (0.05 - i * 0.022) * (1 + 0.5 * Math.sin(u) + 0.3 * Math.sin(u * 2.3))); }
+    c.lineTo(W, hy + 2); c.fill();
+  });
+  c.fillStyle = grad(c, hy, H, ...m.rough); c.fillRect(0, hy, W, H - hy);
+  for (const t of scene.trees) {
+    const [x, y, s] = P(t.x, t.y), h = t.h * s, w = h * 0.34;
+    if (x < -h || x > W + h || s <= 0) continue;
+    c.fillStyle = 'rgba(10,40,20,.25)'; c.beginPath(); c.ellipse(x + w * 0.5, y, w * 1.3, w * 0.22, 0, 0, 7); c.fill();
+    c.fillStyle = '#5b4330'; c.fillRect(x - h * 0.03, y - h * 0.3, h * 0.06, h * 0.3);
+    if (t.k) for (let i = 0; i < 3; i++) { const b = y - h * (0.14 + i * 0.25), q = w * (1 - i * 0.24);
+      c.fillStyle = m.tree[0]; poly(c, [[x - q, b], [x + q, b], [x, b - h * 0.42]]); c.fill(); c.fillStyle = m.tree[1]; poly(c, [[x - q, b], [x - q * 0.25, b], [x, b - h * 0.42]]); c.fill(); }
+    else for (const [dx, dy, r, k] of [[0.25, 0.5, 0.3, 0], [-0.22, 0.5, 0.3, 0], [0.02, 0.72, 0.32, 0], [-0.14, 0.68, 0.2, 1], [-0.32, 0.5, 0.15, 1]]) { c.fillStyle = m.tree[k]; c.beginPath(); c.arc(x + dx * h * 0.8, y - dy * h, r * h * 0.85, 0, 7); c.fill(); }
+  }
+  for (const [x, y, a, b] of scene.bunkers) { const e = k => Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 2 * Math.PI, w = 1 + 0.12 * Math.sin(2 * t + scene.ph); return P(x + Math.cos(t) * a * w * k, y + Math.sin(t) * b * w * k); });
+    if (y - cam.y + BACK < 1.6) continue;
+    c.fillStyle = m.rough[1]; poly(c, e(1.14)); c.fill(); c.fillStyle = '#cdb27a'; poly(c, e(1)); c.fill(); c.fillStyle = '#ecd9a6'; poly(c, e(0.86)); c.fill(); }
+  c.fillStyle = m.green[1]; poly(c, scene.collar.map(p => P(...p))); c.fill();
+  c.save(); poly(c, scene.green.map(p => P(...p))); c.fillStyle = grad(c, hy, H, ...m.green); c.fill(); c.clip();
+  const y0 = cam.y - BACK + 0.26, y1 = D + 5;
+  c.fillStyle = 'rgba(255,255,210,.13)';
+  for (let i = -8; i < 8; i += 2) { const q = (i + 0.5) * 0.7; poly(c, [P(q, y0), P(q + 0.7, y0), P(q + 0.7, y1), P(q, y1)]); c.fill(); }
+  c.fillStyle = 'rgba(10,70,20,.09)';
+  for (let y = Math.ceil(y0 / 2) * 2; y < y1; y += 2) { poly(c, [P(-9, y), P(9, y), P(9, y + 1), P(-9, y + 1)]); c.fill(); }
+  for (const [x, y, k] of scene.tufts) { if (y < y0) continue; const [u, v, s] = P(x, y); if (s < 60) continue; c.strokeStyle = k < 0.5 ? 'rgba(20,80,30,.22)' : 'rgba(255,255,200,.22)'; c.lineWidth = Math.min(2, s * 0.004); c.beginPath(); c.moveTo(u, v); c.lineTo(u + (k - 0.5) * s * 0.03, v - s * 0.025); c.stroke(); }
+  c.restore();
+  // Loch
+  const R = cfg.hole / 100, [hx, h0, hs] = P(0, D), ry = (P(0, D - R)[1] - P(0, D + R)[1]) / 2;
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(hx, h0, R * hs * 1.07, ry * 1.1, 0, 0, 7); c.fill();
+  c.fillStyle = grad(c, h0 - ry, h0 + ry, '#06140b', '#2b4a35'); c.beginPath(); c.ellipse(hx, h0 + ry * 0.06, R * hs, ry, 0, 0, 7); c.fill();
+}
+function drawFlag(t) {
+  const c = cx, D = G.dist, [x, y, s] = P(0, D), top = P(0, D, 1.05)[1], w = Math.max(2, s * 0.014), L = s * 0.4, h = s * 0.25;
+  const sh = P(0.75, D + 0.25); c.strokeStyle = 'rgba(10,50,20,.25)'; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(sh[0], sh[1]); c.stroke();
+  c.strokeStyle = '#fffdf2'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, top); c.stroke();
+  const wave = u => Math.sin(t * 4 - u * 5) * h * 0.13 * u;
+  c.fillStyle = '#e2402f'; c.beginPath(); c.moveTo(x, top);
+  for (let i = 1; i <= 8; i++) c.lineTo(x + L * i / 8, top + wave(i / 8) + h * 0.12 * i / 8);
+  for (let i = 8; i >= 0; i--) c.lineTo(x + L * i / 8, top + h + wave(i / 8) - h * 0.12 * i / 8);
+  c.fill();
+  if (h > 11) { c.fillStyle = '#fff'; c.font = `800 ${h * 0.62}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(scene.no, x + L * 0.46, top + h / 2 + wave(0.46)); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
+}
+function drawBall() {
+  const c = cx, q = G.roll, drop = q ? q.drop : 0; let [x, y] = ballPos();
+  if (drop >= 1) return;
+  const D = G.dist, z = drop ? -0.16 * drop * drop : q && q.z || 0;
+  if (drop) { x *= 1 - drop; y += (D - y) * drop; }
+  const [u, v, s] = P(x, y), r = Math.max(4.5, s * 0.032);
+  c.save();
+  if (drop) { const R = cfg.hole / 100, [hx, hy, hs] = P(0, D), ry = (P(0, D - R)[1] - P(0, D + R)[1]) / 2; c.beginPath(); c.rect(0, 0, W, hy); c.ellipse(hx, hy, R * hs, ry, 0, 0, 7); c.clip(); }
+  else { c.fillStyle = 'rgba(8,45,18,.35)'; c.beginPath(); c.ellipse(u + r * 0.45, v + r * 0.05, r * 1.15, r * 0.42, 0, 0, 7); c.fill(); }
+  const by = v - r * 0.8 - z * s, g = c.createRadialGradient(u - r * 0.35, by - r * 0.4, r * 0.1, u, by, r);
+  g.addColorStop(0, '#fff'); g.addColorStop(0.65, '#f4f3ea'); g.addColorStop(1, '#b9c0b2'); c.fillStyle = g; c.beginPath(); c.arc(u, by, r, 0, 7); c.fill();
+  const spin = (q ? q.d : 0) / 0.06; c.fillStyle = '#e2402f';                      // roter Punkt zeigt die Rollbewegung
+  if (Math.cos(spin) > 0) { c.beginPath(); c.ellipse(u, by - Math.sin(spin) * r * 0.8, r * 0.2, r * 0.2 * Math.max(0.3, Math.cos(spin)), 0, 0, 7); c.fill(); }
+  c.restore();
+}
+function drawPutter() {
+  // Schwingt live mit: Pendelwinkel und Schlagfläche kommen direkt aus der Erkennung
+  let th = det.theta, fa = det.face - cfg.offset * Math.min(1, Math.abs(det.face / (cfg.offset || 1))), al = 1;
+  if (G.phase === 'rolling') { if (putter.follow >= 1) return; th = -38 * Math.sin(putter.follow * 1.57); fa = 0; al = 1 - putter.follow; }
+  else if (G.phase !== 'armed') return;
+  const c = cx, hand = cfg.hand, y = -0.13 - Math.sin(Math.min(75, th) * RAD) * 0.75, a = fa * cfg.dirGain * RAD, lift = (1 - Math.cos(th * RAD)) * 0.35;
+  const pt = (x, v, z) => P(x * Math.cos(a) - v * Math.sin(a), y + x * Math.sin(a) + v * Math.cos(a), z + lift);
+  const w = 0.085, d = 0.04; c.globalAlpha = al;
+  c.fillStyle = 'rgba(8,45,18,.3)'; poly(c, [[-w, -d], [w, -d], [w, d], [-w, d]].map(p => P(p[0] + 0.03, y + p[1]))); c.fill();
+  const g0 = pt(-hand * w * 0.55, 0, 0.05), g1 = pt(-hand * 0.42, 0, 0.85);
+  c.lineCap = 'round'; c.strokeStyle = '#dfe5e8'; c.lineWidth = g0[2] * 0.013; c.beginPath(); c.moveTo(g0[0], g0[1]); c.lineTo(g1[0], g1[1]); c.stroke();
+  const t = 0.62; c.strokeStyle = '#1b1f22'; c.lineWidth = g0[2] * 0.03; c.beginPath(); c.moveTo(g0[0] + (g1[0] - g0[0]) * t, g0[1] + (g1[1] - g0[1]) * t); c.lineTo(g1[0], g1[1]); c.stroke();
+  c.fillStyle = '#7d888e'; poly(c, [pt(-w, -d, 0), pt(w, -d, 0), pt(w, -d, 0.05), pt(-w, -d, 0.05)]); c.fill();
+  c.fillStyle = '#cfd7db'; poly(c, [pt(-w, -d, 0.05), pt(w, -d, 0.05), pt(w, d, 0.05), pt(-w, d, 0.05)]); c.fill();
+  c.strokeStyle = '#e2402f'; c.lineWidth = 3; const l0 = pt(0, -d, 0.05), l1 = pt(0, d, 0.05); c.beginPath(); c.moveTo(l0[0], l0[1]); c.lineTo(l1[0], l1[1]); c.stroke();
+  c.globalAlpha = 1;
+}
+function burst(x, y, n) {
+  if (calm) return;
+  const col = ['#ffc93c', '#e2402f', '#fff', '#4aa8e0', '#8fe06a'];
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 250 + Math.random() * 480; confetti.push({ x, y, vx: Math.cos(a) * v * 0.7, vy: Math.sin(a) * v, r: Math.random() * 6, s: 4 + Math.random() * 6, c: col[i % 5], l: 2.4 }); }
+}
+function stepRoll(dt) {
+  const q = G.roll, s = G.shot; if (!q || G.phase !== 'rolling') return;
+  putter.follow = Math.min(1, putter.follow + dt / 0.55);
+  if (q.drop) { q.drop = Math.min(1, q.drop + dt / 0.28); if (q.drop === 1) settle(); return; }
+  q.t = Math.min(q.t + dt, q.v / q.acc); q.d = Math.min(s.len, q.v * q.t - q.acc * q.t * q.t / 2);
+  if ((s.over || s.lip) && !q.hop && ballPos()[1] >= G.dist - 0.02) { q.hop = true; q.hopT = 0; noise(1000, 5, 0.06, 0, 0.9); }
+  if (q.hop) { q.hopT += dt; q.z = Math.max(0, 0.5 * q.hopT - 3 * q.hopT ** 2); }
+  if (s.holed && q.d >= s.len - 1e-3) { q.d = s.len; q.drop = 0.01; sndHole(); const p = P(0, G.dist); burst(p[0], p[1], 90); }
+  else if (q.t >= q.v / q.acc) { q.d = s.len; settle(); }
+}
+function drawOverlay() {
+  const armed = G.phase === 'armed', st = det.state, left = det.startAt - S.t, count = armed && st === 'ruhe' && left > 0, go = armed && (st === 'bereit' || st === 'schwung');
+  const el = $('cd'); el.hidden = !(count || go); el.classList.toggle('go', go); $('glow').classList.toggle('on', go);
+  if (count) { $('cdNum').textContent = Math.min(3, Math.ceil(left / 1000)); $('cdRing').style.strokeDashoffset = 100 - left / 30; }
+  else if (go) { $('cdNum').textContent = 'Jetzt!'; $('cdRing').style.strokeDashoffset = 0; }
+  const goal = G.results.reduce((s, r) => s + r.pts, 0), d = goal - G.ptsShown;
+  G.ptsShown = Math.abs(d) < 1 ? goal : G.ptsShown + d * 0.12; $('gPts').textContent = fmt(Math.round(G.ptsShown), 0);
+}
+let last = 0, odd = false;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!$('vTest').hidden && !$('app').hidden) { last = now; return; }
+  odd = !odd; if (odd && G.phase !== 'rolling' && G.phase !== 'armed' && cam.fly >= 1 && !confetti.length) return;   // im Ruhebild halbe Bildrate
+  const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000, c = cx; last = now;
+  stepRoll(dt); moveCamera(dt);
+  // Der teure Hintergrund wird nur neu gezeichnet, wenn sich die Kamera bewegt. So bleibt beim Schwung Luft für die Sensoren.
+  const key = [cam.x, cam.y, cam.f, cfg.hole].join();
+  if (key !== backKey) { drawBack(); backKey = key; }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(back, 0, 0); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.strokeStyle = 'rgba(40,50,60,.5)'; c.lineWidth = 1.5;
+  for (let i = 0; i < 3; i++) { const x = (t * 14 + i * 21 + scene.ph * 60) % (W + 80) - 40, y = H * 0.19 + i * 7 + Math.sin(t + i) * 4, f = Math.sin(t * 7 + i) * 3; c.beginPath(); c.moveTo(x - 6, y - f); c.quadraticCurveTo(x - 2, y - 2, x, y); c.quadraticCurveTo(x + 2, y - 2, x + 6, y - f); c.stroke(); }
+  if (!G.roll) for (let m = 0.5; m < G.dist - 0.2; m += 0.5) { const [x, y, s] = P(0, m), big = m % 1 === 0; c.fillStyle = big ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(x, y, s * (big ? 0.022 : 0.012) + 0.6, s * (big ? 0.01 : 0.006) + 0.4, 0, 0, 7); c.fill(); }
+  else if (G.roll.d > 0.02) { const a = P(0, 0), [x, y] = ballPos(), b = P(x, y); c.fillStyle = 'rgba(255,255,255,.3)'; poly(c, [[a[0] - a[2] * 0.016, a[1]], [a[0] + a[2] * 0.016, a[1]], [b[0] + b[2] * 0.016, b[1]], [b[0] - b[2] * 0.016, b[1]]]); c.fill(); }
+  if (ballPos()[1] > G.dist && !(G.roll && G.roll.drop)) { drawBall(); drawFlag(t); } else { drawFlag(t); drawBall(); }
+  drawPutter();
+  confetti = confetti.filter(p => (p.l -= dt) > 0);
+  for (const p of confetti) { p.vy += 620 * dt; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 8; c.save(); c.globalAlpha = Math.min(1, p.l * 2); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, Math.cos(p.r * 1.3)); c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); c.restore(); }
+  drawOverlay();
 }
 
 /* ---------- Bedienung ---------- */
 function show(game) {
-  $('vTest').hidden = game; $('vGame').hidden = !game;
-  $('tabTest').setAttribute('aria-pressed', !game); $('tabGame').setAttribute('aria-pressed', game);
+  $('vTest').hidden = game; $('vGame').hidden = cv.hidden = !game; scrollTo(0, 0);
   if (game) {
-    det.onHit = gameHit; det.onReject = m => { G.phase = 'idle'; $('gStatus').textContent = m + '. Nochmal, zählt nicht.'; renderGame(); };
-    det.disarm(); if (!G) newGame(); else renderGame();
+    det.onHit = gameHit; det.onReject = m => { if (G.phase === 'armed') G.phase = 'idle'; $('gStatus').textContent = m + '. Zählt nicht, gleich nochmal.'; renderGame(); };
+    det.disarm(); renderGame();
   } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; const t = S.t; setTimeout(() => { snapshot = hist.filter(s => s.t > t - 5000); }, 1000); }; det.disarm(); }
 }
 // Finger liegen am Bildschirmrand: Während eines Schlags wirkt nur der Abbrechen-Button
@@ -469,10 +711,10 @@ $('bStart').onclick = async () => {
   if (started) return;
   started = true;
   addEventListener('devicemotion', onMotion); addEventListener('deviceorientation', onOrientation);
-  wake(); $('vStart').hidden = true; $('app').hidden = false; show(false);
+  wake(); $('vStart').hidden = true; $('app').hidden = false; show(true); flyIn();
   setInterval(() => {
     if (!$('vTest').hidden) renderTest();
-    else if (G.phase === 'armed') $('gStatus').textContent = det.text();
+    else if (G.phase === 'armed') $('gStatus').textContent = det.state === 'ruhe' && S.t < det.startAt ? 'Ruhig halten' : det.state === 'ruhe' ? det.text() : '';
   }, 100);
   setInterval(() => {
     const ok = S.got && S.up; $('sensorMsg').hidden = !!ok;
@@ -484,12 +726,12 @@ $('bTest').onclick = () => {
   if (det.state !== 'aus') det.disarm(); else { $('reject').textContent = ''; det.arm(); }
   renderTest();
 };
-$('tabTest').onclick = () => { initAudio(); if (!G || G.phase !== 'rolling') show(false); };
+$('tabTest').onclick = () => { initAudio(); if (G.phase !== 'rolling') { if (G.phase === 'armed') G.phase = 'idle'; show(false); } };
 $('tabGame').onclick = () => { initAudio(); show(true); };
 $('bPutt').onclick = () => {
   initAudio();
   if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = det.text(); renderGame(); }
-  else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen, zählt nicht.'; renderGame(); }
+  else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen. Zählt nicht.'; renderGame(); }
   else if (G.phase === 'done') { if (G.results.length >= PUTTS) showEnd(); else nextPutt(); }
 };
 $('bNew').onclick = newGame;
@@ -518,6 +760,7 @@ $('bCsv').onclick = async () => {
   catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
 };
 renderLog();
+addEventListener('resize', resize); resize(); newGame(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
