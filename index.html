@@ -53,7 +53,7 @@
   .hud .pts { text-align:right; } #tabTest { border:0; background:#e9e2cc; color:#14291d; border-radius:14px; width:44px; padding:0; display:grid; place-items:center; }
   #dots { display:flex; gap:4px; margin:9px 6px 0; } #dots i { flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,.38); }
   #dots i.now { background:#fff; } #dots i.in { background:#ffc93c; } #dots i.ok { background:#bfe8a6; } #dots i.off { background:#e9876a; }
-  #gStatus { align-self:center; margin:auto 0 12px; padding:8px 16px; border-radius:16px; background:rgba(14,40,24,.78); color:#fff; text-align:center; font-size:16px; min-height:0; }
+  #gStatus { white-space:pre-line; align-self:center; margin:auto 0 12px; padding:8px 16px; border-radius:16px; background:rgba(14,40,24,.78); color:#fff; text-align:center; font-size:16px; min-height:0; }
   #gStatus:empty { visibility:hidden; }
   #bPutt { flex-shrink:0; }
   #bPutt.cancel { width:auto; align-self:center; min-height:48px; font-size:16px; color:#fff; background:rgba(14,40,24,.78); box-shadow:none; padding:8px 26px; }
@@ -73,6 +73,13 @@
   #end .paper { padding:20px 18px; margin-bottom:18px; text-align:center; } #end .big { font-size:64px; font-weight:900; } #end .dim { color:#52665a; }
   #end th { color:#52665a; } #end th,#end td { border-color:#e4dcc4; }
   .seg { display:flex; gap:4px; padding:4px; border-radius:16px; background:#e9e2cc; } .seg button { flex:1; border:0; border-radius:12px; color:#14291d; padding:6px; }
+  .seg.modes { margin-bottom:8px; } .names { margin:0 0 8px; } .names div { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+  .names input { flex:1; min-width:0; height:44px; border:2px solid #cfc5a6; border-radius:14px; background:#fff; color:#14291d; font:600 16px system-ui; padding:0 12px; -webkit-user-select:text; user-select:text; }
+  .names button { border:0; border-radius:14px; background:#e9e2cc; color:#14291d; font-size:14px; padding:0 10px; white-space:nowrap; } .pdot { display:inline-block; width:12px; height:12px; border-radius:50%; flex:none; margin-right:5px; }
+  #duel { display:flex; flex:1; gap:6px; margin-left:6px; min-width:0; } #duel span { flex:1; min-width:0; display:flex; align-items:center; padding:0 10px; height:44px; border-radius:16px; background:rgba(14,40,24,.78); color:#fff; font-size:14px; font-variant-numeric:tabular-nums; }
+  #duel span.on { background:#fdf8ea; color:#14291d; font-weight:800; } #duel em { flex:1; font-style:normal; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #duel b { margin-left:6px; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; } .vs div { background:#f3ebd3; border-radius:16px; padding:10px 6px; font-weight:700; overflow-wrap:anywhere; } .vs .win { background:#ffc93c; } .vs b { display:block; font-size:40px; line-height:1.1; font-weight:900; }
+  .cmp td,.cmp th { text-align:center !important; } .cmp td { font-weight:700; width:33%; } #vStart summary { font-weight:700; min-height:36px; }
   .seg.holes { margin-bottom:8px; } .seg.holes button:last-child { flex:1.9; }
   .seg button[aria-pressed=true] { background:#14291d; color:#fff; } .lvText { margin:6px 2px 12px; text-align:center; } #vTest .lvText { text-align:left; }
   #under { display:flex; justify-content:space-between; align-items:center; margin:10px 2px 0; min-height:44px; } #under button { border:0; background:rgba(14,40,24,.78); color:#fff; border-radius:16px; font-size:15px; }
@@ -94,14 +101,15 @@
 <section id="vStart">
   <h1>Putting-Trainer</h1>
   <div class="paper">
+    <details id="how"><summary>So funktioniert’s</summary>
     <svg viewBox="0 0 160 92" role="img" aria-label="iPhone schwingt wie ein Pendel"><path d="M28 78Q80 100 132 78" fill="none" stroke="#c9bf9f" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
       <g class="rock"><rect x="62" y="12" width="36" height="66" rx="8" fill="#14291d"/><rect x="66" y="18" width="28" height="54" rx="4" fill="#5fb265"/><path d="M80 62V30l12 6-12 6" fill="#ffc93c" stroke="#fff" stroke-width="2"/></g></svg>
     <ol>
       <li><b>Display nach oben</b>, Oberkante vom Körper weg, mit beiden Händen halten.</li>
       <li>Putt starten und ruhig halten. Nach 3 Sekunden kommt der Startton.</li>
       <li>Vom Loch weg ausholen und gleichmäßig durchschwingen. Gut festhalten und auf freien Platz achten.</li>
-    </ol>
-    <div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
+    </ol></details>
+    <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
     <button class="gold" id="bStart">Los geht’s</button>
     <p class="dim" style="margin-bottom:0">Safari fragt gleich nach den Bewegungssensoren. Bitte erlauben.</p>
     <p id="startMsg" class="bad" role="alert"></p>
@@ -131,7 +139,12 @@
     </div>
     <div class="card">
       <h2>Löcher und Schwierigkeit</h2>
-      <div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
+      <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
+    </div>
+    <div class="card" id="edBox" hidden>
+      <h2>Werte gelten für</h2>
+      <div class="seg"><button data-ed="0"></button><button data-ed="1"></button></div>
+      <p class="dim">Schlagrichtung, Länge und Richtungs-Nullpunkt hat jeder Spieler für sich. Testschläge zählen für den gewählten Spieler.</p>
     </div>
     <div class="card">
       <h2>Schlagrichtung</h2>
@@ -163,7 +176,7 @@
         <button id="tabTest" aria-label="Einstellungen und Testansicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
       </div>
       <div id="dots" aria-hidden="true"></div>
-      <div id="under"><button id="bCard">Scorekarte</button><span id="streak" hidden></span></div>
+      <div id="under"><button id="bCard">Scorekarte</button><div id="duel" hidden></div><span id="streak" hidden></span></div>
       <div id="glow"></div>
       <div id="cd" hidden><svg viewBox="0 0 170 170"><circle id="cdRing" cx="85" cy="85" r="78" pathLength="100" stroke-dasharray="100"/></svg><span id="cdNum" style="position:relative"></span></div>
       <div id="gStatus" role="status"></div>
@@ -176,9 +189,10 @@
       <button class="gold" id="bPutt"></button>
     </div>
     <div id="end" hidden>
-      <div class="paper"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div><div class="tiles" id="eTiles"></div></div>
-      <div class="paper" style="padding:14px"><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
-      <div class="paper panel"><h2>Trefferbild</h2><div id="eMap"></div></div>
+      <div class="paper"><div id="eDuel" hidden></div><div id="eSolo"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div><div class="tiles" id="eTiles"></div></div></div>
+      <div class="paper" style="padding:14px"><div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
+      <div class="paper panel" id="eMap"></div>
+      <div class="paper panel" id="eMap2" hidden></div>
       <div class="paper panel" id="eCard"></div>
       <div class="paper panel" id="eHist"></div>
     </div>
@@ -212,13 +226,23 @@ const LEVELS = [
   { name: 'Mittel', hole: 12, dirGain: 0.5, text: 'Größeres Loch, Verdrehen zählt halb.' },
   { name: 'Profi', hole: 5.4, dirGain: 1, text: 'Echte Lochgröße, Verdrehen zählt voll.' },
 ];
-const defaults = () => ({ hand: 1, level: 1, holes: 18, hole: 12, dirGain: 0.5, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
+const defaults = () => ({ hand: 1, level: 1, holes: 18, players: 1, hole: 12, dirGain: 0.5, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
 let cfg = defaults();
 try {
   const saved = JSON.parse(localStorage.getItem('putt-cfg-2') || '{}');
   for (const k in cfg) if (Number.isFinite(saved[k])) cfg[k] = saved[k];
 } catch {}
-const save = () => { try { localStorage.setItem('putt-cfg-2', JSON.stringify(cfg)); } catch {} };
+// Spieler: Name und persönliche Werte. cfg enthält immer die Werte des Spielers, der gerade dran ist.
+const OWN = ['hand', 'gain', 'offset'], own = o => Object.fromEntries(OWN.map(k => [k, o[k]])), PCOL = ['#e2402f', '#2a78d6'];
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let cur = 0, players = [{ name: 'Spieler 1', ...own(cfg) }, { name: 'Spieler 2', ...own(defaults()), offset: 0 }];
+try {
+  const a = JSON.parse(localStorage.getItem('putt-players') || '[]');
+  if (Array.isArray(a)) players.forEach((p, i) => { const q = a[i] || {}; if (typeof q.name === 'string' && q.name.trim()) p.name = q.name.slice(0, 12); for (const k of OWN) if (Number.isFinite(q[k])) p[k] = q[k]; });
+} catch {}
+Object.assign(cfg, own(players[0]));
+function usePlayer(i) { Object.assign(players[cur], own(cfg)); cur = i; Object.assign(cfg, own(players[i])); }
+const save = () => { Object.assign(players[cur], own(cfg)); try { localStorage.setItem('putt-players', JSON.stringify(players)); } catch {} try { localStorage.setItem('putt-cfg-2', JSON.stringify(cfg)); } catch {} };
 
 function slider(def, box) {
   const [key, label, unit, min, max, step, , dec] = def;
@@ -470,23 +494,39 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const total = R => R.reduce((s, r) => s + r.pts + r.bonus, 0);
 const streakOf = R => { let n = 0; for (let i = R.length - 1; i >= 0 && R[i].holed; i--) n++; return n; };
 const bonusFor = streak => Math.min(100, 25 * Math.max(0, streak - 1));   // 2. Treffer in Folge +25, 3. +50, ab dem 5. +100
+const played = () => G.all[0].length + G.all[1].length, finished = () => played() >= G.n * G.pl;
+// Zu zweit putten beide auf dieselbe Distanz, den Anfang macht pro Loch abwechselnd ein anderer
+const playerAt = k => G.pl === 2 ? (Math.floor(k / 2) + k % 2) % 2 : 0;
 let G;
 function newGame() {
-  G = { results: [], dist: 0, phase: 'idle', shot: null, roll: null, ptsShown: 0, level: cfg.level, n: cfg.holes, saved: false };
+  G = { all: [[], []], p: 0, pl: cfg.players, dist: 0, phase: 'idle', shot: null, roll: null, ptsShown: 0, level: cfg.level, n: cfg.holes, saved: false,
+    get results() { return this.all[this.p]; }, set results(v) { this.all[this.p] = v; } };   // results: Putts des Spielers, der dran ist
   $('end').hidden = true; $('play').hidden = false; nextPutt();
 }
 function nextPutt() {
-  G.dist = Math.round(10 + Math.random() * 90) / 10; G.shot = G.roll = null; G.phase = 'idle'; det.disarm();
-  $('gStatus').textContent = G.results.length ? '' : 'Loch 1: Klippen wie in Torrey Pines'; buildScene(); flyIn(); renderGame();
+  const k = played(), second = G.pl === 2 && k % 2 === 1;
+  G.p = playerAt(k); usePlayer(G.p); save();
+  if (G.pl === 2) G.ptsShown = total(G.results);
+  if (!second) G.dist = Math.round(10 + Math.random() * 90) / 10;
+  const o = second && G.all[1 - G.p][G.all[1 - G.p].length - 1]; G.ghost = o && !o.holed ? o : null;
+  G.shot = G.roll = null; G.phase = 'idle'; det.disarm();
+  turnText();
+  if (!second) buildScene(); flyIn(); renderGame();
+}
+function turnText() {
+  const second = played() % 2 === 1, st = streakOf(G.results), hole = G.results.length, info = `Loch ${hole + 1}: ${HOLES[hole].t}`;
+  $('gStatus').textContent = G.pl === 2 ? `${players[G.p].name} ist dran` + (second ? ', gleiche Distanz' : '') + (st ? `. Serie ${st}, nächster +${bonusFor(st + 1)}` : '') + (second ? '' : `\n${info}`) : info;
 }
 function renderGame() {
   const n = G.results.length, no = G.phase === 'done' ? n : n + 1, p = G.phase, b = $('bPutt');
   $('gNo').textContent = `${no}/${G.n}`; $('gDist').textContent = fmt(G.dist) + ' m';
-  b.textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: n >= G.n ? 'Ergebnis anzeigen' : 'Nächster Putt' }[p];
+  b.textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: finished() ? 'Ergebnis anzeigen' : playerAt(played()) !== G.p ? `Weiter an ${players[1 - G.p].name}` : 'Nächster Putt' }[p];
   b.disabled = p === 'rolling'; b.style.visibility = p === 'rolling' ? 'hidden' : ''; b.classList.toggle('cancel', p === 'armed');
   $('card').hidden = p !== 'done'; $('gStatus').hidden = p === 'done' || p === 'rolling';
-  const st = streakOf(G.results); $('streak').hidden = st < 1 || n >= G.n; $('streak').textContent = st > 1 ? `Serie ${st} · nächster +${bonusFor(st + 1)}` : `Nächster Treffer +${bonusFor(2)}`;
-  $('under').style.visibility = p === 'idle' ? '' : 'hidden';
+  const st = streakOf(G.results); $('streak').hidden = st < 1 || n >= G.n || G.pl === 2; $('streak').textContent = st > 1 ? `Serie ${st} · nächster +${bonusFor(st + 1)}` : `Nächster Treffer +${bonusFor(2)}`;
+  $('under').style.visibility = p === 'idle' || p === 'done' && G.pl === 2 ? '' : 'hidden';
+  $('bCard').textContent = G.pl === 2 ? 'Karte' : 'Scorekarte'; $('duel').hidden = G.pl !== 2;
+  if (G.pl === 2) $('duel').innerHTML = players.map((q, i) => `<span class="${i === G.p ? 'on' : ''}"><i class="pdot" style="background:${PCOL[i]}"></i><em>${esc(q.name)}</em><b>${fmt(total(G.all[i]), 0)}</b></span>`).join('');
   $('dots').innerHTML = Array.from({ length: G.n }, (_, i) => { const r = G.results[i];
     return `<i class="${r ? (r.holed ? 'in' : r.pts >= 40 ? 'ok' : 'off') : i === n ? 'now' : ''}"></i>`; }).join('');
 }
@@ -522,18 +562,40 @@ function settle() {
   if (!s.holed && (s.rest < 0.35 || s.over || s.lip)) sndNear();
   renderGame();
 }
+let duels = [];
+try { const a = JSON.parse(localStorage.getItem('putt-duels') || '[]'); if (Array.isArray(a)) duels = a.filter(d => d && Array.isArray(d.names) && Array.isArray(d.sums)); } catch {}
+const bestRun = R => { let run = 0, top = 0; for (const r of R) top = Math.max(top, run = r.holed ? run + 1 : 0); return top; };
+function tally() {   // Bilanz dieser beiden Namen, unabhängig von der Reihenfolge
+  const [a, b] = players.map(p => p.name); let x = 0, y = 0, d = 0;
+  for (const { names, sums } of duels) { const i = names.indexOf(a), j = names.indexOf(b); if (i < 0 || j < 0 || i === j) continue; if (sums[i] > sums[j]) x++; else if (sums[i] < sums[j]) y++; else d++; }
+  return x + y + d ? `Bilanz: ${a} ${x} : ${y} ${b}` + (d ? `, ${d} unentschieden` : '') : 'Noch kein beendetes Duell mit diesen Namen.';
+}
+const head = i => `<i class="pdot" style="background:${PCOL[i]}"></i>${esc(players[i].name)}`;
+function showDuel() {
+  const sums = G.all.map(total), w = sums[0] === sums[1] ? -1 : sums[0] > sums[1] ? 0 : 1;
+  if (!G.saved) { G.saved = true; duels.push({ t: Date.now(), names: players.map(p => p.name), sums, level: G.level, n: G.n }); duels = duels.slice(-200); try { localStorage.setItem('putt-duels', JSON.stringify(duels)); } catch {} }
+  const row = (label, f) => `<tr><td>${f(G.all[0])}</td><th>${label}</th><td>${f(G.all[1])}</td></tr>`;
+  $('eDuel').innerHTML = `<div style="font-size:26px;font-weight:900">${w < 0 ? 'Unentschieden!' : esc(players[w].name) + ' gewinnt!'}</div><div class="dim">${w < 0 ? '' : `mit ${fmt(Math.abs(sums[0] - sums[1]), 0)} Punkten Vorsprung · `}${LEVELS[G.level].name}, ${G.n} Löcher</div>
+    <div class="vs">${sums.map((v, i) => `<div class="${i === w ? 'win' : ''}">${head(i)}<b>${fmt(v, 0)}</b></div>`).join('')}</div>
+    <table class="cmp">${row('gelocht', R => `${R.filter(r => r.holed).length}/${G.n}`)}${row('Ø Rest', R => fmt(R.reduce((s, r) => s + r.rest, 0) / R.length, 2) + ' m')}${row('beste Serie', bestRun)}</table><p class="dim" style="margin-bottom:0">${esc(tally())}</p>`;
+  $('eMap').innerHTML = `<h2>Trefferbild ${head(0)}</h2>` + hitMap(G.all[0]); $('eMap2').innerHTML = `<h2>Trefferbild ${head(1)}</h2>` + hitMap(G.all[1]);
+  $('eCard').innerHTML = scoreCard(G.all[0], 0); $('eHist').innerHTML = scoreCard(G.all[1], 1);
+  if (w >= 0) burst(innerWidth / 2, innerHeight * 0.3, 140);
+}
 function showEnd() {
   det.disarm(); $('play').hidden = true; $('end').hidden = false; $('end').scrollTop = 0;
+  $('eDuel').hidden = $('eMap2').hidden = G.pl !== 2; $('eSolo').hidden = G.pl === 2;
+  if (G.pl === 2) return showDuel();
   const R = G.results, sum = total(R), old = sameKind(G.level, G.n), before = Math.max(0, ...old.map(r => r.sum));
   const holed = R.filter(r => r.holed).length, rest = R.reduce((s, r) => s + r.rest, 0) / R.length;
-  let run = 0, top = 0; for (const r of R) top = Math.max(top, run = r.holed ? run + 1 : 0);
+  const top = bestRun(R);
   if (!G.saved) { G.saved = true; rounds.push({ t: Date.now(), level: G.level, n: G.n, sum, holed, rest: +rest.toFixed(3) }); rounds = rounds.slice(-200); try { localStorage.setItem('putt-rounds', JSON.stringify(rounds)); } catch {} }
   const record = old.length && sum > before;
   $('eTitle').textContent = record ? 'Neuer Bestwert!' : sum >= 83 * G.n ? 'Weltklasse-Runde!' : sum >= 55 * G.n ? 'Starke Runde!' : sum >= 33 * G.n ? 'Ordentliche Runde' : 'Runde beendet';
   $('eSum').textContent = fmt(sum, 0);
   $('eInfo').textContent = `Punkte · ${LEVELS[G.level].name}, ${G.n} Löcher` + (record ? ` · ${fmt(sum - before, 0)} mehr als bisher` : '');
   $('eTiles').innerHTML = [[holed + '/' + G.n, 'gelocht'], [fmt(rest, 2) + ' m', 'Ø Rest'], [top, 'beste Serie'], [fmt(Math.max(before, sum), 0), 'Bestwert']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('');
-  $('eMap').innerHTML = hitMap(R); $('eCard').innerHTML = scoreCard(R); $('eHist').innerHTML = history(G.level, G.n);
+  $('eMap').innerHTML = '<h2>Trefferbild</h2>' + hitMap(R); $('eCard').innerHTML = scoreCard(R); $('eHist').innerHTML = history(G.level, G.n);
   if (record || sum >= 55 * G.n) burst(innerWidth / 2, innerHeight * 0.3, 140);
 }
 
@@ -541,14 +603,14 @@ function showEnd() {
 let rounds = [];
 const sameKind = (level, n) => rounds.filter(r => r.level === level && (r.n || 18) === n);   // Bestwerte je Stufe und Lochzahl
 try { const a = JSON.parse(localStorage.getItem('putt-rounds') || '[]'); if (Array.isArray(a)) rounds = a.filter(r => r && Number.isFinite(r.sum) && LEVELS[r.level] && Number.isFinite(r.t)); } catch {}
-function scoreCard(R) {
+function scoreCard(R, who) {
   const half = from => {
     const ids = Array.from({ length: Math.min(9, G.n - from) }, (_, i) => from + i), part = R.slice(from, from + 9);
     return `<table class="sc"><tr>${ids.map(i => `<th scope="col">${i + 1}</th>`).join('')}<th class="sum">Σ</th></tr>
       <tr class="r1">${ids.map(i => `<td>${R[i] ? fmt(R[i].dist) : ''}</td>`).join('')}<td class="sum">m</td></tr>
       <tr>${ids.map(i => `<td>${R[i] ? `<i class="${R[i].holed ? 'in' : ''}">${R[i].pts + R[i].bonus}</i>` : '·'}</td>`).join('')}<td class="sum">${part.length ? fmt(total(part), 0) : ''}</td></tr></table>`;
   };
-  return `<h2>Scorekarte · ${fmt(total(R), 0)} Punkte</h2>${half(0)}${G.n > 9 ? half(9) : ''}<p class="dim">Gelb: gelocht, mit Serienbonus. Distanz in Metern.</p>`;
+  return `<h2>${who == null ? 'Scorekarte' : head(who)} · ${fmt(total(R), 0)} Punkte</h2>${half(0)}${G.n > 9 ? half(9) : ''}<p class="dim">Gelb: gelocht, mit Serienbonus. Distanz in Metern.</p>`;
 }
 const INK = { in: '#b06f00', out: '#2a78d6', grid: '#ddd3b6' };
 function hitMap(R) {
@@ -576,9 +638,17 @@ function history(level, n) {
   return head + `<p class="dim" style="margin:0 2px 6px">Bestwert ${fmt(best, 0)} Punkte aus ${all.length} ${all.length === 1 ? 'Runde' : 'Runden'}</p><svg viewBox="0 0 320 142" role="img" aria-label="Punkte der letzten Runden">${bars}<path d="M0 136.5H320" stroke="${INK.grid}"/></svg><p class="dim tip" role="status">Älteste links, neueste rechts. Balken antippen für Details.</p>`;
 }
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-tip]'); if (g) g.closest('.panel').querySelector('.tip').textContent = g.dataset.tip; });
+function renderNames() {
+  const two = cfg.players === 2;
+  document.querySelectorAll('.names').forEach(box => { box.hidden = !two; if (two) box.innerHTML = players.map((p, i) => `<div><i class="pdot" style="background:${PCOL[i]};margin:0"></i><input data-name="${i}" maxlength="12" autocomplete="off" aria-label="Name Spieler ${i + 1}" value="${esc(p.name)}"><button data-hand="${i}" aria-label="Schlaghand wechseln">${(i === cur ? cfg : p).hand === 1 ? 'Rechtshändig' : 'Linkshändig'}</button></div>`).join(''); });
+  $('edBox').hidden = !two;
+  document.querySelectorAll('[data-ed]').forEach(b => { b.textContent = players[b.dataset.ed].name; b.setAttribute('aria-pressed', +b.dataset.ed === cur); });
+}
 function setLevel(l, n = cfg.holes) {
   cfg.level = l; cfg.holes = n; cfg.hole = LEVELS[l].hole; cfg.dirGain = LEVELS[l].dirGain; save();
   document.querySelectorAll('[data-lv]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === l));
+  renderNames();
+  document.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pl === cfg.players));
   document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
   document.querySelectorAll('.lvText').forEach(p => { p.textContent = LEVELS[l].text; });
 }
@@ -589,8 +659,29 @@ const BACK = 2, HOR = 0.25;
 const cv = $('green'), cx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
 const cam = { x: 0, y: 0, f: 800 }, putter = { follow: 1 };
 let W = 0, H = 0, DPR = 1, scene, backKey = '', confetti = [];
-// Nur Loch 1: Klippen über dem Pazifik, angelehnt an Torrey Pines (South Course)
-const COAST = { sky: ['#2f8fd6', '#d9f0f7'], sun: [0.2, 0.15, '#ffffff'], rough: ['#7d9c4e', '#4b8440'], green: ['#8ad46a', '#3f9f49'], tree: ['#2f5f3a', '#5c8a45'] };
+// 18 Grüns in Anlehnung an Pine Valley (New Jersey). Lage im Blickfeld: u = -1 linker, 1 rechter Bildrand;
+// v = Meter hinter der Grünkante. sand = offene Sandflächen, bunk = Bunker, water = Wasser: [u, v, halbe Breite, halbe Tiefe]
+// hill = Böschungen [u von, u bis, v, Höhe, Sandflecken], drop = Gelände fällt hinter dem Grün ab, two = zweites Grün
+const HOLES = [
+  { t: 'Halbinsel-Grün am Abhang', drop: 1, bunk: [[-0.8, 0.5, 0.35, 0.5], [0.8, 0.5, 0.35, 0.5]] },
+  { t: 'Plateau über einer Wand aus Sand', hill: [[-1.7, 1.7, 1, 1, 6]] },
+  { t: 'Par 3 im Sand, Bunker links', sand: [[-0.9, 3, 0.9, 2], [0.5, 2.6, 0.9, 1.6]], bunk: [[-0.62, 0.6, 0.38, 0.5]], hill: [[0.25, 1.9, 4, 0.8, 0]] },
+  { t: 'Lichtung im Kiefernwald', bunk: [[-0.6, 1.2, 0.3, 0.5], [0.7, 1.6, 0.3, 0.5]] },
+  { t: 'Hoch über Tal und Wasser', drop: 1, water: [[-0.55, 5, 0.9, 2.6]], bunk: [[0.72, 0.7, 0.4, 0.6]], hill: [[0.35, 1.9, 2.5, 0.9, 2]] },
+  { t: 'Bunker rechts, Wald links', bunk: [[0.5, 0.8, 0.32, 0.45], [0.95, 2.2, 0.35, 0.7]], tight: -1 },
+  { t: 'Hell’s Half Acre, Sand überall', sand: [[0, 4.6, 1.9, 4]] },
+  { t: 'Das Loch mit zwei Grüns', two: 0.72, bunk: [[-0.65, 0.9, 0.38, 0.5]] },
+  { t: 'Zwei Grüns am Abhang', two: -0.72, drop: 1, bunk: [[0.7, 0.7, 0.35, 0.5]] },
+  { t: 'Vorsicht, Topfbunker!', pot: 1, sand: [[-0.8, 2.6, 0.8, 1.8], [0.9, 2.8, 0.7, 1.8]] },
+  { t: 'Erhöhtes Grün in einem kleinen Tal', hill: [[-2, -0.18, 1.6, 1.2, 0], [0.18, 2, 1.6, 1.2, 0]] },
+  { t: 'Langer Bunker am Waldrand', bunk: [[-0.45, 1, 0.6, 0.55]], tight: 1 },
+  { t: 'Offener Sand zur Linken', sand: [[-0.75, 3, 1, 2.4]], bunk: [[0.72, 0.9, 0.28, 0.45]] },
+  { t: 'Inselgrün im See', water: [[0, 4.6, 2.6, 4.3]], bunk: [[-0.66, 0.5, 0.4, 0.4]] },
+  { t: 'Der Wald rückt eng heran', tight: 2, bunk: [[0.72, 0.8, 0.26, 0.4]] },
+  { t: 'Der See lauert rechts', water: [[0.85, 3.6, 0.95, 3.2]], bunk: [[-0.66, 0.9, 0.34, 0.5]] },
+  { t: 'Erhöhtes Grün im Sand', hill: [[-1.7, 1.7, 2.6, 0.8, 4]], sand: [[-0.5, 1.2, 1, 0.9]] },
+  { t: 'Finale mit Wasser und Bunkern', water: [[-0.45, 4.2, 1.2, 2.6]], bunk: [[-0.3, 0.7, 0.3, 0.4], [0.42, 0.8, 0.34, 0.45], [0.98, 1.3, 0.3, 0.5]] },
+];
 const MOODS = [
   { sky: ['#8fc7e8', '#fde9c8'], sun: [0.24, 0.155, '#fff3c9'], hills: ['#a9cdb4', '#7fb391'], rough: ['#5d9c55', '#3f7f40'], green: ['#8fd070', '#55a84c'], tree: ['#3f7d48', '#67a65a'] },
   { sky: ['#3f9fe0', '#cdeefb'], sun: [0.8, 0.15, '#ffffff'], hills: ['#8fc3b0', '#5ea57b'], rough: ['#4b9a4c', '#2f7a37'], green: ['#84d567', '#3fa146'], tree: ['#2f7440', '#58a050'] },
@@ -598,19 +689,24 @@ const MOODS = [
 ];
 function rng(seed) { return () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; }; }
 function buildScene() {
-  const r = rng(1 + Math.floor(Math.random() * 1e9)), D = G.dist, n = G.results.length;
-  const rx = 2.6 + D * 0.22, ry = D / 2 + 3, cy = D / 2 + 0.4, ph = r() * 6;
-  const ring = k => Array.from({ length: 80 }, (_, i) => { const a = i / 80 * 2 * Math.PI, w = 1 + 0.07 * Math.sin(3 * a + ph) + 0.05 * Math.sin(5 * a + 2 * ph); return [Math.cos(a) * (rx * w + k), cy + Math.sin(a) * (ry * w + k)]; });
-  const s = r() < 0.5 ? -1 : 1;
+  const r = rng(1 + Math.floor(Math.random() * 1e9)), D = G.dist, n = G.results.length, q = HOLES[n];
+  const rx = 1.7 + D * 0.13, ry = D / 2 + 1.7, cy = D / 2 + 0.2, ph = r() * 6, edge = cy + ry;
+  const ring = k => Array.from({ length: 80 }, (_, i) => { const a = i / 80 * 2 * Math.PI, w = 1 + 0.05 * Math.sin(3 * a + ph) + 0.03 * Math.sin(5 * a + 2 * ph); return [Math.cos(a) * (rx * w + k), cy + Math.sin(a) * (ry * w + k)]; });
+  const half = v => 0.24 * (edge + v + BACK);   // halbe sichtbare Breite in Metern
+  const blob = ([u, v, a, b]) => { const p = r() * 6, h = half(v); return { x: u * h, y: edge + v, a: a * h, b, p,
+    scrub: Array.from({ length: Math.round(8 + a * 16) }, () => { const t = r() * 6.28, k = Math.sqrt(r()) * 0.82; return [Math.cos(t) * k, Math.sin(t) * k, 0.5 + r() * 0.7]; }) }; };
+  const water = (q.water || []).map(blob), hills = (q.hill || []).map(([u0, u1, v, z, k]) => ({ x0: u0 * half(v), x1: u1 * half(v), y: edge + v, z, p: r() * 6, bunk: Array.from({ length: k }, (_, i) => [(i + 0.5) / k, 0.3 + r() * 0.35, 0.3 + r() * 0.25]) }));
+  const trees = Array.from({ length: q.tight ? 52 : 32 }, (_, i) => {
+    const near = q.tight && i % 2, v = near ? 1.5 + r() * 6 : 6 + r() * 15, sd = near && Math.abs(q.tight) === 1 ? q.tight : r() < 0.5 ? -1 : 1, u = sd * (near ? 0.42 + r() * 0.8 : (v > 14 ? 0 : 0.3) + r() * 1.3);
+    return { x: u * half(v), y: edge + v, h: 1.6 + r() * 1.5, k: r() < 0.55, t: r(), l: r() < 0.5 ? 1 : -1, z: q.drop ? -1.3 : 0 };
+  }).filter(t => !water.some(w => Math.hypot((t.x - w.x) / (w.a * 1.15), (t.y - w.y) / (w.b * 1.1)) < 1)).sort((a, b) => b.y - a.y);
+  for (const t of trees) for (const h of hills) if (t.x > h.x0 && t.x < h.x1) { if (t.y > h.y + 2.4) t.z = h.z * 0.8; else t.y = h.y + 2.5, t.z = h.z * 0.8; }
   scene = {
-    coast: n === 0, m: n === 0 ? COAST : MOODS[Math.min(2, Math.floor(n / G.n * 3))], no: n + 1, ph, green: ring(0), collar: ring(0.45),
-    bunkers: [[s * (rx + 1.5), cy + ry * 0.55, 1.1, 1], [-s * (rx + 2), cy + ry * 0.95, 1.3, 0.9]],
-    pines: [[-3.4, 5.5, 2.5], [-5.3, 7, 3], [4.1, 6, 2.7], [6.2, 7.6, 3.1], [-7.6, 8, 2.6], [2.9, 8.2, 1.7]].map(([x, y, h]) => ({ x: x + r() * 0.5, y: D + y, h, l: x < 0 ? 1 : -1, t: r() })).sort((a, b) => b.y - a.y),
+    spec: q, m: MOODS[Math.min(2, Math.floor(n / G.n * 3))], no: n + 1, ph, green: ring(0), collar: ring(0.35), water, hills, trees,
+    sand: (q.sand || []).map(blob), bunkers: (q.bunk || []).map(blob), two: q.two ? blob([q.two, 2.6, 0.62, 1.7]) : null,
     clouds: Array.from({ length: 5 }, () => [r(), 0.05 + r() * 0.13, 0.6 + r() * 0.9]),
-    trees: Array.from({ length: 30 }, () => ({ x: (r() - 0.5) * 26, y: D + 7 + r() * 16, h: 1.5 + r() * 1.5, k: r() < 0.4, t: r() })).sort((a, b) => b.y - a.y),
-    tufts: Array.from({ length: 420 }, () => [(r() - 0.5) * 2 * rx, -2 + r() * (D + 5), r()]),
+    tufts: Array.from({ length: 420 }, () => [(r() - 0.5) * 2 * rx, -2 + r() * (D + 4), r()]),
   };
-  if (scene.coast) scene.bunkers = [-1, 1].map(q => [q * (1.5 + D * 0.11), cy + ry + 0.75, 0.95 + D * 0.04, 0.85]);
   backKey = '';
 }
 function resize() {
@@ -636,29 +732,55 @@ function moveCamera(dt) {
 }
 function poly(c, pts) { c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); }
 function grad(c, y0, y1, a, b) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
-function drawCoast(c, m, hy) {
-  const D = G.dist, sea = hy - H * 0.055, edge = D + 9.5, r = rng(7);
-  c.fillStyle = grad(c, sea, hy + H * 0.07, '#2c7fb8', '#3fb3c4'); c.fillRect(0, sea, W, H - sea);
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, sea, W, 1);
-  for (let i = 0; i < 70; i++) { const u = r(), y = sea + 2 + u * H * 0.1, w = (4 + r() * 18) * (0.4 + u); c.fillStyle = `rgba(255,255,255,${0.12 + r() * 0.3})`; c.fillRect(((r() * 1.4 - 0.2) * W - cam.x * 6 * u + W) % W, y, w, 1 + u); }
-  // Ferne Steilküste links und rechts, Sandstein mit Erosionsrinnen
-  for (const [q, w, h] of [[-1, 0.42, 0.075], [1, 0.27, 0.05]]) {
-    const X = v => (q < 0 ? v * W : W - v * W) - cam.x * 5, top = v => sea + H * 0.012 - H * h * Math.max(0, 1 - (v / w) ** 2.2) ** 0.5 * (0.9 + 0.1 * Math.sin(v * 60)), foot = sea + H * 0.022, N = 24, line = [];
-    for (let i = -6; i <= N; i++) line.push(i / N * w);
-    c.fillStyle = grad(c, sea - H * h, foot, '#e3bd85', '#b98250'); poly(c, [...line.map(v => [X(v), top(Math.max(0, v))]), [X(w), foot], [X(-0.3), foot]]); c.fill();
-    c.strokeStyle = 'rgba(120,72,36,.35)'; c.lineWidth = 1.2; for (let v = 0.01; v < w * 0.94; v += 0.022) { c.beginPath(); c.moveTo(X(v), top(v) + 4); c.lineTo(X(v + 0.008), foot - 2); c.stroke(); }
-    c.strokeStyle = '#6f9450'; c.lineWidth = 4; c.beginPath(); line.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](X(v), top(Math.max(0, v)))); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(-0.3), foot); c.lineTo(X(w + 0.03), foot); c.stroke();
-  }
-  // Klippenkante hinter dem Grün
-  const rim = k => Array.from({ length: 41 }, (_, i) => { const x = -14 + i * 0.7; return P(x, edge + 0.9 * Math.sin(x * 0.8 + scene.ph) + 0.5 * Math.sin(x * 2.1) + k); });
-  c.fillStyle = '#c99561'; poly(c, [...rim(1.5), [W * 3, H], [-W * 2, H]]); c.fill();
-  c.fillStyle = '#e8c890'; poly(c, [...rim(0.8), [W * 3, H], [-W * 2, H]]); c.fill();
-  c.fillStyle = grad(c, hy, H, ...m.rough); poly(c, [...rim(0), [W * 3, H], [-W * 2, H]]); c.fill();
+const ringOf = (o, k = 1, z = 0) => Array.from({ length: 44 }, (_, i) => { const t = i / 44 * 2 * Math.PI, w = (1 + 0.1 * Math.sin(3 * t + o.p) + 0.06 * Math.sin(7 * t + 2 * o.p)) * k; return P(o.x + Math.cos(t) * o.a * w, Math.max(cam.y - 1.4, o.y + Math.sin(t) * o.b * w), z); });
+// Dichte Waldkulisse am Horizont
+function drawWoods(c, m, hy) {
+  [[m.hills[1], 0.085, 13, 0.1], [m.tree[0], 0.055, 9, 0.2]].forEach(([col, h, step, par], i) => {
+    c.fillStyle = col; c.beginPath(); c.moveTo(-20, hy + 3);
+    for (let k = -2; k * step < W + 20; k++) { const u = k + i * 50 + Math.floor(scene.ph * 9), a = Math.abs(Math.sin(u * 12.9898) * 43758.5) % 1, x = k * step - (cam.x * par * 40) % step, t = hy - H * h * (0.62 + 0.5 * a);
+      if (a < 0.5) { c.lineTo(x, hy - H * h * 0.5); c.lineTo(x + step * 0.5, t - H * 0.012); c.lineTo(x + step, hy - H * h * 0.5); } else c.quadraticCurveTo(x + step * 0.5, t - H * 0.02, x + step, hy - H * h * 0.5); }
+    c.lineTo(W + 20, hy + 3); c.fill();
+  });
 }
-// Torrey-Kiefer: schräger, windgebeugter Stamm mit flachen, lockeren Kronen
+function scrub(c, o, m) {   // Grasbüschel und Gestrüpp im Sand
+  for (const [a, b, k] of o.scrub) { const y = o.y + b * o.b; if (y - cam.y < 0) continue; const [x, v, s] = P(o.x + a * o.a, y), q = s * 0.13 * k;
+    c.fillStyle = m.rough[1]; c.beginPath(); c.ellipse(x, v, q * 1.5, q * 0.45, 0, 0, 7); c.fill(); c.strokeStyle = m.rough[0]; c.lineWidth = Math.max(1, q * 0.16); c.beginPath(); for (const d of [-1, -0.4, 0.3, 0.9]) { c.moveTo(x + d * q * 0.5, v); c.lineTo(x + d * q * 1.1, v - q * (1.5 - Math.abs(d) * 0.5)); } c.stroke(); }
+}
+function drawBunker(c, o, m, z = 0) {
+  c.fillStyle = m.rough[1]; poly(c, ringOf(o, 1.1, z)); c.fill(); c.fillStyle = '#bd9c62'; poly(c, ringOf(o, 1, z)); c.fill(); c.fillStyle = '#f0dfb0'; poly(c, ringOf(o, 0.9, z - 0.035)); c.fill();
+}
+function drawGround(c, m, hy) {
+  const q = scene.spec;
+  c.fillStyle = q.drop ? grad(c, hy, hy + H * 0.12, m.tree[0], m.rough[1]) : grad(c, hy, H, ...m.rough); c.fillRect(0, hy, W, H - hy);
+  for (const o of scene.water) {
+    c.fillStyle = '#d8c08a'; poly(c, ringOf(o, 1.06)); c.fill(); const pts = ringOf(o), top = Math.min(...pts.map(p => p[1])), bot = Math.max(...pts.map(p => p[1]));
+    c.save(); poly(c, pts); c.fillStyle = grad(c, top, bot, m.sky[1], '#2f7fa6'); c.fill(); c.clip(); c.fillStyle = 'rgba(20,60,50,.28)'; c.fillRect(0, top, W, (bot - top) * 0.22);
+    const r = rng(11); c.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 46; i++) { const y = top + r() * (bot - top); c.fillRect((r() * 1.4 - 0.2) * W - cam.x * 20, y, 6 + r() * 22, 1.2); } c.restore();
+  }
+  for (const o of scene.sand) { c.fillStyle = '#b99a62'; poly(c, ringOf(o, 1.03)); c.fill(); c.fillStyle = '#e6d2a0'; poly(c, ringOf(o)); c.fill(); scrub(c, o, m); }
+  const far = scene.hills.length ? Math.min(...scene.hills.map(h => h.y)) + 2.4 : -1e9;
+  for (const t of scene.trees) if (t.y > far) drawTree(c, t, m);
+  for (const h of scene.hills) {
+    const N = 30, top = f => h.z * (0.8 + 0.2 * Math.sin(f * 7 + h.p)) * Math.min(1, Math.sin(Math.min(1, Math.max(0, f)) * Math.PI) * 1.35), at = (f, k) => P(h.x0 + (h.x1 - h.x0) * f, h.y + 2.4 * k, top(f) * k), line = k => Array.from({ length: N + 1 }, (_, i) => at(i / N, k));
+    const crest = line(1); c.fillStyle = grad(c, Math.min(...crest.map(p => p[1])), line(0)[0][1], m.green[0], m.rough[1]); poly(c, [...crest, ...line(0).reverse()]); c.fill();
+    for (const [f, k, w] of h.bunk) { const e = g => Array.from({ length: 24 }, (_, i) => { const t = i / 24 * 2 * Math.PI, b = 1 + 0.16 * Math.sin(3 * t + f * 20); return at(f + Math.cos(t) * w * 0.28 * b * g, Math.max(0, Math.min(1, k + Math.sin(t) * 0.3 * b * g))); }); c.fillStyle = '#a98850'; poly(c, e(1.12)); c.fill(); c.fillStyle = '#f0dfb0'; poly(c, e(0.92)); c.fill(); }
+  }
+  for (const t of scene.trees) if (t.y <= far) drawTree(c, t, m);
+  if (scene.two) { const o = scene.two; c.fillStyle = m.green[1]; poly(c, ringOf(o, 1.12)); c.fill(); c.fillStyle = m.green[0]; poly(c, ringOf(o)); c.fill();
+    const a = P(o.x, o.y), b = P(o.x, o.y, 1); c.strokeStyle = '#fffdf2'; c.lineWidth = Math.max(1.5, a[2] * 0.014); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.fillStyle = '#fff'; poly(c, [[b[0], b[1]], [b[0] + a[2] * 0.34, b[1] + a[2] * 0.1], [b[0], b[1] + a[2] * 0.2]]); c.fill(); }
+  for (const o of scene.bunkers) drawBunker(c, o, m);
+}
+function drawTree(c, t, m) {
+  if (t.y - cam.y + BACK < 2) return;
+  if (!t.k) return drawPine(c, t, m);
+  const [x, y, s] = P(t.x, t.y, t.z), h = t.h * s, w = h * 0.27; if (x < -h || x > W + h) return;
+  c.fillStyle = 'rgba(10,40,20,.25)'; c.beginPath(); c.ellipse(x + w * 0.5, y, w * 1.3, w * 0.2, 0, 0, 7); c.fill();
+  c.fillStyle = '#5b4330'; c.fillRect(x - h * 0.02, y - h * 0.25, h * 0.04, h * 0.25);
+  for (let i = 0; i < 4; i++) { const b = y - h * (0.13 + i * 0.19), q = w * (1 - i * 0.2); c.fillStyle = m.tree[0]; poly(c, [[x - q, b], [x + q, b], [x, b - h * 0.32]]); c.fill(); c.fillStyle = m.tree[1]; poly(c, [[x - q, b], [x - q * 0.25, b], [x, b - h * 0.32]]); c.fill(); }
+}
+// Pechkiefer: leicht schräger Stamm mit lockeren, flachen Kronen
 function drawPine(c, t, m) {
-  const [x, y, s] = P(t.x, t.y), h = t.h * s, l = t.l * h;
+  const [x, y, s] = P(t.x, t.y, t.z), h = t.h * s, l = t.l * h * 0.8;
   if (x < -h || x > W + h) return;
   c.fillStyle = 'rgba(20,50,20,.25)'; c.beginPath(); c.ellipse(x + h * 0.15, y, h * 0.4, h * 0.05, 0, 0, 7); c.fill();
   c.strokeStyle = '#6b4a33'; c.lineCap = 'round'; c.lineWidth = Math.max(2, h * 0.05);
@@ -675,25 +797,7 @@ function drawBack() {
   c.fillStyle = g; c.fillRect(0, 0, W, hy);
   c.fillStyle = 'rgba(255,255,255,.72)';
   for (const [x, y, k] of scene.clouds) for (const [dx, dy, r] of [[-26, 3, 13], [-8, -5, 19], [14, -1, 16], [32, 4, 10]]) { c.beginPath(); c.ellipse(x * W + dx * k - cam.x * 4, y * H + dy * k, r * k * 1.25, r * k * 0.62, 0, 0, 7); c.fill(); }
-  if (scene.coast) drawCoast(c, m, hy); else m.hills.forEach((col, i) => {
-    c.fillStyle = col; c.beginPath(); c.moveTo(0, hy + 2);
-    for (let x = 0; x <= W + 8; x += 8) { const u = x / W * 5 + cam.x * 0.08 * (i + 1) + scene.ph + i * 2; c.lineTo(x, hy - H * (0.05 - i * 0.022) * (1 + 0.5 * Math.sin(u) + 0.3 * Math.sin(u * 2.3))); }
-    c.lineTo(W, hy + 2); c.fill();
-  });
-  if (!scene.coast) { c.fillStyle = grad(c, hy, H, ...m.rough); c.fillRect(0, hy, W, H - hy); }
-  if (scene.coast) for (const t of scene.pines) drawPine(c, t, m);
-  else for (const t of scene.trees) {
-    const [x, y, s] = P(t.x, t.y), h = t.h * s, w = h * 0.34;
-    if (x < -h || x > W + h || s <= 0) continue;
-    c.fillStyle = 'rgba(10,40,20,.25)'; c.beginPath(); c.ellipse(x + w * 0.5, y, w * 1.3, w * 0.22, 0, 0, 7); c.fill();
-    c.fillStyle = '#5b4330'; c.fillRect(x - h * 0.03, y - h * 0.3, h * 0.06, h * 0.3);
-    if (t.k) for (let i = 0; i < 3; i++) { const b = y - h * (0.14 + i * 0.25), q = w * (1 - i * 0.24);
-      c.fillStyle = m.tree[0]; poly(c, [[x - q, b], [x + q, b], [x, b - h * 0.42]]); c.fill(); c.fillStyle = m.tree[1]; poly(c, [[x - q, b], [x - q * 0.25, b], [x, b - h * 0.42]]); c.fill(); }
-    else for (const [dx, dy, r, k] of [[0.25, 0.5, 0.3, 0], [-0.22, 0.5, 0.3, 0], [0.02, 0.72, 0.32, 0], [-0.14, 0.68, 0.2, 1], [-0.32, 0.5, 0.15, 1]]) { c.fillStyle = m.tree[k]; c.beginPath(); c.arc(x + dx * h * 0.8, y - dy * h, r * h * 0.85, 0, 7); c.fill(); }
-  }
-  for (const [x, y, a, b] of scene.bunkers) { const e = k => Array.from({ length: 28 }, (_, i) => { const t = i / 28 * 2 * Math.PI, w = 1 + 0.12 * Math.sin(2 * t + scene.ph); return P(x + Math.cos(t) * a * w * k, y + Math.sin(t) * b * w * k); });
-    if (y - cam.y + BACK < 1.6) continue;
-    c.fillStyle = m.rough[1]; poly(c, e(1.14)); c.fill(); c.fillStyle = '#cdb27a'; poly(c, e(1)); c.fill(); c.fillStyle = '#ecd9a6'; poly(c, e(0.86)); c.fill(); }
+  drawWoods(c, m, hy); drawGround(c, m, hy);
   c.fillStyle = m.green[1]; poly(c, scene.collar.map(p => P(...p))); c.fill();
   c.save(); poly(c, scene.green.map(p => P(...p))); c.fillStyle = grad(c, hy, H, ...m.green); c.fill(); c.clip();
   const y0 = cam.y - BACK + 0.26, y1 = D + 5;
@@ -703,6 +807,7 @@ function drawBack() {
   for (let y = Math.ceil(y0 / 2) * 2; y < y1; y += 2) { poly(c, [P(-9, y), P(9, y), P(9, y + 1), P(-9, y + 1)]); c.fill(); }
   for (const [x, y, k] of scene.tufts) { if (y < y0) continue; const [u, v, s] = P(x, y); if (s < 60) continue; c.strokeStyle = k < 0.5 ? 'rgba(20,80,30,.22)' : 'rgba(255,255,200,.22)'; c.lineWidth = Math.min(2, s * 0.004); c.beginPath(); c.moveTo(u, v); c.lineTo(u + (k - 0.5) * s * 0.03, v - s * 0.025); c.stroke(); }
   c.restore();
+  if (scene.spec.pot) { const o = { x: 1.15, y: D - 0.75, a: 0.34, b: 0.3, p: 1 }; drawBunker(c, o, m); c.fillStyle = 'rgba(70,45,15,.45)'; poly(c, ringOf({ ...o, y: o.y + 0.07, b: 0.19, a: 0.3 }, 0.9)); c.fill(); }
   // Loch
   const R = cfg.hole / 100, [hx, h0, hs] = P(0, D), ry = (P(0, D - R)[1] - P(0, D + R)[1]) / 2;
   c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(hx, h0, R * hs * 1.07, ry * 1.1, 0, 0, 7); c.fill();
@@ -730,9 +835,17 @@ function drawBall() {
   else { c.fillStyle = 'rgba(8,45,18,.35)'; c.beginPath(); c.ellipse(u + r * 0.45, v + r * 0.05, r * 1.15, r * 0.42, 0, 0, 7); c.fill(); }
   const by = v - r * 0.8 - z * s, g = c.createRadialGradient(u - r * 0.35, by - r * 0.4, r * 0.1, u, by, r);
   g.addColorStop(0, '#fff'); g.addColorStop(0.65, '#f4f3ea'); g.addColorStop(1, '#b9c0b2'); c.fillStyle = g; c.beginPath(); c.arc(u, by, r, 0, 7); c.fill();
-  const spin = (q ? q.d : 0) / 0.06; c.fillStyle = '#e2402f';                      // roter Punkt zeigt die Rollbewegung
+  const spin = (q ? q.d : 0) / 0.06; c.fillStyle = PCOL[G.p];                      // farbiger Punkt zeigt Rollbewegung und Spieler
   if (Math.cos(spin) > 0) { c.beginPath(); c.ellipse(u, by - Math.sin(spin) * r * 0.8, r * 0.2, r * 0.2 * Math.max(0.3, Math.cos(spin)), 0, 0, 7); c.fill(); }
   c.restore();
+}
+function drawGhost() {
+  const o = G.ghost; if (!o || o.along - cam.y + BACK < 0.4) return;
+  const c = cx, [x, y, s] = P(-o.lat, o.along), q = Math.max(4, s * 0.028);
+  c.fillStyle = 'rgba(8,45,18,.3)'; c.beginPath(); c.ellipse(x + q * 0.4, y, q * 1.1, q * 0.4, 0, 0, 7); c.fill();
+  c.fillStyle = PCOL[1 - G.p]; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y - q * 0.8, q, 0, 7); c.fill(); c.stroke();
+  const name = players[1 - G.p].name; c.font = '700 12px system-ui'; const w = c.measureText(name).width + 14, left = Math.max(4, Math.min(W - w - 4, x + q + 5));
+  c.fillStyle = 'rgba(14,40,24,.78)'; c.beginPath(); c.rect(left, y - q * 0.8 - 10, w, 20); c.fill(); c.fillStyle = '#fff'; c.fillText(name, left + 7, y - q * 0.8 + 4);
 }
 function drawPutter() {
   // Schwingt live mit: Pendelwinkel und Schlagfläche kommen direkt aus der Erkennung
@@ -748,7 +861,7 @@ function drawPutter() {
   const t = 0.62; c.strokeStyle = '#1b1f22'; c.lineWidth = g0[2] * 0.03; c.beginPath(); c.moveTo(g0[0] + (g1[0] - g0[0]) * t, g0[1] + (g1[1] - g0[1]) * t); c.lineTo(g1[0], g1[1]); c.stroke();
   c.fillStyle = '#7d888e'; poly(c, [pt(-w, -d, 0), pt(w, -d, 0), pt(w, -d, 0.05), pt(-w, -d, 0.05)]); c.fill();
   c.fillStyle = '#cfd7db'; poly(c, [pt(-w, -d, 0.05), pt(w, -d, 0.05), pt(w, d, 0.05), pt(-w, d, 0.05)]); c.fill();
-  c.strokeStyle = '#e2402f'; c.lineWidth = 3; const l0 = pt(0, -d, 0.05), l1 = pt(0, d, 0.05); c.beginPath(); c.moveTo(l0[0], l0[1]); c.lineTo(l1[0], l1[1]); c.stroke();
+  c.strokeStyle = PCOL[G.p]; c.lineWidth = 3; const l0 = pt(0, -d, 0.05), l1 = pt(0, d, 0.05); c.beginPath(); c.moveTo(l0[0], l0[1]); c.lineTo(l1[0], l1[1]); c.stroke();
   c.globalAlpha = 1;
 }
 function burst(x, y, n) {
@@ -787,13 +900,9 @@ function frame(now) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(back, 0, 0); c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.strokeStyle = 'rgba(40,50,60,.5)'; c.lineWidth = 1.5;
   for (let i = 0; i < 3; i++) { const x = (t * 14 + i * 21 + scene.ph * 60) % (W + 80) - 40, y = H * 0.19 + i * 7 + Math.sin(t + i) * 4, f = Math.sin(t * 7 + i) * 3; c.beginPath(); c.moveTo(x - 6, y - f); c.quadraticCurveTo(x - 2, y - 2, x, y); c.quadraticCurveTo(x + 2, y - 2, x + 6, y - f); c.stroke(); }
-  if (scene.coast) {   // Gleitschirm über den Klippen
-    const x = W * 0.66 + Math.sin(t * 0.13) * W * 0.16, y = H * 0.205 + Math.sin(t * 0.5) * 4, a = Math.cos(t * 0.13) * 0.15;
-    c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = 'rgba(50,60,70,.6)'; c.lineWidth = 0.8; c.beginPath(); for (const q of [-13, -5, 5, 13]) { c.moveTo(q, -2); c.lineTo(0, 17); } c.stroke();
-    c.fillStyle = '#f0562f'; c.beginPath(); c.moveTo(-16, 1); c.quadraticCurveTo(0, -15, 16, 1); c.quadraticCurveTo(0, -7, -16, 1); c.fill(); c.fillStyle = '#26333a'; c.fillRect(-1.5, 16, 3, 6); c.restore();
-  }
   if (!G.roll) for (let m = 0.5; m < G.dist - 0.2; m += 0.5) { const [x, y, s] = P(0, m), big = m % 1 === 0; c.fillStyle = big ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(x, y, s * (big ? 0.022 : 0.012) + 0.6, s * (big ? 0.01 : 0.006) + 0.4, 0, 0, 7); c.fill(); }
   else if (G.roll.d > 0.02) { const a = P(0, 0), [x, y] = ballPos(), b = P(x, y); c.fillStyle = 'rgba(255,255,255,.3)'; poly(c, [[a[0] - a[2] * 0.016, a[1]], [a[0] + a[2] * 0.016, a[1]], [b[0] + b[2] * 0.016, b[1]], [b[0] - b[2] * 0.016, b[1]]]); c.fill(); }
+  drawGhost();
   if (ballPos()[1] > G.dist && !(G.roll && G.roll.drop)) { drawBall(); drawFlag(t); } else { drawFlag(t); drawBall(); }
   drawPutter();
   confetti = confetti.filter(p => (p.l -= dt) > 0);
@@ -806,7 +915,7 @@ function show(game) {
   $('vTest').hidden = game; $('vGame').hidden = cv.hidden = !game; scrollTo(0, 0);
   if (game) {
     det.onHit = gameHit; det.onReject = m => { if (G.phase === 'armed') G.phase = 'idle'; $('gStatus').textContent = m + '. Zählt nicht, gleich nochmal.'; renderGame(); };
-    det.disarm(); renderGame();
+    det.disarm(); usePlayer(G.p); setHand(cfg.hand); renderNames(); renderGame();
   } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; const t = S.t; setTimeout(() => { snapshot = hist.filter(s => s.t > t - 5000); }, 1000); }; det.disarm(); }
 }
 // Finger liegen am Bildschirmrand: Während eines Schlags wirkt nur der Abbrechen-Button
@@ -851,16 +960,31 @@ $('bPutt').onclick = () => {
   initAudio();
   if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = det.text(); renderGame(); }
   else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen. Zählt nicht.'; renderGame(); }
-  else if (G.phase === 'done') { if (G.results.length >= G.n) showEnd(); else nextPutt(); }
+  else if (G.phase === 'done') { if (finished()) showEnd(); else nextPutt(); }
 };
 $('bNew').onclick = newGame;
-$('bCard').onclick = () => { $('sCard').innerHTML = scoreCard(G.results); $('sHist').innerHTML = history(G.level, G.n); $('sheet').hidden = false; $('sheet').scrollTop = 0; };
+$('bCard').onclick = () => { const two = G.pl === 2; $('sCard').innerHTML = two ? scoreCard(G.all[0], 0) + '<div style="height:14px"></div>' + scoreCard(G.all[1], 1) : scoreCard(G.results); $('sHist').innerHTML = two ? `<b>${esc(tally())}</b>` : history(G.level, G.n); $('sheet').hidden = false; $('sheet').scrollTop = 0; };
+const nameInput = e => {
+  const i = e.target.dataset && e.target.dataset.name; if (i == null) return;
+  players[i].name = e.target.value.trim().slice(0, 12) || `Spieler ${+i + 1}`; save();
+  document.querySelectorAll(`[data-name="${i}"]`).forEach(el => { if (el !== e.target || e.type === 'change') el.value = players[i].name; });
+  document.querySelectorAll(`[data-ed="${i}"]`).forEach(b => { b.textContent = players[i].name; });
+  if (G.phase === 'idle') { turnText(); renderGame(); }
+};
+document.addEventListener('input', nameInput); document.addEventListener('change', nameInput);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-hand],[data-ed]'); if (!b) return;
+  if (b.dataset.ed) { if (+b.dataset.ed !== cur) { usePlayer(+b.dataset.ed); swings.length = 0; } setHand(cfg.hand); refresh(); }
+  else { const i = +b.dataset.hand; if (i === cur) setHand(-cfg.hand); else { players[i].hand *= -1; save(); } }
+  renderNames();
+});
 $('bClose').onclick = () => { $('sheet').hidden = true; };
-document.querySelectorAll('[data-lv],[data-n]').forEach(b => { b.onclick = () => {
-  const l = b.dataset.lv ? +b.dataset.lv : cfg.level, holes = b.dataset.n ? +b.dataset.n : cfg.holes, n = G.results.length;
-  if (l === cfg.level && holes === cfg.holes) return;
-  if (n && n < G.n && !confirm('Mit dieser Änderung beginnt die Runde von vorn. Wechseln?')) return;
-  const over = n >= G.n; setLevel(l, holes); renderLog();
+document.querySelectorAll('[data-lv],[data-n],[data-pl]').forEach(b => { b.onclick = () => {
+  const l = b.dataset.lv ? +b.dataset.lv : cfg.level, holes = b.dataset.n ? +b.dataset.n : cfg.holes, pl = b.dataset.pl ? +b.dataset.pl : cfg.players, k = played();
+  if (l === cfg.level && holes === cfg.holes && pl === cfg.players) return;
+  const over = finished();
+  if (k && !over && !confirm('Mit dieser Änderung beginnt die Runde von vorn. Wechseln?')) return;
+  cfg.players = pl; if (pl === 1) usePlayer(0); setLevel(l, holes); setHand(cfg.hand); refresh();
   if (!over) newGame();
 }; });
 
@@ -881,14 +1005,14 @@ const setHand = h => {
   $('handMsg').textContent = h === 1 ? 'Loch liegt links von dir: nach rechts ausholen, nach links schlagen.' : 'Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.';
 };
 $('handR').onclick = () => setHand(1); $('handL').onclick = () => setHand(-1); setHand(cfg.hand === -1 ? -1 : 1);
-$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes }; setLevel(cfg.level); refresh(); };
+$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes, players: cfg.players }; if (cur) cfg.offset = 0; setLevel(cfg.level); refresh(); };
 $('bCsv').onclick = async () => {
   const text = csv();
   try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = 'Kopiert. Einfach in den Chat einfügen.'; }
   catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
 };
 renderLog();
-addEventListener('resize', resize); resize(); setLevel(LEVELS[cfg.level] ? cfg.level : 1, [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
+addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
