@@ -56,7 +56,7 @@
   #gStatus { white-space:pre-line; align-self:center; margin:auto 0 12px; padding:8px 16px; border-radius:16px; background:rgba(14,40,24,.78); color:#fff; text-align:center; font-size:16px; min-height:0; }
   #gStatus:empty { visibility:hidden; }
   #bPutt { flex-shrink:0; }
-  #bPutt.cancel { width:auto; align-self:center; min-height:48px; font-size:16px; color:#fff; background:rgba(14,40,24,.78); box-shadow:none; padding:8px 26px; }
+  #bPutt.cancel { flex:none; width:auto; margin:0 auto; min-height:48px; font-size:16px; color:#fff; background:rgba(14,40,24,.78); box-shadow:none; padding:8px 26px; }
   #card { padding:14px 18px 16px; margin:auto 0 16px; animation:up .45s cubic-bezier(.2,1.3,.4,1); }
   @keyframes up { from { transform:translateY(60px); opacity:0; } }
   #card .top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; } #cTitle { font-size:26px; font-weight:900; line-height:1.15; } #cPts { font-size:24px; font-weight:900; color:#a96f00; white-space:nowrap; }
@@ -73,6 +73,9 @@
   #end .paper { padding:20px 18px; margin-bottom:18px; text-align:center; } #end .big { font-size:64px; font-weight:900; } #end .dim { color:#52665a; }
   #end th { color:#52665a; } #end th,#end td { border-color:#e4dcc4; }
   .seg { display:flex; gap:4px; padding:4px; border-radius:16px; background:#e9e2cc; } .seg button { flex:1; border:0; border-radius:12px; color:#14291d; padding:6px; }
+  .seg.slopes { margin-top:8px; }
+  #shoot { display:flex; gap:10px; align-items:center; } #bPutt { flex:1; } #shoot .aim { flex:none; width:56px; height:62px; border:0; border-radius:20px; background:#fdf8ea; color:#14291d; font-size:30px; line-height:1; padding:0 0 4px; box-shadow:0 5px 0 #b9ae8c; }
+  #vGame { touch-action:none; } #end,#sheet { touch-action:pan-y; }
   .seg.modes { margin-bottom:8px; } .names { margin:0 0 8px; } .names div { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
   .names input { flex:1; min-width:0; height:44px; border:2px solid #cfc5a6; border-radius:14px; background:#fff; color:#14291d; font:600 16px system-ui; padding:0 12px; -webkit-user-select:text; user-select:text; }
   .names button { border:0; border-radius:14px; background:#e9e2cc; color:#14291d; font-size:14px; padding:0 10px; white-space:nowrap; } .pdot { display:inline-block; width:12px; height:12px; border-radius:50%; flex:none; margin-right:5px; }
@@ -108,8 +111,9 @@
       <li><b>Display nach oben</b>, Oberkante vom Körper weg, mit beiden Händen halten.</li>
       <li>Putt starten und ruhig halten. Nach 3 Sekunden kommt der Startton.</li>
       <li>Vom Loch weg ausholen und gleichmäßig durchschwingen. Gut festhalten und auf freien Platz achten.</li>
+      <li>Bei Gefälle vorhalten: Ziel per Wischen oder mit ‹ › verschieben, dann normal geradeaus schlagen.</li>
     </ol></details>
-    <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
+    <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Ebenes Grün</button><button data-sl="1">Mit Gefälle</button></div><p class="dim lvText"></p>
     <button class="gold" id="bStart">Los geht’s</button>
     <p class="dim" style="margin-bottom:0">Safari fragt gleich nach den Bewegungssensoren. Bitte erlauben.</p>
     <p id="startMsg" class="bad" role="alert"></p>
@@ -139,7 +143,7 @@
     </div>
     <div class="card">
       <h2>Löcher und Schwierigkeit</h2>
-      <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
+      <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Ebenes Grün</button><button data-sl="1">Mit Gefälle</button></div><p class="dim lvText"></p>
     </div>
     <div class="card" id="edBox" hidden>
       <h2>Werte gelten für</h2>
@@ -186,11 +190,11 @@
         <div class="scale"><span>zu kurz</span><div class="bar"><em id="lZone"></em><u id="lMark"></u></div><span>zu lang</span></div>
         <div class="scale"><span>links</span><div class="bar"><em id="dZone"></em><u id="dMark"></u></div><span>rechts</span></div>
       </div>
-      <button class="gold" id="bPutt"></button>
+      <div id="shoot"><button class="aim" id="aimL" aria-label="Weiter links zielen">‹</button><button class="gold" id="bPutt"></button><button class="aim" id="aimR" aria-label="Weiter rechts zielen">›</button></div>
     </div>
     <div id="end" hidden>
       <div class="paper"><div id="eDuel" hidden></div><div id="eSolo"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div><div class="tiles" id="eTiles"></div></div></div>
-      <div class="paper" style="padding:14px"><div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
+      <div class="paper" style="padding:14px"><div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Ebenes Grün</button><button data-sl="1">Mit Gefälle</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
       <div class="paper panel" id="eMap"></div>
       <div class="paper panel" id="eMap2" hidden></div>
       <div class="paper panel" id="eCard"></div>
@@ -222,11 +226,11 @@ const REF = ['ref', 'Referenzdistanz', 'm', 1, 10, 1, 5, 0];
 // hand: 1 = rechtshändig (Loch links vom Spieler), -1 = linkshändig
 // Schwierigkeit: Lochradius in cm und Anteil der Verdrehung, der auf die Richtung wirkt
 const LEVELS = [
-  { name: 'Leicht', hole: 18, dirGain: 0.3, text: 'Großes Loch, Verdrehen zählt kaum.' },
-  { name: 'Mittel', hole: 12, dirGain: 0.5, text: 'Größeres Loch, Verdrehen zählt halb.' },
-  { name: 'Profi', hole: 5.4, dirGain: 1, text: 'Echte Lochgröße, Verdrehen zählt voll.' },
+  { name: 'Leicht', hole: 18, dirGain: 0.3, tilt: 0.6, text: 'Großes Loch, Verdrehen zählt kaum.' },
+  { name: 'Mittel', hole: 12, dirGain: 0.5, tilt: 1, text: 'Größeres Loch, Verdrehen zählt halb.' },
+  { name: 'Profi', hole: 5.4, dirGain: 1, tilt: 1.6, text: 'Echte Lochgröße, Verdrehen zählt voll.' },
 ];
-const defaults = () => ({ hand: 1, level: 1, holes: 18, players: 1, hole: 12, dirGain: 0.5, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
+const defaults = () => ({ hand: 1, level: 1, holes: 18, players: 1, slope: 1, hole: 12, dirGain: 0.5, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
 let cfg = defaults();
 try {
   const saved = JSON.parse(localStorage.getItem('putt-cfg-2') || '{}');
@@ -499,7 +503,7 @@ const played = () => G.all[0].length + G.all[1].length, finished = () => played(
 const playerAt = k => G.pl === 2 ? (Math.floor(k / 2) + k % 2) % 2 : 0;
 let G;
 function newGame() {
-  G = { all: [[], []], p: 0, pl: cfg.players, dist: 0, phase: 'idle', shot: null, roll: null, ptsShown: 0, level: cfg.level, n: cfg.holes, saved: false,
+  G = { all: [[], []], p: 0, pl: cfg.players, dist: 0, phase: 'idle', shot: null, roll: null, ptsShown: 0, level: cfg.level, n: cfg.holes, sl: cfg.slope, aim: 0, slope: { x: 0, y: 0 }, saved: false,
     get results() { return this.all[this.p]; }, set results(v) { this.all[this.p] = v; } };   // results: Putts des Spielers, der dran ist
   $('end').hidden = true; $('play').hidden = false; nextPutt();
 }
@@ -507,7 +511,8 @@ function nextPutt() {
   const k = played(), second = G.pl === 2 && k % 2 === 1;
   G.p = playerAt(k); usePlayer(G.p); save();
   if (G.pl === 2) G.ptsShown = total(G.results);
-  if (!second) G.dist = Math.round(10 + Math.random() * 90) / 10;
+  if (!second) { G.dist = Math.round(10 + Math.random() * 90) / 10; newSlope(); }
+  G.aim = 0;
   const o = second && G.all[1 - G.p][G.all[1 - G.p].length - 1]; G.ghost = o && !o.holed ? o : null;
   G.shot = G.roll = null; G.phase = 'idle'; det.disarm();
   turnText();
@@ -515,13 +520,14 @@ function nextPutt() {
 }
 function turnText() {
   const second = played() % 2 === 1, st = streakOf(G.results), hole = G.results.length, info = `Loch ${hole + 1}: ${HOLES[hole].t}`;
-  $('gStatus').textContent = G.pl === 2 ? `${players[G.p].name} ist dran` + (second ? ', gleiche Distanz' : '') + (st ? `. Serie ${st}, nächster +${bonusFor(st + 1)}` : '') + (second ? '' : `\n${info}`) : info;
+  $('gStatus').textContent = G.pl === 2 ? `${players[G.p].name} ist dran` + (second ? ', gleiche Distanz' : '') + (st ? `. Serie ${st}, nächster +${bonusFor(st + 1)}` : '') + (G.sl ? '\n' + slopeText() : second ? '' : `\n${info}`) : info + (G.sl ? '\n' + slopeText() : '');
 }
 function renderGame() {
   const n = G.results.length, no = G.phase === 'done' ? n : n + 1, p = G.phase, b = $('bPutt');
   $('gNo').textContent = `${no}/${G.n}`; $('gDist').textContent = fmt(G.dist) + ' m';
   b.textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: finished() ? 'Ergebnis anzeigen' : playerAt(played()) !== G.p ? `Weiter an ${players[1 - G.p].name}` : 'Nächster Putt' }[p];
   b.disabled = p === 'rolling'; b.style.visibility = p === 'rolling' ? 'hidden' : ''; b.classList.toggle('cancel', p === 'armed');
+  $('aimL').hidden = $('aimR').hidden = !(G.sl && p === 'idle');
   $('card').hidden = p !== 'done'; $('gStatus').hidden = p === 'done' || p === 'rolling';
   const st = streakOf(G.results); $('streak').hidden = st < 1 || n >= G.n || G.pl === 2; $('streak').textContent = st > 1 ? `Serie ${st} · nächster +${bonusFor(st + 1)}` : `Nächster Treffer +${bonusFor(2)}`;
   $('under').style.visibility = p === 'idle' || p === 'done' && G.pl === 2 ? '' : 'hidden';
@@ -530,31 +536,64 @@ function renderGame() {
   $('dots').innerHTML = Array.from({ length: G.n }, (_, i) => { const r = G.results[i];
     return `<i class="${r ? (r.holed ? 'in' : r.pts >= 40 ? 'ok' : 'off') : i === n ? 'now' : ''}"></i>`; }).join('');
 }
-function evaluate(D, len, dirDeg) {
-  const a = Math.max(-80, Math.min(80, dirDeg)) * RAD, along = len * Math.cos(a), lat = len * Math.sin(a);
-  const R = cfg.hole / 100, atHole = D * Math.tan(a), base = { a, along, lat, atHole };
-  if (Math.abs(atHole) <= R && along >= D - R && along <= D + OVER)
-    return { ...base, holed: true, len: D / Math.cos(a), rest: 0, pts: 100 };
-  const rest = Math.hypot(along - D, lat);
-  return { ...base, holed: false, len, rest, over: Math.abs(atHole) <= R && along > D, lip: Math.abs(atHole) > R && Math.abs(atHole) < R + 0.08 && along > D,
-    pts: Math.max(0, Math.round(80 * (1 - rest / (0.5 + 0.2 * D)))) };
+// Ballphysik: konstante Rollreibung gegen die Fahrtrichtung plus Hangabtrieb. Als Tempo dient die Länge, die der
+// Schlag auf ebenem Grün rollen würde, die Kalibrierung gilt also unverändert weiter.
+// Verhältnis wie auf einem Grün mit Stimpmeter 10 (Reibung 0,55 m/s², Hang 5/7 g), im Spiel doppelt so schnell abgespielt.
+const ROLL = 1.1, HANG = 14, STEP = 0.02;
+function newSlope() {   // x > 0: Ball läuft nach rechts, y > 0: bergab zum Loch (Steigung als Anteil)
+  const k = G.sl ? LEVELS[G.level].tilt / 100 : 0, sign = () => Math.random() < 0.5 ? -1 : 1, pick = (a, b) => Math.round((a + Math.random() * (b - a)) * k * 1000) / 1000 * sign();
+  G.slope = { x: pick(0.4, 1.5) || 0, y: pick(0, 1.2) || 0 }; G.ideal = solve(G.dist, G.slope);
 }
+function simulate(len, dirDeg, sl) {
+  const a = Math.max(-80, Math.min(80, dirDeg)) * RAD; let v = Math.sqrt(2 * ROLL * len), vx = -Math.sin(a) * v, vy = Math.cos(a) * v, x = 0, y = 0; const path = [[0, 0, v]];
+  while (v > 0 && path.length < 2000) {
+    const dt = Math.min(STEP, v / ROLL), ax = -ROLL * vx / v + HANG * sl.x, ay = -ROLL * vy / v + HANG * sl.y;
+    x += vx * dt + ax * dt * dt / 2; y += vy * dt + ay * dt * dt / 2; vx += ax * dt; vy += ay * dt; v = Math.hypot(vx, vy);
+    if (v < ROLL * STEP * 0.6) v = 0;
+    path.push([x, y, v]);
+  }
+  return path;
+}
+function crossing(path, D) { for (let i = 1; i < path.length; i++) if (path[i][1] >= D) { const p = path[i - 1], q = path[i], f = (D - p[1]) / (q[1] - p[1] || 1); return [p[0] + (q[0] - p[0]) * f, p[2] + (q[2] - p[2]) * f]; } return null; }
+function solve(D, sl) {   // Schlag, der das Loch mittig trifft und eben noch 0,4 m weiterrollen würde
+  let len = D + 0.4, aim = 0;
+  for (let i = 0; i < 40; i++) { const p = simulate(len, Math.atan(aim / D) / RAD, sl), c = crossing(p, D);
+    if (!c) { len += D - p[p.length - 1][1] + 0.1; continue; } aim += c[0] * 0.8; len = Math.max(0.3, len + (0.4 - c[1] ** 2 / (2 * ROLL)) * 0.7); }
+  return { len, aim };   // aim in Metern neben dem Loch, + = links
+}
+function evaluate(D, len, dirDeg, sl = { x: 0, y: 0 }) {
+  const R = cfg.hole / 100, path = simulate(len, dirDeg, sl), [ex, ey] = path[path.length - 1], c = crossing(path, D);
+  let near = Infinity, at = 0;   // kleinster Abstand zum Loch, auch zwischen zwei Rechenschritten
+  for (let i = 1; i < path.length; i++) { const [x0, y0] = path[i - 1], dx = path[i][0] - x0, dy = path[i][1] - y0, f = Math.max(0, Math.min(1, (-x0 * dx + (D - y0) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x0 + dx * f, y0 + dy * f - D); if (d < near) { near = d; at = i - 1 + f; } }
+  const v = path[Math.round(at)][2], slow = v * v <= 2 * ROLL * OVER, rest = Math.hypot(ex, ey - D), hit = near <= R, base = { path, along: ey, lat: -ex, atHole: c ? -c[0] : -ex, len };
+  if (hit && slow) return { ...base, holed: true, end: at, rest: 0, pts: 100 };
+  const passed = at < path.length - 1.5;
+  return { ...base, holed: false, end: path.length - 1, rest, over: hit, pass: at, lip: !hit && near < R + 0.08 && passed, pts: Math.max(0, Math.round(80 * (1 - rest / (0.5 + 0.2 * D)))) };
+}
+const aimDeg = () => Math.atan(G.aim / G.dist) / RAD;
+const aimText = m => Math.abs(m) < 0.025 ? 'Lochmitte' : `${fmt(Math.abs(m) * 100, 0)} cm ${m > 0 ? 'links' : 'rechts'}`;
+function slopeText() {
+  const { x, y } = G.slope, i = G.ideal;
+  if (!G.sl) return '';
+  if (G.level === 0) return `Tipp: Ziel ${aimText(Math.round(i.aim * 20) / 20)}, schlag wie ${fmt(Math.max(0.5, i.len - 0.4))} m`;
+  if (G.level === 2) return 'Lies das Gefälle am Grün';
+  return [Math.abs(x) >= 0.001 ? `${fmt(Math.abs(x) * 100)} % nach ${x > 0 ? 'rechts' : 'links'}` : '', Math.abs(y) >= 0.001 ? `${fmt(Math.abs(y) * 100)} % ${y > 0 ? 'bergab' : 'bergauf'}` : ''].filter(Boolean).join(' · ');
+}
+function setAim(m) { const lim = Math.max(0.5, G.dist * 0.35); G.aim = Math.max(-lim, Math.min(lim, m)); }
 function gameHit(h) {
   det.disarm();
-  const r = roll(h);
-  G.shot = { ...evaluate(G.dist, r.len, r.dir), speed: h.speed };
-  // Gleichmäßig verzögertes Rollen mit der echten Schlaglänge; gelochte Bälle fallen unterwegs ins Loch
-  const acc = 1.1;
-  G.roll = { full: Math.max(r.len, G.shot.len), v: Math.sqrt(2 * acc * Math.max(r.len, G.shot.len)), acc, t: 0, d: 0, drop: 0, hop: false };
+  const q = roll(h);
+  G.shot = { ...evaluate(G.dist, q.len, q.dir + aimDeg(), G.slope), speed: h.speed, aim: G.aim };
+  G.roll = { t: 0, d: 0, drop: 0, hop: false };
   G.phase = 'rolling'; putter.follow = 0; renderGame();
 }
 function settle() {
   const s = G.shot, D = G.dist; const streak = s.holed ? streakOf(G.results) + 1 : 0, bonus = bonusFor(streak); G.results.push({ dist: D, ...s, bonus }); G.phase = 'done';
-  const dl = s.along - D, ideal = 100 * Math.sqrt((D + 0.4) / cfg.gain);
+  const dl = s.along - D, ideal = 100 * Math.sqrt(G.ideal.len / cfg.gain);
   $('cTitle').textContent = s.holed ? (streak > 1 ? `${streak} in Folge!` : 'Gelocht!') : s.over ? 'Zu schnell fürs Loch' : s.lip ? 'Am Rand vorbei!' : s.rest < 0.35 ? 'Ganz knapp!'
     : Math.abs(s.lat) > Math.abs(dl) ? (s.lat > 0 ? 'Links vorbei' : 'Rechts vorbei') : dl < 0 ? 'Zu kurz' : 'Zu lang';
   $('cPts').textContent = '+' + (s.pts + bonus);
-  $('cText').textContent = (s.holed ? (bonus ? `100 Punkte + ${bonus} Serienbonus. ` : '') : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s, ideal etwa ${fmt(ideal, 0)}.`;
+  $('cText').textContent = (s.holed ? (bonus ? `100 Punkte + ${bonus} Serienbonus. ` : '') : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s, ideal etwa ${fmt(ideal, 0)}.` + (G.sl ? ` Ziel ${aimText(s.aim)}, ideal ${aimText(G.ideal.aim)}.` : '');
   const put = (id, v) => { $(id).style.left = 50 + 50 * Math.max(-0.96, Math.min(0.96, v)) + '%'; };
   const zone = (id, a, b) => { $(id).style.left = 50 + 50 * Math.max(-1, a) + '%'; $(id).style.width = 50 * (Math.min(1, b) - Math.max(-1, a)) + '%'; };
   const lr = Math.max(1.5, D * 0.5), dr = 0.8, R = cfg.hole / 100;
@@ -589,7 +628,7 @@ function showEnd() {
   const R = G.results, sum = total(R), old = sameKind(G.level, G.n), before = Math.max(0, ...old.map(r => r.sum));
   const holed = R.filter(r => r.holed).length, rest = R.reduce((s, r) => s + r.rest, 0) / R.length;
   const top = bestRun(R);
-  if (!G.saved) { G.saved = true; rounds.push({ t: Date.now(), level: G.level, n: G.n, sum, holed, rest: +rest.toFixed(3) }); rounds = rounds.slice(-200); try { localStorage.setItem('putt-rounds', JSON.stringify(rounds)); } catch {} }
+  if (!G.saved) { G.saved = true; rounds.push({ t: Date.now(), level: G.level, n: G.n, slope: G.sl, sum, holed, rest: +rest.toFixed(3) }); rounds = rounds.slice(-200); try { localStorage.setItem('putt-rounds', JSON.stringify(rounds)); } catch {} }
   const record = old.length && sum > before;
   $('eTitle').textContent = record ? 'Neuer Bestwert!' : sum >= 83 * G.n ? 'Weltklasse-Runde!' : sum >= 55 * G.n ? 'Starke Runde!' : sum >= 33 * G.n ? 'Ordentliche Runde' : 'Runde beendet';
   $('eSum').textContent = fmt(sum, 0);
@@ -601,7 +640,7 @@ function showEnd() {
 
 /* ---------- Scorekarte, Trefferbild, Verlauf ---------- */
 let rounds = [];
-const sameKind = (level, n) => rounds.filter(r => r.level === level && (r.n || 18) === n);   // Bestwerte je Stufe und Lochzahl
+const sameKind = (level, n) => rounds.filter(r => r.level === level && (r.n || 18) === n && (r.slope || 0) === G.sl);   // Bestwerte je Stufe, Lochzahl und Gefälle
 try { const a = JSON.parse(localStorage.getItem('putt-rounds') || '[]'); if (Array.isArray(a)) rounds = a.filter(r => r && Number.isFinite(r.sum) && LEVELS[r.level] && Number.isFinite(r.t)); } catch {}
 function scoreCard(R, who) {
   const half = from => {
@@ -630,7 +669,7 @@ function hitMap(R) {
     <p class="dim tip" role="status">Punkt antippen für Details.</p>`;
 }
 function history(level, n) {
-  const all = sameKind(level, n), list = all.slice(-10), best = Math.max(0, ...all.map(r => r.sum)), head = `<h2>Letzte Runden · ${LEVELS[level].name}, ${n} Löcher</h2>`;
+  const all = sameKind(level, n), list = all.slice(-10), best = Math.max(0, ...all.map(r => r.sum)), head = `<h2>Letzte Runden · ${LEVELS[level].name}, ${n} Löcher, ${G.sl ? 'mit Gefälle' : 'eben'}</h2>`;
   if (!all.length) return head + `<p class="dim">Noch keine Runde beendet. Nach ${n} Putts erscheint hier dein Verlauf.</p>`;
   const day = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), top = Math.max(1, ...list.map(r => r.sum)), w = 320 / Math.max(5, list.length);
   const bars = list.map((r, i) => { const h = Math.max(4, r.sum / top * 110), b = Math.min(24, w - 6), x = i * w + (w - b) / 2, y = 136 - h, isBest = r.sum === best;
@@ -649,13 +688,14 @@ function setLevel(l, n = cfg.holes) {
   document.querySelectorAll('[data-lv]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === l));
   renderNames();
   document.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pl === cfg.players));
+  document.querySelectorAll('[data-sl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sl === cfg.slope));
   document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
-  document.querySelectorAll('.lvText').forEach(p => { p.textContent = LEVELS[l].text; });
+  document.querySelectorAll('.lvText').forEach(p => { p.textContent = LEVELS[l].text + (cfg.slope ? [' Sanftes Gefälle mit Ziel-Tipp.', ' Gefälle mit Angabe in Prozent.', ' Starkes Gefälle, lies es am Grün ab.'][l] : ''); });
 }
 
 /* ---------- Spiel: 3D-Szene ---------- */
 // Welt in Metern: x nach rechts, y vom Ball zum Loch, z nach oben. Die Kamera steht BACK Meter hinter cam.y.
-const BACK = 2, HOR = 0.25;
+const BACK = 2, HOR = 0.25; let GROUND = 0.47;
 const cv = $('green'), cx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
 const cam = { x: 0, y: 0, f: 800 }, putter = { follow: 1 };
 let W = 0, H = 0, DPR = 1, scene, backKey = '', confetti = [];
@@ -710,14 +750,14 @@ function buildScene() {
   backKey = '';
 }
 function resize() {
-  W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight; GROUND = H < 620 ? 0.4 : 0.47; DPR = Math.min(2, devicePixelRatio || 1);
   for (const c of [cv, back]) { c.width = W * DPR; c.height = H * DPR; }
   backKey = '';
 }
 const baseF = () => Math.min(W, H * 0.6) * 2.1;
-function P(x, y, z = 0) { const d = Math.max(0.25, y - cam.y + BACK), s = cam.f / d; return [W / 2 + (x - cam.x) * s, H * (HOR + 0.49 * BACK / d) - z * s, s]; }
+function P(x, y, z = 0) { const d = Math.max(0.25, y - cam.y + BACK), s = cam.f / d; return [W / 2 + (x - cam.x) * s, H * (HOR + GROUND * BACK / d) - z * s, s]; }
 function flyIn() { cam.x = 0; cam.f = baseF(); cam.y = calm ? 0 : Math.max(0, G.dist - 1.2); cam.fly = calm ? 1 : 0; cam.from = cam.y; }
-const ballPos = () => { const s = G.shot, d = G.roll ? G.roll.d : 0; return s ? [-Math.sin(s.a) * d, Math.cos(s.a) * d] : [0, 0]; };
+const ballPos = () => { const s = G.shot, q = G.roll; if (!s || !q) return [0, 0]; const i = Math.min(s.end, q.t / STEP), k = Math.min(Math.floor(i), s.path.length - 2), a = s.path[k], b = s.path[k + 1], f = i - k; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
 function moveCamera(dt) {
   if (cam.fly < 1) { cam.fly = Math.min(1, cam.fly + dt / 1.3); const e = cam.fly < 0.5 ? 2 * cam.fly ** 2 : 1 - 2 * (1 - cam.fly) ** 2; cam.y = cam.from * (1 - e); return; }
   let ty = 0, tx = 0, tf = baseF();
@@ -839,6 +879,18 @@ function drawBall() {
   if (Math.cos(spin) > 0) { c.beginPath(); c.ellipse(u, by - Math.sin(spin) * r * 0.8, r * 0.2, r * 0.2 * Math.max(0.3, Math.cos(spin)), 0, 0, 7); c.fill(); }
   c.restore();
 }
+// Fließlinien laufen hangabwärts, je steiler, desto schneller und länger
+function drawFlow(t) {
+  const c = cx, { x: sx, y: sy } = G.slope, m = Math.hypot(sx, sy); if (m < 0.0005) return;
+  const ux = sx / m, uy = sy / m, D = G.dist, gap = Math.max(0.5, D * 0.11), rx = 1.7 + D * 0.13, L = gap * Math.min(0.75, 0.25 + m * 22), v = m * 26; c.lineCap = 'round';
+  for (let i = -5; i <= 5; i++) for (let j = -1; j * gap < D + 1.6; j++) {
+    const f = (t * v / gap + Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5)) % 1, x = (i + (j & 1) * 0.5) * gap + ux * (f - 0.5) * gap, y = j * gap + 0.3 + uy * (f - 0.5) * gap;
+    if (y < 0.1 || (x / rx) ** 2 + ((y - D / 2 - 0.2) / (D / 2 + 1.6)) ** 2 > 0.92) continue;
+    const a = P(x - ux * L / 2, y - uy * L / 2), b = P(x + ux * L / 2, y + uy * L / 2), al = Math.sin(f * Math.PI) * 0.75;
+    c.strokeStyle = `rgba(255,255,255,${al * 0.6})`; c.lineWidth = Math.max(1.2, b[2] * 0.008); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+    c.fillStyle = `rgba(255,255,255,${al})`; c.beginPath(); c.ellipse(b[0], b[1], Math.max(1.8, b[2] * 0.014), Math.max(1.2, b[2] * 0.008), 0, 0, 7); c.fill();
+  }
+}
 function drawGhost() {
   const o = G.ghost; if (!o || o.along - cam.y + BACK < 0.4) return;
   const c = cx, [x, y, s] = P(-o.lat, o.along), q = Math.max(4, s * 0.028);
@@ -852,7 +904,7 @@ function drawPutter() {
   let th = det.theta, fa = det.face - cfg.offset * Math.min(1, Math.abs(det.face / (cfg.offset || 1))), al = 1;
   if (G.phase === 'rolling') { if (putter.follow >= 1) return; th = -38 * Math.sin(putter.follow * 1.57); fa = 0; al = 1 - putter.follow; }
   else if (G.phase !== 'armed') return;
-  const c = cx, hand = cfg.hand, y = -0.13 - Math.sin(Math.min(75, th) * RAD) * 0.75, a = fa * cfg.dirGain * RAD, lift = (1 - Math.cos(th * RAD)) * 0.35;
+  const c = cx, hand = cfg.hand, y = -0.13 - Math.sin(Math.min(75, th) * RAD) * 0.75, a = (fa * cfg.dirGain + aimDeg()) * RAD, lift = (1 - Math.cos(th * RAD)) * 0.35;
   const pt = (x, v, z) => P(x * Math.cos(a) - v * Math.sin(a), y + x * Math.sin(a) + v * Math.cos(a), z + lift);
   const w = 0.085, d = 0.04; c.globalAlpha = al;
   c.fillStyle = 'rgba(8,45,18,.3)'; poly(c, [[-w, -d], [w, -d], [w, d], [-w, d]].map(p => P(p[0] + 0.03, y + p[1]))); c.fill();
@@ -873,11 +925,12 @@ function stepRoll(dt) {
   const q = G.roll, s = G.shot; if (!q || G.phase !== 'rolling') return;
   putter.follow = Math.min(1, putter.follow + dt / 0.55);
   if (q.drop) { q.drop = Math.min(1, q.drop + dt / 0.28); if (q.drop === 1) settle(); return; }
-  q.t = Math.min(q.t + dt, q.v / q.acc); q.d = Math.min(s.len, q.v * q.t - q.acc * q.t * q.t / 2);
-  if ((s.over || s.lip) && !q.hop && ballPos()[1] >= G.dist - 0.02) { q.hop = true; q.hopT = 0; noise(1000, 5, 0.06, 0, 0.9); }
+  const before = ballPos(); q.t = Math.min(q.t + dt, s.end * STEP); const now = ballPos(); q.d += Math.hypot(now[0] - before[0], now[1] - before[1]);
+  if ((s.over || s.lip) && !q.hop && q.t >= s.pass * STEP) { q.hop = true; q.hopT = 0; noise(1000, 5, 0.06, 0, 0.9); }
   if (q.hop) { q.hopT += dt; q.z = Math.max(0, 0.5 * q.hopT - 3 * q.hopT ** 2); }
-  if (s.holed && q.d >= s.len - 1e-3) { q.d = s.len; q.drop = 0.01; const k = streakOf(G.results) + 1, p = P(0, G.dist); sndHole(k); burst(p[0], p[1], 70 + 30 * Math.min(5, k)); }
-  else if (q.t >= q.v / q.acc) { q.d = s.len; settle(); }
+  if (q.t < s.end * STEP - 1e-6) return;
+  if (s.holed) { q.drop = 0.01; const k = streakOf(G.results) + 1, p = P(0, G.dist); sndHole(k); burst(p[0], p[1], 70 + 30 * Math.min(5, k)); }
+  else settle();
 }
 function drawOverlay() {
   const armed = G.phase === 'armed', st = det.state, left = det.startAt - S.t, count = armed && st === 'ruhe' && left > 0, go = armed && (st === 'bereit' || st === 'schwung');
@@ -900,8 +953,16 @@ function frame(now) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(back, 0, 0); c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.strokeStyle = 'rgba(40,50,60,.5)'; c.lineWidth = 1.5;
   for (let i = 0; i < 3; i++) { const x = (t * 14 + i * 21 + scene.ph * 60) % (W + 80) - 40, y = H * 0.19 + i * 7 + Math.sin(t + i) * 4, f = Math.sin(t * 7 + i) * 3; c.beginPath(); c.moveTo(x - 6, y - f); c.quadraticCurveTo(x - 2, y - 2, x, y); c.quadraticCurveTo(x + 2, y - 2, x + 6, y - f); c.stroke(); }
-  if (!G.roll) for (let m = 0.5; m < G.dist - 0.2; m += 0.5) { const [x, y, s] = P(0, m), big = m % 1 === 0; c.fillStyle = big ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(x, y, s * (big ? 0.022 : 0.012) + 0.6, s * (big ? 0.01 : 0.006) + 0.4, 0, 0, 7); c.fill(); }
-  else if (G.roll.d > 0.02) { const a = P(0, 0), [x, y] = ballPos(), b = P(x, y); c.fillStyle = 'rgba(255,255,255,.3)'; poly(c, [[a[0] - a[2] * 0.016, a[1]], [a[0] + a[2] * 0.016, a[1]], [b[0] + b[2] * 0.016, b[1]], [b[0] - b[2] * 0.016, b[1]]]); c.fill(); }
+  if (G.sl && !G.roll) drawFlow(t);
+  if (!G.roll) {
+    const k = -G.aim / G.dist;
+    for (let m = 0.5; m < G.dist - 0.2; m += 0.5) { const [x, y, s] = P(k * m, m), big = m % 1 === 0; c.fillStyle = big ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x, y, s * (big ? 0.022 : 0.012) + 0.6, s * (big ? 0.01 : 0.006) + 0.4, 0, 0, 7); c.fill(); }
+    if (G.sl) { const [x, y, s] = P(-G.aim, G.dist), w = Math.max(9, s * 0.1); c.lineWidth = 2.5; c.strokeStyle = PCOL[G.p]; c.beginPath(); c.ellipse(x, y, w, w * 0.45, 0, 0, 7); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, w + 2, w * 0.45 + 2, 0, 0, 7); c.stroke();
+      if (Math.abs(G.aim) >= 0.025) { const q = aimText(G.aim); c.font = '700 13px system-ui'; const tw = c.measureText(q).width + 16, l = Math.max(6, Math.min(W - tw - 6, G.aim > 0 ? x - tw - w - 6 : x + w + 6)); c.fillStyle = 'rgba(14,40,24,.8)'; c.fillRect(l, y - 11, tw, 22); c.fillStyle = '#fff'; c.fillText(q, l + 8, y + 4.5); } }
+  } else if (G.roll.d > 0.02) {
+    const s = G.shot, n = Math.floor(Math.min(s.end, G.roll.t / STEP)), pts = []; for (let i = 0; i <= n; i += 3) pts.push(P(s.path[i][0], s.path[i][1])); const b = ballPos(); pts.push(P(b[0], b[1]));
+    c.fillStyle = 'rgba(255,255,255,.3)'; poly(c, [...pts.map(p => [p[0] - p[2] * 0.016, p[1]]), ...pts.reverse().map(p => [p[0] + p[2] * 0.016, p[1]])]); c.fill();
+  }
   drawGhost();
   if (ballPos()[1] > G.dist && !(G.roll && G.roll.drop)) { drawBall(); drawFlag(t); } else { drawFlag(t); drawBall(); }
   drawPutter();
@@ -962,6 +1023,11 @@ $('bPutt').onclick = () => {
   else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen. Zählt nicht.'; renderGame(); }
   else if (G.phase === 'done') { if (finished()) showEnd(); else nextPutt(); }
 };
+$('aimL').onclick = () => setAim(Math.round(G.aim * 20 + 1) / 20); $('aimR').onclick = () => setAim(Math.round(G.aim * 20 - 1) / 20);
+let drag = null;   // Auf dem Grün wischen verschiebt das Ziel
+$('play').addEventListener('pointerdown', e => { if (G.sl && G.phase === 'idle' && !e.target.closest('button')) drag = { x: e.clientX, aim: G.aim }; });
+addEventListener('pointermove', e => { if (drag && G.phase === 'idle') setAim(Math.round((drag.aim - (e.clientX - drag.x) / P(0, G.dist)[2]) * 100) / 100); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { drag = null; });
 $('bNew').onclick = newGame;
 $('bCard').onclick = () => { const two = G.pl === 2; $('sCard').innerHTML = two ? scoreCard(G.all[0], 0) + '<div style="height:14px"></div>' + scoreCard(G.all[1], 1) : scoreCard(G.results); $('sHist').innerHTML = two ? `<b>${esc(tally())}</b>` : history(G.level, G.n); $('sheet').hidden = false; $('sheet').scrollTop = 0; };
 const nameInput = e => {
@@ -979,12 +1045,12 @@ document.addEventListener('click', e => {
   renderNames();
 });
 $('bClose').onclick = () => { $('sheet').hidden = true; };
-document.querySelectorAll('[data-lv],[data-n],[data-pl]').forEach(b => { b.onclick = () => {
-  const l = b.dataset.lv ? +b.dataset.lv : cfg.level, holes = b.dataset.n ? +b.dataset.n : cfg.holes, pl = b.dataset.pl ? +b.dataset.pl : cfg.players, k = played();
-  if (l === cfg.level && holes === cfg.holes && pl === cfg.players) return;
+document.querySelectorAll('[data-lv],[data-n],[data-pl],[data-sl]').forEach(b => { b.onclick = () => {
+  const l = b.dataset.lv ? +b.dataset.lv : cfg.level, holes = b.dataset.n ? +b.dataset.n : cfg.holes, pl = b.dataset.pl ? +b.dataset.pl : cfg.players, sl = b.dataset.sl ? +b.dataset.sl : cfg.slope, k = played();
+  if (l === cfg.level && holes === cfg.holes && pl === cfg.players && sl === cfg.slope) return;
   const over = finished();
   if (k && !over && !confirm('Mit dieser Änderung beginnt die Runde von vorn. Wechseln?')) return;
-  cfg.players = pl; if (pl === 1) usePlayer(0); setLevel(l, holes); setHand(cfg.hand); refresh();
+  cfg.players = pl; cfg.slope = sl; if (pl === 1) usePlayer(0); setLevel(l, holes); setHand(cfg.hand); refresh();
   if (!over) newGame();
 }; });
 
@@ -1005,14 +1071,14 @@ const setHand = h => {
   $('handMsg').textContent = h === 1 ? 'Loch liegt links von dir: nach rechts ausholen, nach links schlagen.' : 'Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.';
 };
 $('handR').onclick = () => setHand(1); $('handL').onclick = () => setHand(-1); setHand(cfg.hand === -1 ? -1 : 1);
-$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes, players: cfg.players }; if (cur) cfg.offset = 0; setLevel(cfg.level); refresh(); };
+$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes, players: cfg.players, slope: cfg.slope }; if (cur) cfg.offset = 0; setLevel(cfg.level); refresh(); };
 $('bCsv').onclick = async () => {
   const text = csv();
   try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = 'Kopiert. Einfach in den Chat einfügen.'; }
   catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
 };
 renderLog();
-addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
+addEventListener('resize', resize); resize(); if (cfg.players !== 2) cfg.players = 1; if (cfg.slope !== 0) cfg.slope = 1; $('how').open = !rounds.length && !duels.length; setLevel(LEVELS[cfg.level] ? cfg.level : 1,   [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
