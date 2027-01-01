@@ -56,6 +56,11 @@
     background:linear-gradient(#ffd866,#f0ac1f); box-shadow:0 5px 0 #b87a0c,0 12px 24px rgba(8,28,16,.3); }
   .gold:active { transform:translateY(4px); box-shadow:0 1px 0 #b87a0c; }
   #vStart { overflow:auto; } #vStart > * { flex-shrink:0; }
+  #vBoard { position:fixed; inset:0; z-index:5; overflow:auto; background:#123524; color:#14291d; font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif; padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); touch-action:pan-y; }
+  #vBoard > * { max-width:532px; margin-left:auto; margin-right:auto; display:block; } #vBoard .seg { margin-top:8px; display:flex; } #vBoard h2 { font-size:24px; font-weight:900; text-align:center; } #vBoard .dim { color:#52665a; }
+  #bdList table { width:100%; border-collapse:collapse; } #bdList td { padding:9px 6px; border-top:1px solid #e8dfc4; text-align:left; font-size:16px; } #bdList td:first-child { width:40px; text-align:center; font-weight:800; } #bdList td:nth-child(3) { text-align:right; color:#52665a; font-size:13px; white-space:nowrap; } #bdList td:last-child { text-align:right; font-weight:900; } #bdList tr.me td { background:#ffe59a; }
+  #bdName { width:100%; min-height:48px; border:2px solid #d8ceae; border-radius:14px; background:#fff; color:#14291d; font:600 17px system-ui; padding:0 14px; margin:4px 0 10px; -webkit-user-select:text; user-select:text; }
+  .plain { min-height:46px; margin-top:12px; width:100%; border:0; border-radius:14px; background:#e9e1c8; color:#14291d; font-size:16px; font-weight:700; } .plain.warn { background:none; color:#a4341a; margin-top:4px; }
   .flag { flex:none !important; width:56px; height:44px; min-height:44px; padding:7px 8px; border:0; border-radius:12px; background:rgba(253,248,234,.92); box-shadow:0 3px 12px rgba(8,28,16,.3); } .flag svg { display:block; width:40px; height:30px; margin:0; border-radius:4px; }
   #vStart .flag { position:absolute; z-index:2; top:8px; right:10px; background:none; box-shadow:none; } #vStart summary { margin-right:64px; } #vStart .flag svg { height:30px; margin:0; }
   #vStart h1 { margin:auto 0; text-align:center; color:#fff; font-size:38px; line-height:1; padding:14px 0; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(8,40,20,.55); }
@@ -131,6 +136,7 @@
     </ol></details>
     <div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Eben</button><button data-sl="1">Gefälle</button><button data-sl="2">Wellen</button></div><p class="dim lvText"></p>
     <button class="gold" id="bStart">Los geht’s</button>
+    <button class="plain" data-board hidden>Bestenliste</button>
     <p class="dim" style="margin-bottom:0">Safari fragt gleich nach den Bewegungssensoren. Bitte erlauben.</p>
     <p id="startMsg" class="bad" role="alert"></p>
   </div>
@@ -212,6 +218,7 @@
     <div id="end" hidden>
       <div class="paper"><div id="eDuel" hidden></div><div id="eSolo"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div><div class="tiles" id="eTiles"></div></div></div>
       <div class="paper" style="padding:14px"><div class="seg modes" role="group" aria-label="Anzahl Spieler"><button data-pl="1">1 Spieler</button><button data-pl="2">2 Spieler</button></div><div class="names" hidden></div><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><div class="seg slopes" role="group" aria-label="Gefälle"><button data-sl="0">Eben</button><button data-sl="1">Gefälle</button><button data-sl="2">Wellen</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
+      <div class="paper panel" id="eBoard" hidden><h2>Bestenliste</h2><p id="ebText" role="status"></p><button class="plain" data-board></button></div>
       <div class="paper panel" id="eMap"></div>
       <div class="paper panel" id="eMap2" hidden></div>
       <div class="paper panel" id="eCard"></div>
@@ -227,6 +234,19 @@
   <div id="sheet" hidden role="dialog" aria-label="Scorekarte"><div class="paper panel" id="sCard"></div><div class="paper panel" id="sHist"></div><button class="gold" id="bClose">Zurück zum Putt</button></div>
 </div>
 
+<section id="vBoard" hidden role="dialog" aria-label="Bestenliste">
+  <div class="paper panel"><h2>Bestenliste</h2>
+    <div class="seg holes" data-bd="n" role="group" aria-label="Anzahl Löcher"><button data-v="3">3</button><button data-v="6">6</button><button data-v="9">9</button><button data-v="18">18 Löcher</button></div>
+    <div class="seg" data-bd="level" role="group" aria-label="Schwierigkeit"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Profi</button></div>
+    <div class="seg" data-bd="slope" role="group" aria-label="Gefälle"><button data-v="0">Eben</button><button data-v="1">Gefälle</button><button data-v="2">Wellen</button></div>
+    <p id="bdMsg" class="dim" role="status" style="margin:12px 2px 8px"></p><div id="bdList"></div></div>
+  <div class="paper panel"><h2 id="bdHead" style="font-size:19px"></h2>
+    <input id="bdName" maxlength="16" autocomplete="nickname" aria-label="Dein Name in der Bestenliste">
+    <button class="gold" id="bdJoin"></button><p id="bdErr" class="bad" role="alert" style="color:#a4341a;margin:8px 2px 0"></p>
+    <p class="dim" id="bdInfo" style="margin:12px 2px 0"></p><button class="plain warn" id="bdDel">Meine Einträge löschen</button></div>
+  <button class="gold" id="bdClose">Schließen</button>
+</section>
+
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -236,6 +256,33 @@ const RAD = Math.PI / 180;
 // Deutsch steht direkt im Code, Englisch im Wörterbuch. T übersetzt Texte und Vorlagen: aus einer Vorlage wird der Schlüssel „Loch {}: {}“.
 // Im Englischen dürfen Platzhalter mit {0}, {1} … umgestellt werden.
 const EN = {
+  "Bestenliste": "Leaderboard",
+  "Dein Name in der Bestenliste": "Your name on the leaderboard",
+  "Meine Einträge löschen": "Delete my entries",
+  "Schließen": "Close",
+  "Platz {} von {} mit {} Punkten": "Rank {} of {} with {} points",
+  "{} Spieler in dieser Liste": "Players on this list: {}",
+  "Noch keine Einträge in dieser Liste.": "No entries on this list yet.",
+  "Keine Verbindung. Dein Ergebnis wird später eingetragen.": "No connection. Your result will be submitted later.",
+  "Die Bestenliste ist gerade nicht erreichbar.": "The leaderboard is not available right now.",
+  "Bestenliste öffnen": "Open leaderboard",
+  "Jetzt eintragen": "Submit now",
+  "Miss dich mit anderen Spielern. Die Teilnahme ist freiwillig.": "Compete with other players. Taking part is optional.",
+  "Wird eingetragen …": "Submitting …",
+  "Du spielst als {}": "You play as {}",
+  "Mitmachen": "Join in",
+  "Namen ändern": "Change name",
+  "Eintragen": "Submit",
+  "Teilnehmen": "Join",
+  "Freiwillig und ohne Konto. Name und Ergebnisse sind für alle sichtbar und liegen in einer Google-Tabelle, Google verarbeitet dabei deine IP-Adresse. Nimm am besten einen Spitznamen. Ab dann zählt jede Einzelrunde automatisch, pro Liste deine beste. Löschen geht jederzeit hier.": "Optional, no account needed. Name and results are visible to everyone and stored in a Google spreadsheet; Google processes your IP address. A nickname works best. From then on every solo round counts automatically, your best one per list. You can delete your entries here at any time.",
+  "Verantwortlich: {}": "Responsible: {}",
+  "Lädt …": "Loading …",
+  "{} gelocht": "{} holed",
+  "Bitte einen Namen aus Buchstaben oder Ziffern eingeben.": "Please enter a name using letters or digits.",
+  "Du bist dabei.": "You’re in.",
+  "Alle deine Einträge aus der Bestenliste löschen?": "Delete all your leaderboard entries?",
+  "Deine Einträge sind gelöscht.": "Your entries have been deleted.",
+  "Löschen ging nicht. Bitte mit Internetverbindung noch einmal versuchen.": "Deleting failed. Please try again with an internet connection.",
   "Putting-Trainer": "Putting Trainer",
   "So funktioniert’s": "How it works",
   "iPhone schwingt wie ein Pendel": "iPhone swinging like a pendulum",
@@ -936,12 +983,12 @@ function showDuel() {
 }
 function showEnd() {
   det.disarm(); $('play').hidden = true; $('end').hidden = false; $('end').scrollTop = 0;
-  $('eDuel').hidden = $('eMap2').hidden = G.pl !== 2; $('eSolo').hidden = G.pl === 2;
+  $('eDuel').hidden = $('eMap2').hidden = G.pl !== 2; $('eSolo').hidden = G.pl === 2; $('eBoard').hidden = !BOARD_URL || G.pl === 2;
   if (G.pl === 2) return showDuel();
   const R = G.results, sum = total(R), old = sameKind(G.level, G.n), before = Math.max(0, ...old.map(r => r.sum));
   const holed = R.filter(r => r.holed).length, rest = R.reduce((s, r) => s + r.rest, 0) / R.length;
   const top = bestRun(R);
-  if (!G.saved) { G.saved = true; rounds.push({ t: Date.now(), level: G.level, n: G.n, slope: G.sl, sum, holed, rest: +rest.toFixed(3) }); rounds = rounds.slice(-200); try { localStorage.setItem('putt-rounds', JSON.stringify(rounds)); } catch {} }
+  if (!G.saved) { G.saved = true; rounds.push({ t: Date.now(), level: G.level, n: G.n, slope: G.sl, sum, holed, rest: +rest.toFixed(3) }); boardRound(rounds[rounds.length - 1]); rounds = rounds.slice(-200); try { localStorage.setItem('putt-rounds', JSON.stringify(rounds)); } catch {} }
   const record = old.length && sum > before;
   $('eTitle').textContent = record ? T('Neuer Bestwert!') : sum >= 83 * G.n ? T('Weltklasse-Runde!') : sum >= 55 * G.n ? T('Starke Runde!') : sum >= 33 * G.n ? T('Ordentliche Runde') : T('Runde beendet');
   $('eSum').textContent = fmt(sum, 0);
@@ -1005,6 +1052,70 @@ function setLevel(l, n = cfg.holes) {
   document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
   document.querySelectorAll('.lvText').forEach(p => { p.textContent = T(LEVELS[l].text) + (cfg.slope === 2 ? ' ' + T(['Sanfte Wellen mit Ziel-Tipp.', 'Wellen mit Angabe in Prozent.', 'Starke Wellen, lies sie am Grün ab.'][l]) : cfg.slope ? ' ' + T(['Sanftes Gefälle mit Ziel-Tipp.', 'Gefälle mit Angabe in Prozent.', 'Starkes Gefälle, lies es am Grün ab.'][l]) : ''); });
 }
+
+/* ---------- Online-Bestenliste ---------- */
+// Gegenstelle ist das Skript leaderboard/Code.gs in einer Google-Tabelle. Ohne Adresse bleibt die Bestenliste ausgeblendet.
+const BOARD_URL = '', CONTACT = '';
+const cleanName = t => t.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/^[ ._-]+/, '').slice(0, 16).trim();
+let me = { key: '', name: '', queue: [] }, lastRun = null, bdView = null, bdSeq = 0;   // key: geheimer Spieler-Schlüssel, queue: noch nicht gemeldete Runden
+try { const a = JSON.parse(localStorage.getItem('putt-board') || '{}'); if (/^[0-9a-f]{32}$/.test(a.key) && a.name) me = { key: a.key, name: String(a.name), queue: Array.isArray(a.queue) ? a.queue : [] }; } catch {}
+const saveMe = () => { try { localStorage.setItem('putt-board', JSON.stringify(me)); } catch {} };
+const pickRun = r => ({ level: r.level, n: r.n, slope: r.slope, sum: r.sum, holed: r.holed, rest: r.rest });
+async function askBoard(q) {   // Text statt JSON-Typ: sonst fragt der Browser vorab an, und das kann Apps Script nicht beantworten
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+  try { const a = await (await fetch(BOARD_URL, { method: 'POST', body: JSON.stringify(q), signal: stop.signal })).json(); if (!a.ok) throw Error(a.error); return a; } finally { clearTimeout(t); }
+}
+async function syncBoard(board) {   // meldet offene Runden und holt dabei die gewünschte Liste
+  const sent = me.queue.slice(0, 50), key = me.key, a = await askBoard(key ? { board, key, name: me.name, runs: sent } : { board });
+  if (key && key === me.key) { me.queue = me.queue.filter(r => !sent.includes(r)); saveMe(); }
+  return a;
+}
+const rankText = a => a.rank ? T`Platz ${a.rank} von ${a.total} mit ${fmt(a.sum, 0)} Punkten` : a.total ? T`${a.total} Spieler in dieser Liste` : T('Noch keine Einträge in dieser Liste.');
+const failText = () => me.queue.length ? T('Keine Verbindung. Dein Ergebnis wird später eingetragen.') : T('Die Bestenliste ist gerade nicht erreichbar.');
+function boardRound(r) {
+  lastRun = pickRun(r); if (!BOARD_URL) return;
+  $('eBoard').querySelector('button').textContent = me.key ? T('Bestenliste öffnen') : T('Jetzt eintragen');
+  if (!me.key) return void ($('ebText').textContent = T('Miss dich mit anderen Spielern. Die Teilnahme ist freiwillig.'));
+  me.queue.push(lastRun); me.queue = me.queue.slice(-50); saveMe(); $('ebText').textContent = T('Wird eingetragen …');
+  const mine = lastRun; syncBoard(mine).then(a => { if (mine === lastRun) $('ebText').textContent = rankText(a); }, () => { if (mine === lastRun) $('ebText').textContent = failText(); });
+}
+function renderJoin() {
+  const on = !!me.key;
+  $('bdHead').textContent = on ? T`Du spielst als ${me.name}` : T('Mitmachen'); $('bdJoin').textContent = on ? T('Namen ändern') : lastRun ? T('Eintragen') : T('Teilnehmen'); $('bdDel').hidden = !on;
+  $('bdInfo').textContent = T('Freiwillig und ohne Konto. Name und Ergebnisse sind für alle sichtbar und liegen in einer Google-Tabelle, Google verarbeitet dabei deine IP-Adresse. Nimm am besten einen Spitznamen. Ab dann zählt jede Einzelrunde automatisch, pro Liste deine beste. Löschen geht jederzeit hier.') + (CONTACT ? ' ' + T`Verantwortlich: ${CONTACT}` : '');
+}
+async function loadBoard() {
+  const no = ++bdSeq; document.querySelectorAll('[data-bd]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === bdView[g.dataset.bd])));
+  $('bdMsg').textContent = T('Lädt …'); $('bdList').style.opacity = 0.4;
+  let a = null; try { a = await syncBoard({ ...bdView }); } catch {}
+  if (no !== bdSeq) return;   // inzwischen andere Liste gewählt
+  $('bdList').style.opacity = 1; $('bdMsg').textContent = a ? rankText(a) : failText();
+  $('bdList').innerHTML = a && a.top.length ? '<table>' + a.top.map(([name, sum, holed], i) => `<tr class="${i + 1 === a.rank ? 'me' : ''}"><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${esc(name)}</td><td>${T`${holed} gelocht`}</td><td>${fmt(sum, 0)}</td></tr>`).join('') + '</table>' : '';
+}
+function openBoard() {
+  const r = lastRun || cfg; bdView = { n: r.n || cfg.holes, level: r.level, slope: r.slope };
+  $('bdName').value = me.name || (canon(players[0].name) === 'Spieler 1' ? '' : players[0].name); $('bdErr').textContent = '';
+  $('vBoard').hidden = false; $('vBoard').scrollTop = 0; renderJoin(); loadBoard();
+}
+document.querySelectorAll('[data-board]').forEach(b => { b.hidden = !BOARD_URL; b.onclick = openBoard; });
+document.querySelectorAll('[data-bd] button').forEach(b => { b.onclick = () => { bdView[b.parentElement.dataset.bd] = +b.dataset.v; loadBoard(); }; });
+$('bdClose').onclick = () => { bdSeq++; $('vBoard').hidden = true; if (lastRun && me.key) $('eBoard').querySelector('button').textContent = T('Bestenliste öffnen'); };
+$('bdJoin').onclick = () => {
+  const name = cleanName($('bdName').value); $('bdErr').textContent = name ? '' : T('Bitte einen Namen aus Buchstaben oder Ziffern eingeben.'); if (!name) return;
+  $('bdName').value = me.name = name; $('bdName').blur();
+  if (!me.key) { me.key = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); me.queue = lastRun ? [lastRun] : []; if (lastRun) $('ebText').textContent = T('Du bist dabei.'); }
+  saveMe(); renderJoin(); loadBoard(); $('vBoard').scrollTop = 0;
+};
+$('bdDel').onclick = async () => {
+  if (!confirm(T('Alle deine Einträge aus der Bestenliste löschen?'))) return;
+  $('bdErr').textContent = ''; $('bdDel').disabled = true;
+  try { await askBoard({ key: me.key, del: true }); me = { key: '', name: '', queue: [] }; lastRun = null; saveMe(); $('ebText').textContent = T('Deine Einträge sind gelöscht.'); renderJoin(); loadBoard(); }
+  catch { $('bdErr').textContent = T('Löschen ging nicht. Bitte mit Internetverbindung noch einmal versuchen.'); }
+  $('bdDel').disabled = false;
+};
+// Runden nachreichen, die ohne Netz gespielt wurden
+const flushBoard = () => { if (BOARD_URL && me.key && me.queue.length) syncBoard(me.queue[0]).catch(() => {}); };
+addEventListener('online', flushBoard); flushBoard();
 
 /* ---------- Spiel: 3D-Szene ---------- */
 // Welt in Metern: x nach rechts, y vom Ball zum Loch, z nach oben. Die Kamera steht BACK Meter hinter cam.y.

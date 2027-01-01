@@ -7,8 +7,9 @@ const wahl = process.argv.slice(2), namen = wahl.length ? wahl : Object.keys(fae
 const fremd = namen.filter(n => !faelle[n]);
 if (fremd.length) { console.error(`Unbekannt: ${fremd}. Möglich: ${Object.keys(faelle).join(', ')}`); process.exit(2); }
 const srv = http.createServer((q, r) => {
-  if (q.url !== '/') { r.statusCode = 404; return r.end(); }
-  r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(datei));
+  const u = new URL(q.url, 'http://x');   // ?b=… setzt die Adresse der Bestenliste
+  if (u.pathname !== '/') { r.statusCode = 404; return r.end(); }
+  r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(datei, 'utf8').replace(/const BOARD_URL = '[^']*', CONTACT = '[^']*'/, () => `const BOARD_URL = '${u.searchParams.get('b') || ''}', CONTACT = 'Test'`));
 }).listen(0, async () => {
   const url = `http://localhost:${srv.address().port}/`; let fehler = 0, summe = 0;
   await Promise.all(namen.map(async n => {

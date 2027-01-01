@@ -15,5 +15,9 @@
 ## Texte
 - Das Spiel gibt es auf Deutsch und Englisch. Jeder sichtbare Text läuft über `T` und braucht einen Eintrag im Wörterbuch `EN`. Der Testfall `sprache` meldet fehlende Übersetzungen.
 
+## Bestenliste
+- Gegenstelle ist `leaderboard/Code.gs`, ein Apps Script in der Google-Tabelle des Eigentümers. Änderungen daran muss der Eigentümer dort selbst einfügen und neu bereitstellen.
+- `BOARD_URL` in `index.html` zeigt auf die Web-App. Ist sie leer, bleibt die Bestenliste ausgeblendet.
+
 ## Daten der Spieler
 - Bestwerte, Namen und Kalibrierung liegen im `localStorage` (Schlüssel `putt-…`) und müssen Updates überstehen. Geht das nicht, vorher fragen.

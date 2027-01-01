@@ -142,8 +142,41 @@ F.sprache = fall({ neu: true, sprache: 'en-GB' }, async ({p,ok,ev,sl}) => {
  await deutsch('Ergebnis');ok(await ev(()=>fmt(1234.5)=='1,234.5'),'Zahlenformat');
  await ev(()=>{cfg.players=2;newGame()});for(let i=0;i<6;i++)await ev(()=>{G.phase='armed';gameHit({speed:90+played(),face:0});settle();finished()?showEnd():nextPutt()});
  await deutsch('Duell');
+ await ev(()=>{newGame();lastRun=null;openBoard()});await sl(300);await deutsch('Bestenliste');await ev(()=>{me={key:'a'.repeat(32),name:'Tim',queue:[]};renderJoin();$('bdMsg').textContent=rankText({rank:2,total:9,sum:1200})});await deutsch('Bestenliste dabei');await p.click('#bdClose');
  ok(await ev(()=>{duels=[{names:['Spieler 1','Spieler 2'],sums:[5,3]},{names:['Player 2','Player 1'],sums:[9,3]}];return tally()=='Head to head: Player 1 1 : 1 Player 2'}),'Bilanz über beide Sprachen');
 });
+
+// Online-Bestenliste mit dem echten Tabellen-Skript: Regeln, Teilnahme, Nachreichen ohne Netz, Löschen
+F.liste = async url => {
+ const t=await require('./tabelle')(),K=c=>c.repeat(32),run=(o={})=>({level:1,n:3,slope:1,sum:250,holed:2,rest:.4,...o}),B={level:1,n:3,slope:1};
+ const log=await fall({}, async ({p,ok,ev,sl}) => {
+  const R=q=>t.ruf({board:B,...q});let a=R({key:K('a'),name:'Anna',runs:[run()]});ok(a.ok&&a.rank==1&&a.total==1&&a.sum==250,'Skript: Eintrag');
+  a=R({key:K('a'),name:'Anna',runs:[run({sum:210}),run({sum:270}),run({n:18,sum:900,holed:5})]});ok(a.sum==270&&a.total==1&&t.zeilen().length==3,'nur beste Runde je Liste');
+  const vor=t.zeilen().length;R({key:K('b'),name:'Boese',runs:[run({sum:9999}),run({sum:376,holed:3}),run({sum:100,holed:2}),run({n:5}),run({level:7}),run({sum:250.5}),run({sum:'250'}),run({holed:-1}),run({rest:-1}),null]});ok(t.zeilen().length==vor,'unmögliche Werte abgewiesen');
+  a=R({key:K('c'),name:'Max',runs:[run({sum:375,holed:3,rest:0})]});ok(a.rank==1&&a.sum==375,'Höchstwert erlaubt');
+  a=R({key:K('d'),name:'=HYPERLINK("x")<b>',runs:[run({sum:80,holed:0})]});ok(a.top.some(x=>x[0]=='HYPERLINKxb')&&!JSON.stringify(t.zeilen()).includes('#FORMEL'),'Name ohne Formel und HTML');
+  ok(!R({key:K('e'),name:'🙂'}).ok&&!R({key:'kurz',name:'X',runs:[run()]}).ok&&!R({del:true}).ok&&!t.ruf('kaputt').ok,'falsche Anfragen abgewiesen');
+  ok(!/[0-9a-f]{24}/.test(JSON.stringify(R({}))),'Spieler-Code bleibt geheim');
+  R({key:K('a'),name:'Anna B'});ok(R({}).top.some(x=>x[0]=='Anna B')&&!R({}).top.some(x=>x[0]=='Anna'),'Umbenennen');
+  ok(await ev(()=>$('eBoard').hidden&&[...document.querySelectorAll('#vStart [data-board]')].every(b=>b.hidden)),'ohne Adresse ausgeblendet');
+  // im Spiel
+  await p.goto(url+'?b='+encodeURIComponent(t.url));const runde=async v=>{await ev(()=>{cfg.holes=3;cfg.slope=1;setLevel(1);newGame()});for(const s of v)await ev(s=>{G.phase='armed';gameHit({speed:80,face:0});Object.assign(G.shot,{holed:s==100,pts:s,rest:.5});settle();finished()?showEnd():nextPutt()},s)};
+  const da=(sel,re)=>p.waitForFunction(([s,r])=>new RegExp(r).test(document.querySelector(s).textContent),[sel,re],{timeout:8000}).then(()=>true,()=>false);
+  await p.click('#vStart [data-board]');ok(await da('#bdMsg','Noch keine Einträge|Spieler in dieser'),'öffnet von der Startseite');await p.click('#bdClose');await p.click('#bStart');await sl(300);
+  const n0=t.zeilen().length;await runde([100,50,100]);ok(await p.isVisible('#eBoard')&&t.zeilen().length==n0&&await ev(()=>!localStorage.getItem('putt-board')),'ohne Zustimmung wird nichts gesendet');
+  await p.click('#eBoard button');ok(await da('#bdMsg','3 Spieler'),'Liste geladen');await p.fill('#bdName','!!!');await p.click('#bdJoin');ok(/Buchstaben/.test(await p.textContent('#bdErr')),'leerer Name');
+  await p.fill('#bdName','Tim');await p.click('#bdJoin');ok(await da('#bdMsg','Platz 3 von 4 mit 250')&&/Tim/.test(await p.textContent('#bdList tr.me')),'eingetragen, Platz markiert: '+await p.textContent('#bdMsg'));
+  ok(/Verantwortlich: Test/.test(await p.textContent('#bdInfo')),'Datenschutzhinweis');
+  await p.click('[data-bd="slope"] [data-v="2"]');ok(await da('#bdMsg','Noch keine Einträge'),'andere Liste leer');await p.click('#bdClose');
+  await runde([100,100,50]);ok(await da('#ebText','Platz 2 von 4 mit 275'),'nächste Runde zählt automatisch: '+await p.textContent('#ebText'));
+  t.offline=true;await runde([100,100,100]);ok(await da('#ebText','später')&&await ev(()=>me.queue.length==1),'ohne Netz gemerkt');
+  t.offline=false;await p.reload();await p.waitForFunction(()=>!me.queue.length,null,{timeout:8000}).catch(()=>{});ok(t.zeilen().some(z=>z[1]=='Tim'&&z[5]==375),'nach Neuladen nachgereicht');
+  await ev(()=>{cfg.players=2;newGame()});const q=await ev(()=>me.queue.length);for(let i=0;i<6;i++)await ev(()=>{G.phase='armed';gameHit({speed:80,face:0});settle();finished()?showEnd():nextPutt()});ok(await ev(q=>me.queue.length==q&&$('eBoard').hidden,q),'Duell zählt nicht');
+  await ev(()=>{cfg.players=1;newGame();openBoard()});p.once('dialog',d=>d.accept());await p.click('#bdDel');ok(await da('#bdHead','Mitmachen')&&!t.zeilen().some(z=>z[1]=='Tim')&&t.zeilen().length==n0&&await ev(()=>!JSON.parse(localStorage.getItem('putt-board')).key),'Löschen');
+  ok(t.vorab==0,'keine Vorab-Anfrage');
+ })(url);
+ t.close();return log;
+};
 
 // Geführte Kalibrierung beim ersten Start, alte Spielstände bleiben erhalten
 F.neu = fall({ neu: true }, async ({p,ok,ev,sl,st}) => {
