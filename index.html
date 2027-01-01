@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123524">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Putting-Trainer</title>
+<style>
+  :root { --bg:#123524; --card:#1b4631; --line:#34634b; --text:#f3f6ee; --dim:#b3c9ba; --accent:#ffd34d; --blue:#7cc4ff; --bad:#ffab91; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html { background:var(--bg); -webkit-text-size-adjust:100%; }
+  body { margin:0 auto; max-width:560px; color:var(--text); font:16px/1.45 -apple-system,system-ui,sans-serif;
+    padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  h1 { font-size:28px; margin:16px 0 8px; } h2 { font-size:17px; margin:0 0 8px; }
+  p { margin:8px 0; } ol { padding-left:22px; } li { margin:6px 0; }
+  .dim { color:var(--dim); font-size:14px; } .bad { color:var(--bad); }
+  .card { background:var(--card); border-radius:12px; padding:14px; margin:12px 0; }
+  button { font:inherit; font-weight:600; color:var(--text); background:transparent; border:1px solid var(--dim); border-radius:10px; min-height:44px; padding:8px 14px; }
+  button.main { width:100%; min-height:56px; font-size:19px; background:var(--accent); color:#1d1a08; border:0; }
+  button:disabled { opacity:.45; }
+  nav { display:flex; gap:8px; } nav button { flex:1; } nav button[aria-pressed=true] { background:var(--text); color:var(--bg); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:14px; }
+  th { text-align:right; color:var(--dim); font-weight:500; } td { text-align:right; }
+  th,td { padding:5px 2px; border-bottom:1px solid var(--line); } th:first-child,td:first-child { text-align:left; }
+  tr:last-child td { border-bottom:0; }
+  canvas { display:block; width:100%; border-radius:8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .row button { flex:1 1 140px; }
+  .set { margin:12px 0; } .set div { display:flex; justify-content:space-between; gap:12px; font-size:15px; }
+  .set output { font-variant-numeric:tabular-nums; white-space:nowrap; } input[type=range] { width:100%; height:32px; margin:0; accent-color:var(--accent); }
+  .head { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
+  .big { font-size:54px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+  #status,#gStatus { font-weight:600; min-height:1.5em; }
+</style>
+</head>
+<body>
+
+<section id="vStart">
+  <h1>Putting-Trainer</h1>
+  <p>Dein iPhone ist der Putter.</p>
+  <ol>
+    <li>iPhone im Hochformat mit beiden Händen greifen wie einen Puttergriff. Die <b>Oberkante zeigt zum Boden</b>.</li>
+    <li>Ruhig halten, bis der Bereit-Ton kommt.</li>
+    <li>Zurückschwingen und gleichmäßig durchschwingen.</li>
+  </ol>
+  <p class="dim">Halte das iPhone gut fest und achte auf freien Platz. Solange die Oberkante nach unten zeigt, reagiert der Bildschirm nicht auf Berührung.</p>
+  <button class="main" id="bStart">Start und Sensoren freigeben</button>
+  <p id="startMsg" class="bad" role="alert"></p>
+</section>
+
+<div id="app" hidden>
+  <nav><button id="tabTest" aria-pressed="true">Test</button><button id="tabGame" aria-pressed="false">Spiel</button></nav>
+  <p id="sensorMsg" class="bad" role="alert" hidden></p>
+
+  <section id="vTest">
+    <div class="card">
+      <div id="status"></div>
+      <canvas id="chart" height="150"></canvas>
+      <div class="dim"><span style="color:var(--accent)">━</span> Drehrate gesamt &nbsp; <span style="color:var(--blue)">━</span> um die Längsachse &nbsp; (°/s, 5 s)</div>
+    </div>
+    <div class="card">
+      <h2>Rohwerte</h2>
+      <table><thead><tr><th></th><th>1</th><th>2</th><th>3</th></tr></thead><tbody id="raw"></tbody></table>
+      <p class="dim" id="derived"></p>
+    </div>
+    <div class="card">
+      <h2>Letzte Schwünge</h2>
+      <table><thead><tr><th>Rück °</th><th>Tempo °/s</th><th>Dreh °</th><th>Länge m</th><th>Richtung</th></tr></thead><tbody id="log"></tbody></table>
+      <p class="dim" id="reject"></p>
+    </div>
+    <div class="card">
+      <h2>Kalibrieren</h2>
+      <p class="dim">Mindestens 3 Schwünge machen, als läge das Loch in der Referenzdistanz. Dann übernehmen. Gerechnet wird mit dem Median der letzten 5 Schwünge.</p>
+      <div id="refBox"></div>
+      <div class="row"><button id="bCalLen">Länge übernehmen</button><button id="bCalDir">Richtung nullen</button></div>
+      <p class="dim" id="calMsg" role="status"></p>
+    </div>
+    <div class="card">
+      <h2>Schwellenwerte</h2>
+      <div id="settings"></div>
+      <div class="row"><button id="bReset">Zurücksetzen</button><button id="bCsv">CSV kopieren</button></div>
+      <p class="dim" id="csvMsg" role="status">CSV: Rohdaten rund um den letzten Schwung, dazu Protokoll und Einstellungen.</p>
+      <textarea id="csvOut" hidden readonly rows="6" style="width:100%;-webkit-user-select:text;user-select:text"></textarea>
+    </div>
+  </section>
+
+  <section id="vGame" hidden>
+    <div id="play">
+      <div class="card">
+        <div class="head"><span id="gNo"></span><span id="gPts"></span></div>
+        <div class="big" id="gDist"></div>
+        <div id="gStatus" role="status"></div>
+      </div>
+      <canvas id="green" height="340"></canvas>
+      <p><button class="main" id="bPutt"></button></p>
+    </div>
+    <div id="end" hidden>
+      <div class="card"><div>Runde beendet</div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div></div>
+      <button class="main" id="bNew">Neue Runde</button>
+      <div class="card"><table><thead><tr><th>Putt</th><th>Distanz</th><th>Rest</th><th>Punkte</th></tr></thead><tbody id="eRows"></tbody></table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 1) => n == null || !isFinite(n) ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const RAD = Math.PI / 180;
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+/* ---------- Einstellungen (Startwerte sind vorläufig, per Testansicht kalibrieren) ---------- */
+// [Schlüssel, Text, Einheit, min, max, Schritt, Startwert, Nachkommastellen]
+const DEFS = [
+  ['still',   'Ruhe: maximale Drehrate', '°/s', 2, 25, 1, 8, 0],
+  ['stillMs', 'Ruhe: Dauer bis Bereit-Ton', 'ms', 300, 2000, 100, 700, 0],
+  ['minBack', 'Rückschwung mindestens', '°', 2, 20, 1, 5, 0],
+  ['minSpeed','Tempo im Treffpunkt mindestens', '°/s', 5, 60, 1, 15, 0],
+  ['gain',    'Länge bei 100 °/s', 'm', 1, 30, 0.1, 10, 1],
+  ['dirGain', 'Richtungsfaktor', '×', 0.1, 1.5, 0.1, 0.5, 1],
+  ['offset',  'Richtungs-Nullpunkt', '°', -15, 15, 0.1, 0, 1],
+  ['hole',    'Lochradius (echt: 5,4 cm)', 'cm', 5.4, 30, 0.1, 12, 1],
+];
+const REF = ['ref', 'Referenzdistanz', 'm', 1, 10, 1, 5, 0];
+const defaults = () => Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]]));
+let cfg = defaults();
+try {
+  const saved = JSON.parse(localStorage.getItem('putt-cfg') || '{}');
+  for (const k in cfg) if (Number.isFinite(saved[k])) cfg[k] = saved[k];
+} catch {}
+const save = () => { try { localStorage.setItem('putt-cfg', JSON.stringify(cfg)); } catch {} };
+
+function slider(def, box) {
+  const [key, label, unit, min, max, step, , dec] = def;
+  const el = document.createElement('label'); el.className = 'set'; el.style.display = 'block';
+  el.innerHTML = `<div><span>${label}</span><output></output></div><input type="range" min="${min}" max="${max}" step="${step}">`;
+  const inp = el.querySelector('input'), out = el.querySelector('output');
+  const show = () => { inp.value = cfg[key]; out.textContent = fmt(cfg[key], dec) + ' ' + unit; };
+  inp.oninput = () => { cfg[key] = +inp.value; show(); save(); renderLog(); };
+  box.append(el); show(); return show;
+}
+
+/* ---------- Ton ---------- */
+let ac;
+function initAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} // Ton auch bei Stummschaltung
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {}
+}
+function tone(freq, dur, delay = 0, type = 'sine', vol = 0.5) {
+  if (!ac) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+const sndReady = () => tone(520, 0.15);
+const sndHit = () => tone(1500, 0.07, 0, 'triangle', 0.9);
+const sndHole = () => [660, 880, 1320].forEach((f, i) => tone(f, 0.2, i * 0.11));
+
+/* ---------- Sensoren ---------- */
+const S = { acc: null, accG: null, rot: null, ori: null, hz: 0, up: null, t: 0, got: false };
+const hist = [];            // Ringpuffer der letzten 12 s
+const v3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+// Browser ordnen rotationRate.alpha/beta/gamma unterschiedlich zu: x,y,z oder z,x,y.
+// Die Lotrichtung aus DeviceOrientation muss sich mit du/dt = -w × u ändern; die passende Zuordnung gewinnt.
+const MAPS = { xyz: r => [r.alpha, r.beta, r.gamma], zxy: r => [r.beta, r.gamma, r.alpha] };
+const axis = { name: 'xyz', sure: false, n: 0, err: { xyz: 0, zxy: 0 }, pred: { xyz: [0, 0, 0], zxy: [0, 0, 0] }, u: null, t: 0 };
+function checkAxes(t) {
+  if (!axis.u || t - axis.t > 400) { axis.u = S.up; axis.t = t; axis.pred = { xyz: [0, 0, 0], zxy: [0, 0, 0] }; return; }
+  if (t - axis.t < 100) return;
+  const du = S.up.map((c, i) => c - axis.u[i]);
+  if (Math.hypot(...du) > 0.05) {
+    for (const k in MAPS) axis.err[k] = axis.err[k] * 0.9 + Math.hypot(...du.map((c, i) => c - axis.pred[k][i])) ** 2;
+    axis.n++;
+    const other = axis.name === 'xyz' ? 'zxy' : 'xyz';
+    if (axis.n >= 8) {
+      if (axis.err[other] < 0.4 * axis.err[axis.name] && !det.busy()) { axis.name = other; det.reset(); }
+      axis.sure = axis.err[axis.name] < 0.4 * axis.err[axis.name === 'xyz' ? 'zxy' : 'xyz'];
+    }
+  }
+  axis.u = S.up; axis.t = t; axis.pred = { xyz: [0, 0, 0], zxy: [0, 0, 0] };
+}
+
+function onOrientation(e) {
+  if (e.beta == null) return;
+  S.ori = { alpha: e.alpha, beta: e.beta, gamma: e.gamma };
+  const b = e.beta * RAD, g = e.gamma * RAD;
+  S.up = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)]; // "oben" im Gerätesystem
+  checkAxes(e.timeStamp);
+}
+function onMotion(e) {
+  const r = e.rotationRate;
+  if (!r || r.alpha == null) return;
+  const t = e.timeStamp, dt = (t - S.t) / 1000;
+  S.t = t; S.got = true;
+  S.acc = e.acceleration; S.accG = e.accelerationIncludingGravity; S.rot = r;
+  if (dt <= 0) return;
+  if (dt > 0.2) { det.reset(); return; }   // Aussetzer, z. B. App-Wechsel
+  S.hz = S.hz ? S.hz * 0.95 + 0.05 / dt : 1 / dt;
+  const w = MAPS[axis.name](r);
+  if (S.up) {
+    for (const k in MAPS) {
+      const c = cross(MAPS[k](r), S.up);
+      for (let i = 0; i < 3; i++) axis.pred[k][i] -= c[i] * RAD * dt;
+    }
+    det.step(w, dt, t);
+  }
+  const p = o => o ? [o.x, o.y, o.z] : [null, null, null];
+  const o = S.ori || {};
+  hist.push({ t, w, mag: Math.hypot(...w), row: [...p(S.acc), ...p(S.accG), r.alpha, r.beta, r.gamma, o.alpha, o.beta, o.gamma], st: det.state, th: det.theta, face: det.face });
+  while (hist.length && t - hist[0].t > 12000) hist.shift();
+}
+
+/* ---------- Schwungerkennung ---------- */
+// Ab Ansprechposition wird die Lage als Quaternion integriert. Zerlegung: Kippen um eine waagerechte
+// Achse = Pendelwinkel (theta), Drehen um das Lot = Schlagfläche (face). Treffpunkt: theta geht durch 0.
+const det = {
+  state: 'aus', theta: 0, face: 0, onHit: null, onReject: null,
+  q: [1, 0, 0, 0], u0: null, a: null, max: 0, stillT: 0, t0: 0, tPeak: 0, trail: [],
+  busy() { return this.state === 'schwung'; },
+  reset() { if (this.state !== 'aus') this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
+  arm() { this.state = 'ruhe'; this.stillT = 0; this.theta = this.face = 0; },
+  disarm() { this.state = 'aus'; },
+  anchor(t) { this.q = [1, 0, 0, 0]; this.u0 = S.up; this.a = null; this.max = this.theta = this.face = 0; this.trail = []; this.t0 = t; },
+  reject(msg) { this.reset(); if (this.onReject) this.onReject(msg); },
+  step(w, dt, t) {
+    if (this.state === 'aus') return;
+    const still = Math.hypot(...w) < cfg.still;
+    this.stillT = still ? this.stillT + dt * 1000 : 0;
+    const posture = S.up[1] < -0.6;       // Oberkante nach unten, bis ca. 53° Neigung
+    if (this.state === 'ruhe') {
+      if (!posture) this.stillT = 0;
+      if (this.stillT >= cfg.stillMs) { this.state = 'bereit'; this.anchor(t); sndReady(); }
+      return;
+    }
+    if (this.state === 'bereit') {
+      if (!posture) return this.reset();
+      if (still) return this.anchor(t);
+      this.state = 'schwung';
+    }
+    // Lage integrieren: q = q * dq
+    const m = Math.hypot(...w) * RAD * dt, k = m > 1e-9 ? Math.sin(m / 2) / m * RAD * dt : 0;
+    const d = [Math.cos(m / 2), w[0] * k, w[1] * k, w[2] * k], p = this.q;
+    let q = [
+      p[0] * d[0] - p[1] * d[1] - p[2] * d[2] - p[3] * d[3],
+      p[0] * d[1] + p[1] * d[0] + p[2] * d[3] - p[3] * d[2],
+      p[0] * d[2] - p[1] * d[3] + p[2] * d[0] + p[3] * d[1],
+      p[0] * d[3] + p[1] * d[2] - p[2] * d[1] + p[3] * d[0]];
+    const n = Math.hypot(...q) * (q[0] < 0 ? -1 : 1);
+    this.q = q = q.map(c => c / n);
+    const v = q.slice(1), vu = v3(v, this.u0);
+    this.face = 2 * Math.atan2(vu, q[0]) / RAD;          // + = nach links verdreht (von oben gesehen)
+    const h = v.map((c, i) => c - vu * this.u0[i]), hl = Math.hypot(...h);
+    const amp = 2 * Math.asin(Math.min(1, hl)) / RAD;
+    const fwd = this.max >= cfg.minBack && this.theta < 0.8 * this.max;
+    if (!fwd && amp > this.max && (!this.a || v3(h, this.a) > 0 || this.max < cfg.minBack)) {
+      this.max = amp; this.a = h.map(c => c / hl); this.tPeak = t;
+    }
+    const prev = this.trail[this.trail.length - 1];
+    this.theta = this.a ? 2 * Math.atan2(v3(v, this.a), q[0]) / RAD : 0;
+    this.trail.push({ t, th: this.theta, f: this.face });
+    if (this.trail.length > 4) this.trail.shift();
+
+    if (this.max < cfg.minBack) {                          // nur gewackelt: neu ansetzen
+      if (this.stillT > 300) { this.state = 'bereit'; this.anchor(t); }
+      else if (t - this.t0 > 4000) this.reset();
+      return;
+    }
+    if (this.max > 110) return this.reject('Bewegung zu groß');
+    if (prev && prev.th > 0 && this.theta <= 0) {
+      const f = prev.th / (prev.th - this.theta), old = this.trail[0];
+      const speed = (old.th - this.theta) / (t - old.t) * 1000;
+      const face = prev.f + f * (this.face - prev.f);
+      if (speed < cfg.minSpeed) return this.reject(`Zu langsam im Treffpunkt (${fmt(speed, 0)} °/s)`);
+      const hit = { t, back: this.max, speed, face, tBack: this.tPeak - this.t0, tFwd: t - this.tPeak };
+      this.reset(); sndHit();
+      if (this.onHit) this.onHit(hit);
+      return;
+    }
+    if (this.stillT > 900) return this.reject('Durchschwung fehlt: Ansprechposition nicht erreicht');
+    if (t - this.t0 > 5000) return this.reject('Schwung dauert länger als 5 s');
+  }
+};
+// Rolllänge ~ Tempo², Richtung in Grad (+ = links)
+const roll = h => ({ len: cfg.gain * (h.speed / 100) ** 2, dir: (h.face - cfg.offset) * cfg.dirGain });
+const side = (x, unit, dec = 1) => Math.abs(x) < 0.5 * 10 ** -dec ? 'gerade' : `${fmt(Math.abs(x), dec)}${unit} ${x > 0 ? 'links' : 'rechts'}`;
+
+/* ---------- Testansicht ---------- */
+const swings = []; let snapshot = null;
+const STATE = { aus: 'Erkennung aus', ruhe: 'Oberkante nach unten, ruhig halten …', bereit: 'Bereit: schwingen', schwung: 'Schwung läuft …' };
+function testHit(h) {
+  swings.unshift(h); swings.length = Math.min(swings.length, 20);
+  $('reject').textContent = ''; $('calMsg').textContent = ''; renderLog();
+  setTimeout(() => { snapshot = hist.filter(s => s.t > h.t - 5000); }, 1000);
+}
+function renderLog() {
+  $('log').innerHTML = swings.slice(0, 5).map(h => { const r = roll(h);
+    return `<tr><td>${fmt(h.back, 0)}</td><td>${fmt(h.speed, 0)}</td><td>${fmt(h.face)}</td><td>${fmt(r.len)}</td><td>${side(r.dir, '°')}</td></tr>`; }).join('')
+    || '<tr><td colspan="5" class="dim">Noch kein Schwung erkannt</td></tr>';
+  $('bCalLen').disabled = $('bCalDir').disabled = swings.length < 3;
+}
+function renderTest() {
+  const row = (n, o, k, d = 1) => `<tr><td>${n}</td>${k.map(x => `<td>${fmt(o && o[x], d)}</td>`).join('')}</tr>`;
+  const xyz = ['x', 'y', 'z'], abg = ['alpha', 'beta', 'gamma'];
+  $('raw').innerHTML = row('Beschl. x/y/z m/s²', S.acc, xyz, 2) + row('mit Schwerkraft', S.accG, xyz, 2)
+    + row('Drehrate α/β/γ °/s', S.rot, abg) + row('Lage α/β/γ °', S.ori, abg);
+  const tilt = S.up ? Math.acos(Math.max(-1, Math.min(1, -S.up[1]))) / RAD : null;
+  $('derived').textContent = `${fmt(S.hz, 0)} Hz · Neigung zum Lot ${fmt(tilt, 0)}° · Pendel ${fmt(det.theta)}° · Drehung ${fmt(det.face)}° · Achsen ${axis.name}${axis.sure ? ' (bestätigt)' : ' (noch nicht geprüft)'}`;
+  $('status').textContent = STATE[det.state];
+  drawChart();
+}
+function ctxOf(c, h) {
+  const r = Math.min(3, devicePixelRatio || 1), w = c.clientWidth;
+  if (c.width !== Math.round(w * r) || c.height !== h * r) { c.width = Math.round(w * r); c.height = h * r; c.style.height = h + 'px'; }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h];
+}
+function drawChart() {
+  const [g, w, h] = ctxOf($('chart'), 150), now = S.t, data = hist.filter(s => now - s.t < 5000);
+  const top = Math.max(50, ...data.map(s => s.mag)) * 1.1, lo = -top / 2;
+  const X = t => w - (now - t) / 5000 * w, Y = v => h - (v - lo) / (top - lo) * h;
+  g.font = '11px system-ui'; g.lineWidth = 1;
+  for (const [v, c, l] of [[0, '#5d8a72', '0'], [cfg.still, '#b3c9ba', 'Ruhe ' + cfg.still]]) {
+    g.strokeStyle = g.fillStyle = c; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(w, Y(v)); g.stroke();
+    g.fillText(l, 2, v ? Y(v) - 4 : Y(v) + 12);
+  }
+  g.fillText('max. ' + fmt(top / 1.1, 0) + ' °/s', 2, 12); g.lineWidth = 2;
+  for (const [f, c] of [[s => s.w[1], '#7cc4ff'], [s => s.mag, '#ffd34d']]) {
+    g.strokeStyle = c; g.beginPath(); data.forEach((s, i) => g[i ? 'lineTo' : 'moveTo'](X(s.t), Y(f(s)))); g.stroke();
+  }
+}
+function csv() {
+  const src = snapshot || hist, t0 = src.length ? src[0].t : 0, n = (x, d = 3) => x == null ? '' : (+x).toFixed(d);
+  return ['# Einstellungen ' + JSON.stringify(cfg) + ' Achsen ' + axis.name,
+    '# Schwuenge (neueste zuerst): rueck_grad;tempo_grad_s;drehung_grad;rueck_ms;durch_ms',
+    ...swings.map(h => '# ' + [h.back, h.speed, h.face, h.tBack, h.tFwd].map(x => n(x, 1)).join(';')),
+    't_ms;ax;ay;az;agx;agy;agz;rot_alpha;rot_beta;rot_gamma;ori_alpha;ori_beta;ori_gamma;zustand;pendel;drehung',
+    ...src.map(s => [n(s.t - t0, 0), ...s.row.map(x => n(x)), s.st, n(s.th, 2), n(s.face, 2)].join(';'))].join('\n');
+}
+
+/* ---------- Spiel ---------- */
+const PUTTS = 18, OVER = 1;  // OVER: höchstens 1 m zu lang, sonst läuft der Ball über das Loch
+let G;
+function newGame() {
+  G = { results: [], dist: 0, phase: 'idle', shot: null, anim: 0 };
+  $('end').hidden = true; $('play').hidden = false; nextPutt();
+}
+function nextPutt() {
+  G.dist = Math.round(10 + Math.random() * 90) / 10; G.shot = null; G.phase = 'idle'; det.disarm();
+  $('gStatus').textContent = 'Auf „Putt starten“ tippen, dann in Schlaghaltung gehen.'; renderGame();
+}
+function renderGame() {
+  const n = G.results.length, no = G.phase === 'done' ? n : n + 1;
+  $('gNo').textContent = `Putt ${no} von ${PUTTS}`;
+  $('gPts').textContent = `${fmt(G.results.reduce((s, r) => s + r.pts, 0), 0)} Punkte`;
+  $('gDist').textContent = fmt(G.dist) + ' m';
+  $('bPutt').textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: n >= PUTTS ? 'Ergebnis anzeigen' : 'Nächster Putt' }[G.phase];
+  $('bPutt').disabled = G.phase === 'rolling';
+  drawGreen();
+}
+function evaluate(D, len, dirDeg) {
+  const a = Math.max(-80, Math.min(80, dirDeg)) * RAD, along = len * Math.cos(a), lat = len * Math.sin(a);
+  const R = cfg.hole / 100, atHole = D * Math.tan(a);
+  if (Math.abs(atHole) <= R && along >= D - R && along <= D + OVER)
+    return { holed: true, len: D / Math.cos(a), a, rest: 0, pts: 100, along, lat };
+  const rest = Math.hypot(along - D, lat);
+  return { holed: false, len, a, rest, along, lat, pts: Math.max(0, Math.round(80 * (1 - rest / (0.5 + 0.2 * D)))) };
+}
+function gameHit(h) {
+  det.disarm();
+  const r = roll(h), s = evaluate(G.dist, r.len, r.dir);
+  G.shot = s; G.phase = 'rolling'; $('gStatus').textContent = 'Ball rollt …'; renderGame();
+  const dur = 1000 * Math.min(3.5, 0.8 + 0.8 * Math.sqrt(s.len)), t0 = performance.now(), game = G;
+  const tick = () => {
+    if (G !== game) return;
+    const x = Math.min(1, (performance.now() - t0) / dur);
+    G.anim = 1 - (1 - x) ** 2; drawGreen();          // gleichmäßig verzögert
+    if (x < 1) return requestAnimationFrame(tick);
+    G.results.push({ dist: G.dist, ...s }); G.phase = 'done';
+    if (s.holed) sndHole();
+    const dl = s.along - G.dist;
+    $('gStatus').textContent = s.holed ? 'Gelocht! 100 Punkte'
+      : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. ${s.pts} Punkte`;
+    renderGame();
+  };
+  requestAnimationFrame(tick);
+}
+function drawGreen() {
+  if (!G || $('vGame').hidden || $('play').hidden) return;
+  const [g, w, h] = ctxOf($('green'), 340), s = G.shot;
+  g.fillStyle = '#2f7d4f'; g.fillRect(0, 0, w, h);
+  const far = Math.max(G.dist * 1.15, s ? Math.min(s.len, G.dist * 2) * 1.08 : 0), k = (h - 50) / far, x0 = w / 2, y0 = h - 24;
+  const hx = x0, hy = y0 - G.dist * k;
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(hx, hy); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#0c1f15'; g.beginPath(); g.ellipse(hx, hy, 9, 6, 0, 0, 7); g.fill();
+  g.strokeStyle = '#f3f6ee'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, hy - 24); g.stroke();
+  g.fillStyle = '#ffd34d'; g.beginPath(); g.moveTo(hx, hy - 24); g.lineTo(hx + 14, hy - 19); g.lineTo(hx, hy - 14); g.fill();
+  let bx = x0, by = y0;
+  if (s) { const d = s.len * G.anim * k; bx = x0 - Math.sin(s.a) * d; by = y0 - Math.cos(s.a) * d;
+    g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke(); }
+  if (!(s && s.holed && G.phase === 'done')) { g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 6, 0, 7); g.fill(); }
+}
+function showEnd() {
+  det.disarm(); $('play').hidden = true; $('end').hidden = false;
+  const R = G.results;
+  $('eSum').textContent = fmt(R.reduce((s, r) => s + r.pts, 0), 0) + ' Punkte';
+  $('eInfo').textContent = `von ${fmt(PUTTS * 100, 0)} möglichen · ${R.filter(r => r.holed).length} gelocht · Ø Rest ${fmt(R.reduce((s, r) => s + r.rest, 0) / R.length, 2)} m`;
+  $('eRows').innerHTML = R.map((r, i) => `<tr><td>${i + 1}</td><td>${fmt(r.dist)} m</td><td>${r.holed ? 'gelocht' : fmt(r.rest, 2) + ' m'}</td><td>${r.pts}</td></tr>`).join('');
+}
+
+/* ---------- Bedienung ---------- */
+function show(game) {
+  $('vTest').hidden = game; $('vGame').hidden = !game;
+  $('tabTest').setAttribute('aria-pressed', !game); $('tabGame').setAttribute('aria-pressed', game);
+  if (game) {
+    det.onHit = gameHit; det.onReject = m => { $('gStatus').textContent = m + '. Nochmal, zählt nicht.'; };
+    det.disarm(); if (!G) newGame(); else { if (G.phase === 'armed') { G.phase = 'idle'; $('gStatus').textContent = 'Auf „Putt starten“ tippen, dann in Schlaghaltung gehen.'; } renderGame(); }
+  } else { det.onHit = testHit; det.onReject = m => { $('reject').textContent = 'Verworfen: ' + m; }; det.arm(); }
+}
+// Hände liegen beim Putten auf dem Bildschirm: Berührungen in Schlaghaltung sperren
+for (const type of ['touchstart', 'pointerdown', 'click'])
+  document.addEventListener(type, e => { if (S.up && S.up[1] < -0.3) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false });
+
+let started = false;
+async function wake() { try { await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => { if (started && !document.hidden) { wake(); det.reset(); } });
+
+$('bStart').onclick = async () => {
+  const msg = $('startMsg'); msg.textContent = '';
+  if (!window.isSecureContext) return void (msg.textContent = 'Die Sensoren funktionieren nur über HTTPS. Bitte die Seite über eine https://-Adresse öffnen.');
+  if (!window.DeviceMotionEvent || !window.DeviceOrientationEvent) return void (msg.textContent = 'Dieser Browser liefert keine Bewegungsdaten.');
+  initAudio();
+  try {
+    // Beide Anfragen direkt im Tipp auslösen, sonst lehnt iOS ab
+    const ask = [DeviceMotionEvent, DeviceOrientationEvent].filter(E => typeof E.requestPermission === 'function').map(E => E.requestPermission());
+    if ((await Promise.all(ask)).some(r => r !== 'granted')) throw 0;
+  } catch { return void (msg.textContent = 'Freigabe abgelehnt. Safari vollständig schließen, die Seite neu öffnen und „Erlauben“ wählen.'); }
+  if (started) return;
+  started = true;
+  addEventListener('devicemotion', onMotion); addEventListener('deviceorientation', onOrientation);
+  wake(); $('vStart').hidden = true; $('app').hidden = false; show(false);
+  setInterval(() => {
+    if (!$('vTest').hidden) renderTest();
+    else if (G.phase === 'armed' && det.state !== lastState) $('gStatus').textContent = STATE[det.state];
+    lastState = det.state;
+  }, 100);
+  setInterval(() => {
+    const ok = S.got && S.up; $('sensorMsg').hidden = !!ok;
+    if (!ok) $('sensorMsg').textContent = 'Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.';
+  }, 2000);
+};
+let lastState = '';
+$('tabTest').onclick = () => { initAudio(); if (!G || G.phase !== 'rolling') show(false); };
+$('tabGame').onclick = () => { initAudio(); show(true); };
+$('bPutt').onclick = () => {
+  initAudio();
+  if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = STATE.ruhe; renderGame(); }
+  else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen, zählt nicht.'; renderGame(); }
+  else if (G.phase === 'done') { if (G.results.length >= PUTTS) showEnd(); else nextPutt(); }
+};
+$('bNew').onclick = newGame;
+
+const shows = DEFS.map(d => slider(d, $('settings'))); shows.push(slider(REF, $('refBox')));
+const refresh = () => { shows.forEach(f => f()); save(); renderLog(); };
+$('bCalLen').onclick = () => {
+  const s = median(swings.slice(0, 5).map(h => h.speed)), raw = cfg.ref / (s / 100) ** 2;
+  cfg.gain = Math.round(Math.max(1, Math.min(30, raw)) * 10) / 10; refresh();
+  $('calMsg').textContent = `Länge: ${fmt(s, 0)} °/s entsprechen jetzt ${fmt(cfg.gain * (s / 100) ** 2)} m.` + (raw > 30 || raw < 1 ? ' Der Wert liegt am Rand des Einstellbereichs.' : '');
+};
+$('bCalDir').onclick = () => {
+  cfg.offset = Math.round(Math.max(-15, Math.min(15, median(swings.slice(0, 5).map(h => h.face)))) * 10) / 10; refresh();
+  $('calMsg').textContent = `Richtungs-Nullpunkt: ${fmt(cfg.offset)}°.`;
+};
+$('bReset').onclick = () => { cfg = defaults(); refresh(); };
+$('bCsv').onclick = async () => {
+  const text = csv();
+  try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = 'Kopiert. Einfach in den Chat einfügen.'; }
+  catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
+};
+renderLog();
+</script>
+</body>
+</html>
