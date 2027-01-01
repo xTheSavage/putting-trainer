@@ -42,10 +42,10 @@
   .gold { width:100%; min-height:62px; border:0; border-radius:20px; font-size:21px; font-weight:800; color:#2a1d00;
     background:linear-gradient(#ffd866,#f0ac1f); box-shadow:0 5px 0 #b87a0c,0 12px 24px rgba(8,28,16,.3); }
   .gold:active { transform:translateY(4px); box-shadow:0 1px 0 #b87a0c; }
-  #vStart { justify-content:flex-end; overflow:auto; }
-  #vStart h1 { margin:auto 0; text-align:center; color:#fff; font-size:46px; line-height:1; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(8,40,20,.55); }
+  #vStart { overflow:auto; } #vStart > * { flex-shrink:0; }
+  #vStart h1 { margin:auto 0; text-align:center; color:#fff; font-size:38px; line-height:1; padding:14px 0; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(8,40,20,.55); }
   #vStart .paper { padding:16px 18px 20px; } #vStart ol { margin:6px 0 10px; } #vStart .dim { color:#52665a; } #vStart .bad { color:#a4341a; }
-  #vStart svg { display:block; margin:0 auto; height:92px; } .rock { transform-origin:80px 8px; animation:rock 2.4s ease-in-out infinite; }
+  #vStart svg { display:block; margin:0 auto; height:78px; } #vStart li { font-size:15px; margin:4px 0; } .rock { transform-origin:80px 8px; animation:rock 2.4s ease-in-out infinite; }
   @keyframes rock { 0%,20%,100% { transform:rotate(0); } 48% { transform:rotate(-24deg); } 76% { transform:rotate(24deg); } }
   .hud { display:flex; align-items:center; padding:8px 8px 8px 16px; gap:10px; font-variant-numeric:tabular-nums; }
   .hud > div { flex:1; } .hud small { display:block; font-size:12px; line-height:1.2; color:#52665a; } .hud b { font-size:20px; line-height:1.15; }
@@ -72,6 +72,17 @@
   #end { position:absolute; inset:0; overflow:auto; padding:calc(24px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); background:rgba(10,34,20,.45); }
   #end .paper { padding:20px 18px; margin-bottom:18px; text-align:center; } #end .big { font-size:64px; font-weight:900; } #end .dim { color:#52665a; }
   #end th { color:#52665a; } #end th,#end td { border-color:#e4dcc4; }
+  .seg { display:flex; gap:4px; padding:4px; border-radius:16px; background:#e9e2cc; } .seg button { flex:1; border:0; border-radius:12px; color:#14291d; padding:6px; }
+  .seg.holes { margin-bottom:8px; } .seg.holes button:last-child { flex:1.9; }
+  .seg button[aria-pressed=true] { background:#14291d; color:#fff; } .lvText { margin:6px 2px 12px; text-align:center; } #vTest .lvText { text-align:left; }
+  #under { display:flex; justify-content:space-between; align-items:center; margin:10px 2px 0; min-height:44px; } #under button { border:0; background:rgba(14,40,24,.78); color:#fff; border-radius:16px; font-size:15px; }
+  #streak { background:#ffc93c; color:#2a1d00; font-weight:800; font-size:15px; padding:8px 14px; border-radius:16px; animation:up .4s; }
+  #sheet { position:fixed; inset:0; z-index:4; overflow:auto; background:rgba(10,34,20,.6); padding:calc(20px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif; color:#14291d; }
+  .panel { padding:16px 14px; margin-bottom:16px; } .panel h2 { margin:0 2px 8px; font-size:19px; font-weight:800; } .panel .dim { color:#52665a; } #end .panel { text-align:left; }
+  .sc { table-layout:fixed; text-align:center; } .sc th,.sc td { padding:4px 0; text-align:center !important; font-size:12px; border-color:#e4dcc4; color:#14291d; } .sc th { color:#52665a; } .sc .r1 td { color:#52665a; }
+  .sc .sum { background:#efe7cf; font-weight:800; } .sc + .sc { margin-top:14px; } .sc i { display:inline-grid; place-items:center; min-width:27px; height:27px; font-style:normal; font-weight:700; border-radius:14px; }
+  .sc i.in { background:#ffc93c; } .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:14px; } .tiles div { background:#f3ebd3; border-radius:14px; padding:8px 2px; font-size:12px; color:#52665a; } .tiles b { display:block; font-size:19px; color:#14291d; }
+  .panel svg { display:block; width:100%; } .panel svg text { font:12px system-ui; fill:#52665a; } .panel svg [data-tip] { cursor:pointer; } .legend { display:flex; gap:18px; font-size:13px; color:#52665a; margin:6px 2px; } .legend svg { display:inline; width:14px; height:14px; vertical-align:-2px; }
   #play { flex:1; display:flex; flex-direction:column; }
   @media (prefers-reduced-motion:reduce) { .rock,#card { animation:none; } }
 </style>
@@ -81,16 +92,16 @@
 <canvas id="green" aria-hidden="true"></canvas>
 
 <section id="vStart">
-  <h1>Putting-<br>Trainer</h1>
+  <h1>Putting-Trainer</h1>
   <div class="paper">
     <svg viewBox="0 0 160 92" role="img" aria-label="iPhone schwingt wie ein Pendel"><path d="M28 78Q80 100 132 78" fill="none" stroke="#c9bf9f" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
       <g class="rock"><rect x="62" y="12" width="36" height="66" rx="8" fill="#14291d"/><rect x="66" y="18" width="28" height="54" rx="4" fill="#5fb265"/><path d="M80 62V30l12 6-12 6" fill="#ffc93c" stroke="#fff" stroke-width="2"/></g></svg>
     <ol>
       <li><b>Display nach oben</b>, Oberkante vom Körper weg, mit beiden Händen halten.</li>
       <li>Putt starten und ruhig halten. Nach 3 Sekunden kommt der Startton.</li>
-      <li>Vom Loch weg ausholen und gleichmäßig durchschwingen.</li>
+      <li>Vom Loch weg ausholen und gleichmäßig durchschwingen. Gut festhalten und auf freien Platz achten.</li>
     </ol>
-    <p class="dim">Gut festhalten und auf freien Platz achten.</p>
+    <div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
     <button class="gold" id="bStart">Los geht’s</button>
     <p class="dim" style="margin-bottom:0">Safari fragt gleich nach den Bewegungssensoren. Bitte erlauben.</p>
     <p id="startMsg" class="bad" role="alert"></p>
@@ -117,6 +128,10 @@
       <h2>Letzte Schwünge</h2>
       <table><thead><tr><th>Rück °</th><th>Tempo °/s</th><th>Dreh °</th><th>Länge m</th><th>Richtung</th></tr></thead><tbody id="log"></tbody></table>
       <p class="dim" id="reject"></p>
+    </div>
+    <div class="card">
+      <h2>Löcher und Schwierigkeit</h2>
+      <div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p>
     </div>
     <div class="card">
       <h2>Schlagrichtung</h2>
@@ -148,6 +163,7 @@
         <button id="tabTest" aria-label="Einstellungen und Testansicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
       </div>
       <div id="dots" aria-hidden="true"></div>
+      <div id="under"><button id="bCard">Scorekarte</button><span id="streak" hidden></span></div>
       <div id="glow"></div>
       <div id="cd" hidden><svg viewBox="0 0 170 170"><circle id="cdRing" cx="85" cy="85" r="78" pathLength="100" stroke-dasharray="100"/></svg><span id="cdNum" style="position:relative"></span></div>
       <div id="gStatus" role="status"></div>
@@ -160,11 +176,14 @@
       <button class="gold" id="bPutt"></button>
     </div>
     <div id="end" hidden>
-      <div class="paper"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div></div>
-      <button class="gold" id="bNew">Neue Runde</button>
-      <div class="paper" style="margin-top:22px"><table><thead><tr><th>Putt</th><th>Distanz</th><th>Rest</th><th>Punkte</th></tr></thead><tbody id="eRows"></tbody></table></div>
+      <div class="paper"><div id="eTitle" style="font-size:22px;font-weight:800"></div><div class="big" id="eSum"></div><div id="eInfo" class="dim"></div><div class="tiles" id="eTiles"></div></div>
+      <div class="paper" style="padding:14px"><div class="seg holes" role="group" aria-label="Anzahl Löcher"><button data-n="3">3</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="18">18 Löcher</button></div><div class="seg" role="group" aria-label="Schwierigkeit"><button data-lv="0">Leicht</button><button data-lv="1">Mittel</button><button data-lv="2">Profi</button></div><p class="dim lvText"></p><button class="gold" id="bNew">Neue Runde</button></div>
+      <div class="paper panel"><h2>Trefferbild</h2><div id="eMap"></div></div>
+      <div class="paper panel" id="eCard"></div>
+      <div class="paper panel" id="eHist"></div>
     </div>
   </section>
+  <div id="sheet" hidden role="dialog" aria-label="Scorekarte"><div class="paper panel" id="sCard"></div><div class="paper panel" id="sHist"></div><button class="gold" id="bClose">Zurück zum Putt</button></div>
 </div>
 
 <script>
@@ -183,13 +202,17 @@ const DEFS = [
   ['maxBack', 'Rückschwung höchstens', '°', 30, 110, 5, 90, 0],
   ['minSpeed','Tempo im Treffpunkt mindestens', '°/s', 5, 60, 1, 15, 0],
   ['gain',    'Länge bei 100 °/s', 'm', 0.2, 15, 0.05, 1.45, 2],
-  ['dirGain', 'Richtungsfaktor', '×', 0.1, 1.5, 0.1, 0.5, 1],
   ['offset',  'Richtungs-Nullpunkt', '°', -15, 15, 0.1, -4.6, 1],
-  ['hole',    'Lochradius (echt: 5,4 cm)', 'cm', 5.4, 30, 0.1, 12, 1],
 ];
 const REF = ['ref', 'Referenzdistanz', 'm', 1, 10, 1, 5, 0];
 // hand: 1 = rechtshändig (Loch links vom Spieler), -1 = linkshändig
-const defaults = () => ({ hand: 1, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
+// Schwierigkeit: Lochradius in cm und Anteil der Verdrehung, der auf die Richtung wirkt
+const LEVELS = [
+  { name: 'Leicht', hole: 18, dirGain: 0.3, text: 'Großes Loch, Verdrehen zählt kaum.' },
+  { name: 'Mittel', hole: 12, dirGain: 0.5, text: 'Größeres Loch, Verdrehen zählt halb.' },
+  { name: 'Profi', hole: 5.4, dirGain: 1, text: 'Echte Lochgröße, Verdrehen zählt voll.' },
+];
+const defaults = () => ({ hand: 1, level: 1, holes: 18, hole: 12, dirGain: 0.5, ...Object.fromEntries([...DEFS, REF].map(d => [d[0], d[6]])) });
 let cfg = defaults();
 try {
   const saved = JSON.parse(localStorage.getItem('putt-cfg-2') || '{}');
@@ -233,10 +256,10 @@ function noise(freq, q, dur, delay = 0, vol = 0.5, attack = 0.002) {
 const sndTick = () => tone(520, 0.1);
 const sndGo = () => tone(880, 0.4);
 const sndHit = () => { tone(1750, 0.06, 0, 'triangle', 0.9); tone(240, 0.09, 0, 'sine', 0.6); noise(3200, 1, 0.03, 0, 0.8); };
-const sndHole = () => {
+const sndHole = (streak = 1) => {
   [0, 0.09, 0.16, 0.21].forEach((d, i) => { noise(900 + i * 150, 6, 0.06, d, 1.2 - i * 0.25); tone(420 - i * 40, 0.06, d, 'triangle', 0.5 - i * 0.1); });
   noise(1300, 0.6, 1.9, 0.25, 0.35, 0.35); noise(2400, 0.8, 1.6, 0.3, 0.2, 0.4);
-  [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.28, 0.3 + i * 0.1, 'triangle', 0.3));
+  [660, 880, 1100, 1320].forEach((f, i) => tone(f * 2 ** (Math.min(6, streak - 1) / 6), 0.28, 0.3 + i * 0.1, 'triangle', 0.3));
 };
 const sndNear = () => { noise(520, 1.2, 1, 0, 0.35, 0.25); tone(330, 0.25, 0, 'sine', 0.2); tone(262, 0.4, 0.2, 'sine', 0.2); };
 
@@ -442,24 +465,29 @@ function csv() {
 }
 
 /* ---------- Spiel: Regeln ---------- */
-const PUTTS = 18, OVER = 1;  // OVER: höchstens 1 m zu lang, sonst läuft der Ball über das Loch
+const OVER = 1;  // OVER: höchstens 1 m zu lang, sonst läuft der Ball über das Loch
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const total = R => R.reduce((s, r) => s + r.pts + r.bonus, 0);
+const streakOf = R => { let n = 0; for (let i = R.length - 1; i >= 0 && R[i].holed; i--) n++; return n; };
+const bonusFor = streak => Math.min(100, 25 * Math.max(0, streak - 1));   // 2. Treffer in Folge +25, 3. +50, ab dem 5. +100
 let G;
 function newGame() {
-  G = { results: [], dist: 0, phase: 'idle', shot: null, roll: null, ptsShown: 0 };
+  G = { results: [], dist: 0, phase: 'idle', shot: null, roll: null, ptsShown: 0, level: cfg.level, n: cfg.holes, saved: false };
   $('end').hidden = true; $('play').hidden = false; nextPutt();
 }
 function nextPutt() {
   G.dist = Math.round(10 + Math.random() * 90) / 10; G.shot = G.roll = null; G.phase = 'idle'; det.disarm();
-  $('gStatus').textContent = ''; buildScene(); flyIn(); renderGame();
+  $('gStatus').textContent = G.results.length ? '' : 'Loch 1: Klippen wie in Torrey Pines'; buildScene(); flyIn(); renderGame();
 }
 function renderGame() {
   const n = G.results.length, no = G.phase === 'done' ? n : n + 1, p = G.phase, b = $('bPutt');
-  $('gNo').textContent = `${no}/${PUTTS}`; $('gDist').textContent = fmt(G.dist) + ' m';
-  b.textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: n >= PUTTS ? 'Ergebnis anzeigen' : 'Nächster Putt' }[p];
+  $('gNo').textContent = `${no}/${G.n}`; $('gDist').textContent = fmt(G.dist) + ' m';
+  b.textContent = { idle: 'Putt starten', armed: 'Abbrechen', rolling: 'Ball rollt …', done: n >= G.n ? 'Ergebnis anzeigen' : 'Nächster Putt' }[p];
   b.disabled = p === 'rolling'; b.style.visibility = p === 'rolling' ? 'hidden' : ''; b.classList.toggle('cancel', p === 'armed');
   $('card').hidden = p !== 'done'; $('gStatus').hidden = p === 'done' || p === 'rolling';
-  $('dots').innerHTML = Array.from({ length: PUTTS }, (_, i) => { const r = G.results[i];
+  const st = streakOf(G.results); $('streak').hidden = st < 1 || n >= G.n; $('streak').textContent = st > 1 ? `Serie ${st} · nächster +${bonusFor(st + 1)}` : `Nächster Treffer +${bonusFor(2)}`;
+  $('under').style.visibility = p === 'idle' ? '' : 'hidden';
+  $('dots').innerHTML = Array.from({ length: G.n }, (_, i) => { const r = G.results[i];
     return `<i class="${r ? (r.holed ? 'in' : r.pts >= 40 ? 'ok' : 'off') : i === n ? 'now' : ''}"></i>`; }).join('');
 }
 function evaluate(D, len, dirDeg) {
@@ -481,12 +509,12 @@ function gameHit(h) {
   G.phase = 'rolling'; putter.follow = 0; renderGame();
 }
 function settle() {
-  const s = G.shot, D = G.dist; G.results.push({ dist: D, ...s }); G.phase = 'done';
+  const s = G.shot, D = G.dist; const streak = s.holed ? streakOf(G.results) + 1 : 0, bonus = bonusFor(streak); G.results.push({ dist: D, ...s, bonus }); G.phase = 'done';
   const dl = s.along - D, ideal = 100 * Math.sqrt((D + 0.4) / cfg.gain);
-  $('cTitle').textContent = s.holed ? 'Gelocht!' : s.over ? 'Zu schnell fürs Loch' : s.lip ? 'Am Rand vorbei!' : s.rest < 0.35 ? 'Ganz knapp!'
+  $('cTitle').textContent = s.holed ? (streak > 1 ? `${streak} in Folge!` : 'Gelocht!') : s.over ? 'Zu schnell fürs Loch' : s.lip ? 'Am Rand vorbei!' : s.rest < 0.35 ? 'Ganz knapp!'
     : Math.abs(s.lat) > Math.abs(dl) ? (s.lat > 0 ? 'Links vorbei' : 'Rechts vorbei') : dl < 0 ? 'Zu kurz' : 'Zu lang';
-  $('cPts').textContent = '+' + s.pts;
-  $('cText').textContent = (s.holed ? '' : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s, ideal etwa ${fmt(ideal, 0)}.`;
+  $('cPts').textContent = '+' + (s.pts + bonus);
+  $('cText').textContent = (s.holed ? (bonus ? `100 Punkte + ${bonus} Serienbonus. ` : '') : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(s.lat, ' m', 2)}. `) + `Tempo ${fmt(s.speed, 0)} °/s, ideal etwa ${fmt(ideal, 0)}.`;
   const put = (id, v) => { $(id).style.left = 50 + 50 * Math.max(-0.96, Math.min(0.96, v)) + '%'; };
   const zone = (id, a, b) => { $(id).style.left = 50 + 50 * Math.max(-1, a) + '%'; $(id).style.width = 50 * (Math.min(1, b) - Math.max(-1, a)) + '%'; };
   const lr = Math.max(1.5, D * 0.5), dr = 0.8, R = cfg.hole / 100;
@@ -495,13 +523,64 @@ function settle() {
   renderGame();
 }
 function showEnd() {
-  det.disarm(); $('play').hidden = true; $('end').hidden = false;
-  const R = G.results, sum = R.reduce((s, r) => s + r.pts, 0);
-  $('eTitle').textContent = sum >= 1400 ? 'Weltklasse-Runde!' : sum >= 1000 ? 'Starke Runde!' : sum >= 600 ? 'Ordentliche Runde' : 'Runde beendet';
+  det.disarm(); $('play').hidden = true; $('end').hidden = false; $('end').scrollTop = 0;
+  const R = G.results, sum = total(R), old = sameKind(G.level, G.n), before = Math.max(0, ...old.map(r => r.sum));
+  const holed = R.filter(r => r.holed).length, rest = R.reduce((s, r) => s + r.rest, 0) / R.length;
+  let run = 0, top = 0; for (const r of R) top = Math.max(top, run = r.holed ? run + 1 : 0);
+  if (!G.saved) { G.saved = true; rounds.push({ t: Date.now(), level: G.level, n: G.n, sum, holed, rest: +rest.toFixed(3) }); rounds = rounds.slice(-200); try { localStorage.setItem('putt-rounds', JSON.stringify(rounds)); } catch {} }
+  const record = old.length && sum > before;
+  $('eTitle').textContent = record ? 'Neuer Bestwert!' : sum >= 83 * G.n ? 'Weltklasse-Runde!' : sum >= 55 * G.n ? 'Starke Runde!' : sum >= 33 * G.n ? 'Ordentliche Runde' : 'Runde beendet';
   $('eSum').textContent = fmt(sum, 0);
-  $('eInfo').textContent = `von ${fmt(PUTTS * 100, 0)} Punkten · ${R.filter(r => r.holed).length} gelocht · Ø Rest ${fmt(R.reduce((s, r) => s + r.rest, 0) / R.length, 2)} m`;
-  $('eRows').innerHTML = R.map((r, i) => `<tr><td>${i + 1}</td><td>${fmt(r.dist)} m</td><td>${r.holed ? 'gelocht' : fmt(r.rest, 2) + ' m'}</td><td>${r.pts}</td></tr>`).join('');
-  if (sum >= 1000) burst(innerWidth / 2, innerHeight * 0.3, 120);
+  $('eInfo').textContent = `Punkte · ${LEVELS[G.level].name}, ${G.n} Löcher` + (record ? ` · ${fmt(sum - before, 0)} mehr als bisher` : '');
+  $('eTiles').innerHTML = [[holed + '/' + G.n, 'gelocht'], [fmt(rest, 2) + ' m', 'Ø Rest'], [top, 'beste Serie'], [fmt(Math.max(before, sum), 0), 'Bestwert']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('');
+  $('eMap').innerHTML = hitMap(R); $('eCard').innerHTML = scoreCard(R); $('eHist').innerHTML = history(G.level, G.n);
+  if (record || sum >= 55 * G.n) burst(innerWidth / 2, innerHeight * 0.3, 140);
+}
+
+/* ---------- Scorekarte, Trefferbild, Verlauf ---------- */
+let rounds = [];
+const sameKind = (level, n) => rounds.filter(r => r.level === level && (r.n || 18) === n);   // Bestwerte je Stufe und Lochzahl
+try { const a = JSON.parse(localStorage.getItem('putt-rounds') || '[]'); if (Array.isArray(a)) rounds = a.filter(r => r && Number.isFinite(r.sum) && LEVELS[r.level] && Number.isFinite(r.t)); } catch {}
+function scoreCard(R) {
+  const half = from => {
+    const ids = Array.from({ length: Math.min(9, G.n - from) }, (_, i) => from + i), part = R.slice(from, from + 9);
+    return `<table class="sc"><tr>${ids.map(i => `<th scope="col">${i + 1}</th>`).join('')}<th class="sum">Σ</th></tr>
+      <tr class="r1">${ids.map(i => `<td>${R[i] ? fmt(R[i].dist) : ''}</td>`).join('')}<td class="sum">m</td></tr>
+      <tr>${ids.map(i => `<td>${R[i] ? `<i class="${R[i].holed ? 'in' : ''}">${R[i].pts + R[i].bonus}</i>` : '·'}</td>`).join('')}<td class="sum">${part.length ? fmt(total(part), 0) : ''}</td></tr></table>`;
+  };
+  return `<h2>Scorekarte · ${fmt(total(R), 0)} Punkte</h2>${half(0)}${G.n > 9 ? half(9) : ''}<p class="dim">Gelb: gelocht, mit Serienbonus. Distanz in Metern.</p>`;
+}
+const INK = { in: '#b06f00', out: '#2a78d6', grid: '#ddd3b6' };
+function hitMap(R) {
+  // Lage jedes Balls zum Loch, maßstäblich. Gelochte Bälle dort, wo sie ohne Loch liegen geblieben wären.
+  const pts = R.map((r, i) => ({ x: -r.lat, y: r.along - r.dist, r, i })), far = Math.max(...pts.map(p => Math.max(Math.abs(p.x), Math.abs(p.y))));
+  const E = Math.max(1, Math.min(3, far * 1.08)), W0 = 320, c = 160, k = 138 / E, cl = v => Math.max(-E, Math.min(E, v));
+  const rings = [0.5, 1, 2, 3].filter(m => m <= E && m >= E / 5).map(m => `<circle cx="${c}" cy="${c}" r="${m * k}" fill="none" stroke="${INK.grid}"/><text x="${c + m * k * 0.71 + 3}" y="${c - m * k * 0.71 - 3}">${fmt(m, m % 1 ? 1 : 0)} m</text>`).join('');
+  const dots = pts.map(p => { const X = c + cl(p.x) * k, Y = c - cl(p.y) * k, dl = p.y;
+    const tip = `Putt ${p.i + 1} (${fmt(p.r.dist)} m): ` + (p.r.holed ? 'gelocht' : `${fmt(Math.abs(dl), 2)} m zu ${dl < 0 ? 'kurz' : 'lang'}, ${side(p.r.lat, ' m', 2)}`) + (Math.abs(p.x) > E || Math.abs(p.y) > E ? ', außerhalb des Bilds' : '');
+    return `<g data-tip="${tip}"><circle cx="${X}" cy="${Y}" r="15" fill="transparent"/>` + (p.r.holed ? `<circle cx="${X}" cy="${Y}" r="6" fill="${INK.in}" stroke="#fdf8ea" stroke-width="2"/>` : `<circle cx="${X}" cy="${Y}" r="5" fill="#fdf8ea" stroke="${INK.out}" stroke-width="2.5"/>`) + '</g>'; }).join('');
+  const my = pts.reduce((s, p) => s + p.y, 0) / pts.length, mx = pts.reduce((s, p) => s - p.x, 0) / pts.length;
+  const len = Math.abs(my) < 0.1 ? 'Deine Länge passt im Schnitt.' : `Im Schnitt ${fmt(Math.abs(my), 2)} m zu ${my < 0 ? 'kurz' : 'lang'}.`, dir = `Tendenz ${fmt(Math.abs(mx), 2)} m nach ${mx > 0 ? 'links' : 'rechts'}.`;
+  return `<p style="margin:0 2px 8px"><b>${len}</b> ${Math.abs(mx) < 0.05 ? 'In der Richtung keine Tendenz.' : dir}</p>
+    <svg viewBox="0 0 ${W0} 320" role="img" aria-label="Lage der Bälle zum Loch"><path d="M${c} 22V298M22 ${c}H298" stroke="${INK.grid}"/>${rings}<circle cx="${c}" cy="${c}" r="${Math.max(3, cfg.hole / 100 * k)}" fill="#14291d" opacity=".85"/>
+    <text x="${c}" y="14" text-anchor="middle">zu lang</text><text x="${c}" y="316" text-anchor="middle">zu kurz</text><text x="2" y="${c - 6}">links</text><text x="318" y="${c - 6}" text-anchor="end">rechts</text>${dots}</svg>
+    <div class="legend"><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="${INK.in}"/></svg> gelocht</span><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="none" stroke="${INK.out}" stroke-width="2.5"/></svg> daneben</span></div>
+    <p class="dim tip" role="status">Punkt antippen für Details.</p>`;
+}
+function history(level, n) {
+  const all = sameKind(level, n), list = all.slice(-10), best = Math.max(0, ...all.map(r => r.sum)), head = `<h2>Letzte Runden · ${LEVELS[level].name}, ${n} Löcher</h2>`;
+  if (!all.length) return head + `<p class="dim">Noch keine Runde beendet. Nach ${n} Putts erscheint hier dein Verlauf.</p>`;
+  const day = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), top = Math.max(1, ...list.map(r => r.sum)), w = 320 / Math.max(5, list.length);
+  const bars = list.map((r, i) => { const h = Math.max(4, r.sum / top * 110), b = Math.min(24, w - 6), x = i * w + (w - b) / 2, y = 136 - h, isBest = r.sum === best;
+    return `<g data-tip="${day(r.t)}: ${fmt(r.sum, 0)} Punkte, ${r.holed} gelocht"><rect x="${i * w}" y="0" width="${w}" height="150" fill="transparent"/><path d="M${x} 136V${y + 4}q0-4 4-4h${b - 8}q4 0 4 4V136z" fill="${isBest ? INK.in : '#4b8f5f'}"/>${isBest || i === list.length - 1 ? `<text x="${Math.max(16, Math.min(304, x + b / 2))}" y="${y - 6}" text-anchor="middle">${fmt(r.sum, 0)}</text>` : ''}</g>`; }).join('');
+  return head + `<p class="dim" style="margin:0 2px 6px">Bestwert ${fmt(best, 0)} Punkte aus ${all.length} ${all.length === 1 ? 'Runde' : 'Runden'}</p><svg viewBox="0 0 320 142" role="img" aria-label="Punkte der letzten Runden">${bars}<path d="M0 136.5H320" stroke="${INK.grid}"/></svg><p class="dim tip" role="status">Älteste links, neueste rechts. Balken antippen für Details.</p>`;
+}
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-tip]'); if (g) g.closest('.panel').querySelector('.tip').textContent = g.dataset.tip; });
+function setLevel(l, n = cfg.holes) {
+  cfg.level = l; cfg.holes = n; cfg.hole = LEVELS[l].hole; cfg.dirGain = LEVELS[l].dirGain; save();
+  document.querySelectorAll('[data-lv]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === l));
+  document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
+  document.querySelectorAll('.lvText').forEach(p => { p.textContent = LEVELS[l].text; });
 }
 
 /* ---------- Spiel: 3D-Szene ---------- */
@@ -510,6 +589,8 @@ const BACK = 2, HOR = 0.25;
 const cv = $('green'), cx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
 const cam = { x: 0, y: 0, f: 800 }, putter = { follow: 1 };
 let W = 0, H = 0, DPR = 1, scene, backKey = '', confetti = [];
+// Nur Loch 1: Klippen über dem Pazifik, angelehnt an Torrey Pines (South Course)
+const COAST = { sky: ['#2f8fd6', '#d9f0f7'], sun: [0.2, 0.15, '#ffffff'], rough: ['#7d9c4e', '#4b8440'], green: ['#8ad46a', '#3f9f49'], tree: ['#2f5f3a', '#5c8a45'] };
 const MOODS = [
   { sky: ['#8fc7e8', '#fde9c8'], sun: [0.24, 0.155, '#fff3c9'], hills: ['#a9cdb4', '#7fb391'], rough: ['#5d9c55', '#3f7f40'], green: ['#8fd070', '#55a84c'], tree: ['#3f7d48', '#67a65a'] },
   { sky: ['#3f9fe0', '#cdeefb'], sun: [0.8, 0.15, '#ffffff'], hills: ['#8fc3b0', '#5ea57b'], rough: ['#4b9a4c', '#2f7a37'], green: ['#84d567', '#3fa146'], tree: ['#2f7440', '#58a050'] },
@@ -522,12 +603,14 @@ function buildScene() {
   const ring = k => Array.from({ length: 80 }, (_, i) => { const a = i / 80 * 2 * Math.PI, w = 1 + 0.07 * Math.sin(3 * a + ph) + 0.05 * Math.sin(5 * a + 2 * ph); return [Math.cos(a) * (rx * w + k), cy + Math.sin(a) * (ry * w + k)]; });
   const s = r() < 0.5 ? -1 : 1;
   scene = {
-    m: MOODS[Math.min(2, Math.floor(n / 6))], no: n + 1, ph, green: ring(0), collar: ring(0.45),
+    coast: n === 0, m: n === 0 ? COAST : MOODS[Math.min(2, Math.floor(n / G.n * 3))], no: n + 1, ph, green: ring(0), collar: ring(0.45),
     bunkers: [[s * (rx + 1.5), cy + ry * 0.55, 1.1, 1], [-s * (rx + 2), cy + ry * 0.95, 1.3, 0.9]],
+    pines: [[-3.4, 5.5, 2.5], [-5.3, 7, 3], [4.1, 6, 2.7], [6.2, 7.6, 3.1], [-7.6, 8, 2.6], [2.9, 8.2, 1.7]].map(([x, y, h]) => ({ x: x + r() * 0.5, y: D + y, h, l: x < 0 ? 1 : -1, t: r() })).sort((a, b) => b.y - a.y),
     clouds: Array.from({ length: 5 }, () => [r(), 0.05 + r() * 0.13, 0.6 + r() * 0.9]),
     trees: Array.from({ length: 30 }, () => ({ x: (r() - 0.5) * 26, y: D + 7 + r() * 16, h: 1.5 + r() * 1.5, k: r() < 0.4, t: r() })).sort((a, b) => b.y - a.y),
     tufts: Array.from({ length: 420 }, () => [(r() - 0.5) * 2 * rx, -2 + r() * (D + 5), r()]),
   };
+  if (scene.coast) scene.bunkers = [-1, 1].map(q => [q * (1.5 + D * 0.11), cy + ry + 0.75, 0.95 + D * 0.04, 0.85]);
   backKey = '';
 }
 function resize() {
@@ -553,6 +636,36 @@ function moveCamera(dt) {
 }
 function poly(c, pts) { c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); }
 function grad(c, y0, y1, a, b) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+function drawCoast(c, m, hy) {
+  const D = G.dist, sea = hy - H * 0.055, edge = D + 9.5, r = rng(7);
+  c.fillStyle = grad(c, sea, hy + H * 0.07, '#2c7fb8', '#3fb3c4'); c.fillRect(0, sea, W, H - sea);
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, sea, W, 1);
+  for (let i = 0; i < 70; i++) { const u = r(), y = sea + 2 + u * H * 0.1, w = (4 + r() * 18) * (0.4 + u); c.fillStyle = `rgba(255,255,255,${0.12 + r() * 0.3})`; c.fillRect(((r() * 1.4 - 0.2) * W - cam.x * 6 * u + W) % W, y, w, 1 + u); }
+  // Ferne Steilküste links und rechts, Sandstein mit Erosionsrinnen
+  for (const [q, w, h] of [[-1, 0.42, 0.075], [1, 0.27, 0.05]]) {
+    const X = v => (q < 0 ? v * W : W - v * W) - cam.x * 5, top = v => sea + H * 0.012 - H * h * Math.max(0, 1 - (v / w) ** 2.2) ** 0.5 * (0.9 + 0.1 * Math.sin(v * 60)), foot = sea + H * 0.022, N = 24, line = [];
+    for (let i = -6; i <= N; i++) line.push(i / N * w);
+    c.fillStyle = grad(c, sea - H * h, foot, '#e3bd85', '#b98250'); poly(c, [...line.map(v => [X(v), top(Math.max(0, v))]), [X(w), foot], [X(-0.3), foot]]); c.fill();
+    c.strokeStyle = 'rgba(120,72,36,.35)'; c.lineWidth = 1.2; for (let v = 0.01; v < w * 0.94; v += 0.022) { c.beginPath(); c.moveTo(X(v), top(v) + 4); c.lineTo(X(v + 0.008), foot - 2); c.stroke(); }
+    c.strokeStyle = '#6f9450'; c.lineWidth = 4; c.beginPath(); line.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](X(v), top(Math.max(0, v)))); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(-0.3), foot); c.lineTo(X(w + 0.03), foot); c.stroke();
+  }
+  // Klippenkante hinter dem Grün
+  const rim = k => Array.from({ length: 41 }, (_, i) => { const x = -14 + i * 0.7; return P(x, edge + 0.9 * Math.sin(x * 0.8 + scene.ph) + 0.5 * Math.sin(x * 2.1) + k); });
+  c.fillStyle = '#c99561'; poly(c, [...rim(1.5), [W * 3, H], [-W * 2, H]]); c.fill();
+  c.fillStyle = '#e8c890'; poly(c, [...rim(0.8), [W * 3, H], [-W * 2, H]]); c.fill();
+  c.fillStyle = grad(c, hy, H, ...m.rough); poly(c, [...rim(0), [W * 3, H], [-W * 2, H]]); c.fill();
+}
+// Torrey-Kiefer: schräger, windgebeugter Stamm mit flachen, lockeren Kronen
+function drawPine(c, t, m) {
+  const [x, y, s] = P(t.x, t.y), h = t.h * s, l = t.l * h;
+  if (x < -h || x > W + h) return;
+  c.fillStyle = 'rgba(20,50,20,.25)'; c.beginPath(); c.ellipse(x + h * 0.15, y, h * 0.4, h * 0.05, 0, 0, 7); c.fill();
+  c.strokeStyle = '#6b4a33'; c.lineCap = 'round'; c.lineWidth = Math.max(2, h * 0.05);
+  const q = (x1, y1, x2, y2, x3, y3) => { c.beginPath(); c.moveTo(x + x1 * l, y - y1 * h); c.quadraticCurveTo(x + x2 * l, y - y2 * h, x + x3 * l, y - y3 * h); c.stroke(); };
+  q(0, 0, 0, 0.45, 0.16, 0.84); c.lineWidth *= 0.6; q(0.02, 0.38, -0.08, 0.55, -0.2, 0.62); q(0.06, 0.55, 0.22, 0.6, 0.38, 0.66);
+  for (const [a, b, w, k] of [[-0.22, 0.65, 0.2, 0], [0.4, 0.69, 0.21, 0], [0.14, 0.87, 0.3, 0], [-0.02, 0.77, 0.18, 0], [-0.26, 0.68, 0.11, 1], [0.35, 0.72, 0.12, 1], [0.07, 0.91, 0.18, 1]]) { c.fillStyle = m.tree[k]; c.beginPath(); c.ellipse(x + a * l, y - b * h, w * h, w * h * (0.36 + 0.1 * t.t), -0.08 * t.l, 0, 7); c.fill(); }
+}
 function drawBack() {
   const c = bx, m = scene.m, hy = H * HOR, D = G.dist;
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -562,13 +675,14 @@ function drawBack() {
   c.fillStyle = g; c.fillRect(0, 0, W, hy);
   c.fillStyle = 'rgba(255,255,255,.72)';
   for (const [x, y, k] of scene.clouds) for (const [dx, dy, r] of [[-26, 3, 13], [-8, -5, 19], [14, -1, 16], [32, 4, 10]]) { c.beginPath(); c.ellipse(x * W + dx * k - cam.x * 4, y * H + dy * k, r * k * 1.25, r * k * 0.62, 0, 0, 7); c.fill(); }
-  m.hills.forEach((col, i) => {
+  if (scene.coast) drawCoast(c, m, hy); else m.hills.forEach((col, i) => {
     c.fillStyle = col; c.beginPath(); c.moveTo(0, hy + 2);
     for (let x = 0; x <= W + 8; x += 8) { const u = x / W * 5 + cam.x * 0.08 * (i + 1) + scene.ph + i * 2; c.lineTo(x, hy - H * (0.05 - i * 0.022) * (1 + 0.5 * Math.sin(u) + 0.3 * Math.sin(u * 2.3))); }
     c.lineTo(W, hy + 2); c.fill();
   });
-  c.fillStyle = grad(c, hy, H, ...m.rough); c.fillRect(0, hy, W, H - hy);
-  for (const t of scene.trees) {
+  if (!scene.coast) { c.fillStyle = grad(c, hy, H, ...m.rough); c.fillRect(0, hy, W, H - hy); }
+  if (scene.coast) for (const t of scene.pines) drawPine(c, t, m);
+  else for (const t of scene.trees) {
     const [x, y, s] = P(t.x, t.y), h = t.h * s, w = h * 0.34;
     if (x < -h || x > W + h || s <= 0) continue;
     c.fillStyle = 'rgba(10,40,20,.25)'; c.beginPath(); c.ellipse(x + w * 0.5, y, w * 1.3, w * 0.22, 0, 0, 7); c.fill();
@@ -595,7 +709,7 @@ function drawBack() {
   c.fillStyle = grad(c, h0 - ry, h0 + ry, '#06140b', '#2b4a35'); c.beginPath(); c.ellipse(hx, h0 + ry * 0.06, R * hs, ry, 0, 0, 7); c.fill();
 }
 function drawFlag(t) {
-  const c = cx, D = G.dist, [x, y, s] = P(0, D), top = P(0, D, 1.05)[1], w = Math.max(2, s * 0.014), L = s * 0.4, h = s * 0.25;
+  const c = cx, D = G.dist, [x, y, s] = P(0, D), top = Math.max(H * 0.235, P(0, D, 1.05)[1]), w = Math.max(2, s * 0.014), L = s * 0.4, h = s * 0.25;
   const sh = P(0.75, D + 0.25); c.strokeStyle = 'rgba(10,50,20,.25)'; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(sh[0], sh[1]); c.stroke();
   c.strokeStyle = '#fffdf2'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, top); c.stroke();
   const wave = u => Math.sin(t * 4 - u * 5) * h * 0.13 * u;
@@ -649,7 +763,7 @@ function stepRoll(dt) {
   q.t = Math.min(q.t + dt, q.v / q.acc); q.d = Math.min(s.len, q.v * q.t - q.acc * q.t * q.t / 2);
   if ((s.over || s.lip) && !q.hop && ballPos()[1] >= G.dist - 0.02) { q.hop = true; q.hopT = 0; noise(1000, 5, 0.06, 0, 0.9); }
   if (q.hop) { q.hopT += dt; q.z = Math.max(0, 0.5 * q.hopT - 3 * q.hopT ** 2); }
-  if (s.holed && q.d >= s.len - 1e-3) { q.d = s.len; q.drop = 0.01; sndHole(); const p = P(0, G.dist); burst(p[0], p[1], 90); }
+  if (s.holed && q.d >= s.len - 1e-3) { q.d = s.len; q.drop = 0.01; const k = streakOf(G.results) + 1, p = P(0, G.dist); sndHole(k); burst(p[0], p[1], 70 + 30 * Math.min(5, k)); }
   else if (q.t >= q.v / q.acc) { q.d = s.len; settle(); }
 }
 function drawOverlay() {
@@ -657,7 +771,7 @@ function drawOverlay() {
   const el = $('cd'); el.hidden = !(count || go); el.classList.toggle('go', go); $('glow').classList.toggle('on', go);
   if (count) { $('cdNum').textContent = Math.min(3, Math.ceil(left / 1000)); $('cdRing').style.strokeDashoffset = 100 - left / 30; }
   else if (go) { $('cdNum').textContent = 'Jetzt!'; $('cdRing').style.strokeDashoffset = 0; }
-  const goal = G.results.reduce((s, r) => s + r.pts, 0), d = goal - G.ptsShown;
+  const goal = total(G.results), d = goal - G.ptsShown;
   G.ptsShown = Math.abs(d) < 1 ? goal : G.ptsShown + d * 0.12; $('gPts').textContent = fmt(Math.round(G.ptsShown), 0);
 }
 let last = 0, odd = false;
@@ -673,6 +787,11 @@ function frame(now) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(back, 0, 0); c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.strokeStyle = 'rgba(40,50,60,.5)'; c.lineWidth = 1.5;
   for (let i = 0; i < 3; i++) { const x = (t * 14 + i * 21 + scene.ph * 60) % (W + 80) - 40, y = H * 0.19 + i * 7 + Math.sin(t + i) * 4, f = Math.sin(t * 7 + i) * 3; c.beginPath(); c.moveTo(x - 6, y - f); c.quadraticCurveTo(x - 2, y - 2, x, y); c.quadraticCurveTo(x + 2, y - 2, x + 6, y - f); c.stroke(); }
+  if (scene.coast) {   // Gleitschirm über den Klippen
+    const x = W * 0.66 + Math.sin(t * 0.13) * W * 0.16, y = H * 0.205 + Math.sin(t * 0.5) * 4, a = Math.cos(t * 0.13) * 0.15;
+    c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = 'rgba(50,60,70,.6)'; c.lineWidth = 0.8; c.beginPath(); for (const q of [-13, -5, 5, 13]) { c.moveTo(q, -2); c.lineTo(0, 17); } c.stroke();
+    c.fillStyle = '#f0562f'; c.beginPath(); c.moveTo(-16, 1); c.quadraticCurveTo(0, -15, 16, 1); c.quadraticCurveTo(0, -7, -16, 1); c.fill(); c.fillStyle = '#26333a'; c.fillRect(-1.5, 16, 3, 6); c.restore();
+  }
   if (!G.roll) for (let m = 0.5; m < G.dist - 0.2; m += 0.5) { const [x, y, s] = P(0, m), big = m % 1 === 0; c.fillStyle = big ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(x, y, s * (big ? 0.022 : 0.012) + 0.6, s * (big ? 0.01 : 0.006) + 0.4, 0, 0, 7); c.fill(); }
   else if (G.roll.d > 0.02) { const a = P(0, 0), [x, y] = ballPos(), b = P(x, y); c.fillStyle = 'rgba(255,255,255,.3)'; poly(c, [[a[0] - a[2] * 0.016, a[1]], [a[0] + a[2] * 0.016, a[1]], [b[0] + b[2] * 0.016, b[1]], [b[0] - b[2] * 0.016, b[1]]]); c.fill(); }
   if (ballPos()[1] > G.dist && !(G.roll && G.roll.drop)) { drawBall(); drawFlag(t); } else { drawFlag(t); drawBall(); }
@@ -732,9 +851,18 @@ $('bPutt').onclick = () => {
   initAudio();
   if (G.phase === 'idle') { G.phase = 'armed'; det.arm(); $('gStatus').textContent = det.text(); renderGame(); }
   else if (G.phase === 'armed') { G.phase = 'idle'; det.disarm(); $('gStatus').textContent = 'Abgebrochen. Zählt nicht.'; renderGame(); }
-  else if (G.phase === 'done') { if (G.results.length >= PUTTS) showEnd(); else nextPutt(); }
+  else if (G.phase === 'done') { if (G.results.length >= G.n) showEnd(); else nextPutt(); }
 };
 $('bNew').onclick = newGame;
+$('bCard').onclick = () => { $('sCard').innerHTML = scoreCard(G.results); $('sHist').innerHTML = history(G.level, G.n); $('sheet').hidden = false; $('sheet').scrollTop = 0; };
+$('bClose').onclick = () => { $('sheet').hidden = true; };
+document.querySelectorAll('[data-lv],[data-n]').forEach(b => { b.onclick = () => {
+  const l = b.dataset.lv ? +b.dataset.lv : cfg.level, holes = b.dataset.n ? +b.dataset.n : cfg.holes, n = G.results.length;
+  if (l === cfg.level && holes === cfg.holes) return;
+  if (n && n < G.n && !confirm('Mit dieser Änderung beginnt die Runde von vorn. Wechseln?')) return;
+  const over = n >= G.n; setLevel(l, holes); renderLog();
+  if (!over) newGame();
+}; });
 
 const shows = DEFS.map(d => slider(d, $('settings'))); shows.push(slider(REF, $('refBox')));
 const refresh = () => { shows.forEach(f => f()); save(); renderLog(); };
@@ -753,14 +881,14 @@ const setHand = h => {
   $('handMsg').textContent = h === 1 ? 'Loch liegt links von dir: nach rechts ausholen, nach links schlagen.' : 'Loch liegt rechts von dir: nach links ausholen, nach rechts schlagen.';
 };
 $('handR').onclick = () => setHand(1); $('handL').onclick = () => setHand(-1); setHand(cfg.hand === -1 ? -1 : 1);
-$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand }; refresh(); };
+$('bReset').onclick = () => { cfg = { ...defaults(), hand: cfg.hand, level: cfg.level, holes: cfg.holes }; setLevel(cfg.level); refresh(); };
 $('bCsv').onclick = async () => {
   const text = csv();
   try { await navigator.clipboard.writeText(text); $('csvMsg').textContent = 'Kopiert. Einfach in den Chat einfügen.'; }
   catch { $('csvOut').hidden = false; $('csvOut').value = text; $('csvOut').select(); $('csvMsg').textContent = 'Automatisch kopieren ging nicht: Text unten markieren und kopieren.'; }
 };
 renderLog();
-addEventListener('resize', resize); resize(); newGame(); requestAnimationFrame(frame);
+addEventListener('resize', resize); resize(); setLevel(LEVELS[cfg.level] ? cfg.level : 1, [3, 6, 9, 18].includes(cfg.holes) ? cfg.holes : 18); newGame(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
