@@ -15,6 +15,9 @@
 ## Texte
 - Das Spiel gibt es auf Deutsch und Englisch. Jeder sichtbare Text läuft über `T` und braucht einen Eintrag im Wörterbuch `EN`. Der Testfall `sprache` meldet fehlende Übersetzungen.
 
+## Darstellung
+- Die Oberfläche gibt es hell und dunkel. Farben nur über die Variablen in `:root` und `:root[data-dark]` setzen, nicht direkt. Der Testfall `dunkel` misst den Kontrast aller Texte in beiden Fassungen.
+
 ## Bestenliste
 - Gegenstelle ist `leaderboard/Code.gs`, ein Apps Script in der Google-Tabelle des Eigentümers. Änderungen daran muss der Eigentümer dort selbst einfügen und neu bereitstellen.
 - Der Eigentümer kann das Skript derzeit nicht ändern. Die Punkte gehen deshalb halbiert an die Tabelle und mit angepasster Trefferzahl (`toBoard`). Neue Punkteregeln müssen gerade Zahlen liefern und durch `gueltig` im Skript passen, der Testfall `liste` prüft das.

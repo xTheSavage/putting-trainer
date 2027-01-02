@@ -78,6 +78,7 @@ F.gefaelle = fall({}, async ({p,ok,ev,sl,st,go}) => {
   const near=(a,b,e)=>Math.abs(a-b)<e;
   const flat=await ev(()=>[[5,5.5,0],[5,6.5,0],[5,4.5,0],[5,4.9,0],[5,5.2,5],[8,8.3,.5]].map(a=>{const q=evaluate(...a);return[q.holed,q.along,q.lat,q.rest]}));
   ok(flat.map(f=>+f[0]).join('')=='100101'&&near(flat[1][1],6.5,.02)&&near(flat[2][3],.5,.02)&&near(flat[4][2],5.2*Math.sin(5*Math.PI/180),.02),'eben wie bisher '+JSON.stringify(flat.map(f=>f.map(x=>+(+x).toFixed(2)))));
+  ok(await ev(()=>{const alt=[G.shot,G.roll];G.shot=evaluate(1,0,0);G.roll={t:0,d:0,drop:0};try{return ballPos().slice(0,2).join()}catch(e){return ''+e}finally{[G.shot,G.roll]=alt}})=='0,0','Putt ohne Tempo');
   const sg=await ev(()=>{const e=(x,y)=>{const q=evaluate(5,5.3,0,{x,y});return[q.lat,q.along]};return[e(.01,0),e(-.01,0),e(0,.01),e(0,-.01)]});
   ok(sg[0][0]<-.1&&near(sg[0][0],-sg[1][0],1e-6)&&sg[2][1]>5.6&&sg[3][1]<5,'Gefaellerichtung '+JSON.stringify(sg.map(f=>f.map(x=>+x.toFixed(2)))));
   const so=await ev(()=>{let bad=0,mx=0,lim=0;for(let l=0;l<3;l++)for(let i=0;i<400;i++){cfg.level=l;G.level=l;G.sl=1;G.dist=Math.round(10+Math.random()*90)/10;newSlope();const d=Math.atan(G.ideal.aim/G.dist)/RAD;if(!evaluate(G.dist,G.ideal.len,d,G.slope).holed)bad++;mx=Math.max(mx,Math.abs(G.ideal.aim));setAim(G.ideal.aim);if(Math.abs(G.aim-G.ideal.aim)>1e-9)lim++}return[bad,mx,lim]});ok(so[0]==0&&so[2]==0,'Ideallinie locht immer, max. Vorhalt m / ausserhalb: '+so);
@@ -158,6 +159,30 @@ F.punkte = fall({}, async ({p,ok,ev}) => {
   // gelochter Putt nennt den Zuschlag, alte Runden bleiben gespeichert, zählen aber nicht als Bestwert
   const c=await ev(()=>{cfg.players=1;cfg.holes=3;cfg.slope=1;setLevel(1);newGame();G.phase='armed';G.dist=5;G.slope={x:.012,y:0};G.ideal=solve(5,G.slope);setAim(G.ideal.aim);gameHit({speed:100*Math.sqrt(G.ideal.len/cfg.gain),face:cfg.offset});settle();return[G.shot.holed,G.shot.pts,hardFor(G.ideal.aim),$('cText').textContent]});ok(c[0]&&c[2]>0&&c[1]==150+c[2]&&c[3].startsWith(c[1]+' Punkte, davon '+c[2]+' für'),'Zuschlag '+c);
   await ev(()=>localStorage.setItem('putt-rounds',JSON.stringify([{t:1,level:1,n:3,slope:1,sum:375,holed:3,rest:0}])));await p.reload();ok(await ev(()=>{cfg.holes=3;cfg.slope=1;setLevel(1);newGame();return rounds.length==1&&!sameKind(1,3).length}),'alte Runden');
+});
+
+// Hell und dunkel: Automatik, feste Wahl, und jeder sichtbare Text hebt sich in allen Ansichten genug vom Hintergrund ab
+F.dunkel = fall({}, async ({p,ok,ev,sl}) => {
+  const an=()=>ev(()=>document.documentElement.hasAttribute('data-dark')+' '+getComputedStyle(document.documentElement).colorScheme);
+  await p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await sl(150);ok(await an()=='true dark','folgt dem Handy: dunkel');await p.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});await sl(150);ok(/^false (only light|light only)$/.test(await an()),'folgt dem Handy: hell '+await an());
+  const schwach=()=>ev(()=>{
+    const C=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),rgb=s=>{C.clearRect(0,0,1,1);C.fillStyle=s;C.fillRect(0,0,1,1);const d=C.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255]};
+    const lum=c=>c.slice(0,3).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),o=new Set;
+    for(const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);w.nextNode();){const e=w.currentNode.parentElement,t=w.currentNode.data.trim();if(!t||/SCRIPT|STYLE/.test(e.tagName)||!e.checkVisibility({visibilityProperty:true,opacityProperty:true})||e.closest('h1,button:disabled'))continue;
+      const f=getComputedStyle(e),svg=e instanceof SVGElement,lay=[];let bild=false;for(let q=e;q;q=q.parentElement){const g=getComputedStyle(q);if(g.backgroundImage!='none'){bild=true;break}const c=rgb(g.backgroundColor);lay.push(c);if(c[3]>.99)break}if(bild)continue;
+      let b=[18,53,36];for(const c of lay.reverse())b=b.map((v,i)=>v*(1-c[3])+c[i]*c[3]);const x=lum(rgb(svg?f.fill:f.color)),y=lum(b),k=(Math.max(x,y)+.05)/(Math.min(x,y)+.05),gross=parseFloat(f.fontSize)>=18.6&&f.fontWeight>=700;
+      if(k<(gross?3:4.5))o.add(t.slice(0,24)+' '+k.toFixed(1))}
+    return[...o].join(' | ')});
+  for(const th of ['hell','dunkel']){await ev(t=>{$('sensorMsg').style.display='none';document.querySelector('[data-theme="'+t+'"]').click()},th);const pr=async wo=>{const f=await schwach();ok(!f,th+' '+wo+(f?': '+f:''))};
+    await ev(()=>{$('vStart').hidden=false;$('how').open=true;cfg.players=2;setLevel(1)});await pr('Start');
+    await ev(()=>{$('vStart').hidden=true;$('vGame').hidden=false;cfg.players=1;cfg.holes=3;cfg.slope=1;setLevel(1);newGame()});await pr('Putt');
+    await ev(()=>{G.phase='armed';setAim(G.ideal.aim);gameHit({speed:100*Math.sqrt(G.ideal.len/cfg.gain),face:cfg.offset});settle()});await pr('Ergebniskarte');await ev(()=>$('bCard').click());await pr('Scorekarte');await ev(()=>$('bClose').click());
+    await ev(()=>{for(let i=0;i<2;i++){nextPutt();G.phase='armed';gameHit({speed:90,face:0});settle()}showEnd();rounds=[...rounds,...rounds];showEnd()});await pr('Ergebnis');
+    await ev(()=>{openBoard();bdSeq++;$('bdMsg').textContent='Platz 1';$('bdErr').textContent='Fehler';$('bdList').innerHTML='<table><tr class="me"><td>1</td><td>Tim</td><td>9</td></tr><tr><td>2</td><td>Ben</td><td>8</td></tr></table>';me.key='x';renderJoin();me.key=''});await pr('Bestenliste');await ev(()=>$('bdClose').click());
+    await ev(()=>{cfg.players=2;newGame()});await pr('Duell-Putt');await ev(()=>{while(!finished()){G.phase='armed';gameHit({speed:90+played(),face:0});settle();finished()?showEnd():nextPutt()}});await pr('Duell');
+    await ev(()=>{cfg.players=1;newGame();openCal(0)});await pr('Kalibrierung');await ev(()=>{cal.hits=[1,2,3,4,5].map(i=>({speed:180+i,face:-4}));renderCal()});await pr('Kalibrierung fertig');await ev(()=>closeCal());
+    await ev(()=>{$('vGame').hidden=false;$('tabTest').click()});await pr('Einstellungen');await ev(()=>$('tabGame').click())}
+  await p.reload();ok(await an()=='true dark'&&await ev(()=>document.querySelector('[data-theme="dunkel"]').getAttribute('aria-pressed')=='true'),'Wahl gespeichert');
 });
 
 // Online-Bestenliste mit dem echten Tabellen-Skript: Regeln, Teilnahme, Nachreichen ohne Netz, Löschen
