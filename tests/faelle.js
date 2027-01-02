@@ -130,8 +130,8 @@ F.sprache = fall({ neu: true, sprache: 'en-GB' }, async ({p,ok,ev,sl}) => {
  await p.click('#vStart [data-pl="2"]');await deutsch('Start');
  await p.click('#vStart [data-flag]');ok(await ev(()=>lang=='de'&&players[0].name=='Spieler 1'&&/Los geht/.test($('bStart').textContent)&&$('bStart').isConnected),'Flagge → Deutsch');
  await p.reload();ok(await ev(()=>lang=='de'),'Auswahl gespeichert');
- // Flagge bleibt Schwarz-Rot-Gold, auch wenn ein Dunkelmodus alle Formen der Seite umfärbt
- const gold=await ev(async()=>{const st=document.createElement('style');st.textContent='path,rect,svg{fill:#fff!important}';document.head.append(st);const im=document.querySelector('#vStart [data-flag] img');await im.decode();const c=document.createElement('canvas');c.width=40;c.height=30;const x=c.getContext('2d');x.drawImage(im,0,0,40,30);st.remove();return[5,15,25].map(y=>[...x.getImageData(20,y,1,1).data].slice(0,3).join()).join(' ')});ok(gold=='0,0,0 221,0,0 255,206,0','Flagge Deutschland '+gold);
+ // Flagge Schwarz-Rot-Gold, gezeichnet statt als SVG, und die Seite lehnt einen erzwungenen Dunkelmodus ab
+ const gold=await ev(()=>{const x=document.querySelector('#vStart [data-flag] canvas').getContext('2d');return[15,45,75].map(y=>[...x.getImageData(60,y,1,1).data].slice(0,3).join()).join(' ')+' '+getComputedStyle(document.documentElement).colorScheme});ok(/^0,0,0 221,0,0 255,206,0 (light only|only light)$/.test(gold),'Flagge Deutschland '+gold);
  const sm=()=>ev(()=>$('sensorMsg').textContent),sd=await sm();await p.click('#vStart [data-flag]');ok(/Keine Sensordaten/.test(sd)&&/No sensor data/.test(await sm()),'Sensorhinweis wechselt sofort mit');ok(await ev(()=>lang=='en'&&$('bStart').textContent=='Let’s go'),'Flagge → Englisch');
  await p.click('#vStart [data-pl="1"]');await p.click('#vStart [data-n="3"]');await p.click('#vStart [data-sl="2"]');await p.click('#bStart');await sl(300);await deutsch('Kalibrierung');
  await ev(()=>{cal.hits=[1,2,3,4,5].map(i=>({speed:180+i,face:-4}));renderCal()});await deutsch('Kalibrierung fertig');await p.click('#calGo');await deutsch('Putt');

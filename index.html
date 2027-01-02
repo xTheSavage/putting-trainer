@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <meta name="theme-color" content="#123524">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Putting">
@@ -14,6 +16,7 @@
 <meta property="og:image" content="https://xthesavage.github.io/putting-trainer/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+  :root { color-scheme:only light; }   /* feste Farben, kein automatischer Dunkelmodus */
   :root { --bg:#123524; --card:#1b4631; --line:#34634b; --text:#f3f6ee; --dim:#b3c9ba; --accent:#ffd34d; --blue:#7cc4ff; --bad:#ffab91; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
@@ -61,8 +64,8 @@
   #bdList table { width:100%; border-collapse:collapse; } #bdList td { padding:9px 6px; border-top:1px solid #e8dfc4; text-align:left; font-size:16px; } #bdList td:first-child { width:40px; text-align:center; font-weight:800; } #bdList td:last-child { text-align:right; font-weight:900; } #bdList tr.me td { background:#ffe59a; }
   #bdName { width:100%; min-height:48px; border:2px solid #d8ceae; border-radius:14px; background:#fff; color:#14291d; font:600 17px system-ui; padding:0 14px; margin:4px 0 10px; -webkit-user-select:text; user-select:text; }
   .plain { min-height:46px; margin-top:12px; width:100%; border:0; border-radius:14px; background:#e9e1c8; color:#14291d; font-size:16px; font-weight:700; } .plain.warn { background:none; color:#a4341a; margin-top:4px; }
-  .flag { flex:none !important; width:56px; height:44px; min-height:44px; padding:7px 8px; border:0; border-radius:12px; background:rgba(253,248,234,.92); box-shadow:0 3px 12px rgba(8,28,16,.3); } .flag img { display:block; width:40px; height:30px; margin:0; border-radius:4px; }
-  #vStart .flag { position:absolute; z-index:2; top:8px; right:10px; background:none; box-shadow:none; } #vStart summary { margin-right:64px; } #vStart .flag img { height:30px; margin:0; }
+  .flag { flex:none !important; width:56px; height:44px; min-height:44px; padding:7px 8px; border:0; border-radius:12px; background:rgba(253,248,234,.92); box-shadow:0 3px 12px rgba(8,28,16,.3); } .flag canvas { display:block; width:40px; height:30px; margin:0; border-radius:4px; }
+  #vStart .flag { position:absolute; z-index:2; top:8px; right:10px; background:none; box-shadow:none; } #vStart summary { margin-right:64px; } #vStart .flag canvas { height:30px; margin:0; }
   #vStart h1 { margin:auto 0; text-align:center; color:#fff; font-size:38px; line-height:1; padding:14px 0; font-weight:900; letter-spacing:-.02em; text-shadow:0 3px 16px rgba(8,40,20,.55); }
   #vStart .paper { padding:16px 18px 20px; } #vStart ol { margin:6px 0 10px; } #vStart .dim { color:#52665a; } #vStart .bad { color:#a4341a; }
   #vStart svg { display:block; margin:0 auto; height:78px; } #vStart li { font-size:15px; margin:4px 0; } .rock { transform-origin:80px 8px; animation:rock 2.4s ease-in-out infinite; }
@@ -530,12 +533,16 @@ const T = (s, ...v) => { const de = Array.isArray(s) ? s.join('{}') : s; let i =
 const fixed = [];   // feste Texte der Seite: [Setzer, deutscher Text]
 for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); w.nextNode();) { const n = w.currentNode, de = n.data.trim(), raw = n.data; if (EN[de]) fixed.push([t => { n.data = raw.replace(de, () => t); }, de]); }
 document.querySelectorAll('[aria-label]').forEach(e => { const de = e.getAttribute('aria-label'); if (EN[de]) fixed.push([t => e.setAttribute('aria-label', t), de]); });
-// Als Bild eingebunden, damit ein Dunkelmodus des Browsers die Farben nicht umkehren kann
-const FLAGS = { de: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90" viewBox="0 0 40 30"><path d="M0 0h40v10H0z" fill="#000"/><path d="M0 10h40v10H0z" fill="#d00"/><path d="M0 20h40v10H0z" fill="#ffce00"/></svg>',
-  en: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90" viewBox="0 0 40 30"><path d="M0 0h40v30H0z" fill="#012169"/><path d="M0 0l40 30M40 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l40 30M40 0L0 30" stroke="#c8102e" stroke-width="2.4"/><path d="M20 0v30M0 15h40" stroke="#fff" stroke-width="10"/><path d="M20 0v30M0 15h40" stroke="#c8102e" stroke-width="6"/></svg>' };
+// Flaggen als Zeichnung (Pfad, Farbe, Strichbreite), weil ein erzwungener Dunkelmodus SVG und Bilder umfärbt, eine Canvas aber nicht
+const FLAGS = { de: [['M0 0h40v10H0z', '#000'], ['M0 10h40v10H0z', '#d00'], ['M0 20h40v10H0z', '#ffce00']],
+  en: [['M0 0h40v30H0z', '#012169'], ['M0 0l40 30M40 0L0 30', '#fff', 6], ['M0 0l40 30M40 0L0 30', '#c8102e', 2.4], ['M20 0v30M0 15h40', '#fff', 10], ['M20 0v30M0 15h40', '#c8102e', 6]] };
+function drawFlagOn(b) {
+  const el = b.querySelector('canvas') || b.appendChild(document.createElement('canvas')); el.width = 120; el.height = 90; const c = el.getContext('2d'); c.scale(3, 3);
+  for (const [d, color, w] of FLAGS[lang]) { c.fillStyle = c.strokeStyle = color; c.lineWidth = w || 1; c[w ? 'stroke' : 'fill'](new Path2D(d)); }
+}
 function applyLang() {
   document.documentElement.lang = lang; document.title = T('Putting-Trainer'); for (const [set, de] of fixed) set(T(de));
-  document.querySelectorAll('[data-flag]').forEach(b => { b.innerHTML = `<img alt="" src="data:image/svg+xml,${encodeURIComponent(FLAGS[lang])}">`; b.setAttribute('aria-label', lang === 'de' ? 'Sprache: Deutsch. Switch to English' : 'Language: English. Auf Deutsch umstellen'); });
+  document.querySelectorAll('[data-flag]').forEach(b => { drawFlagOn(b); b.setAttribute('aria-label', lang === 'de' ? 'Sprache: Deutsch. Switch to English' : 'Language: English. Auf Deutsch umstellen'); });
   players.forEach((p, i) => { if (canon(p.name) === `Spieler ${i + 1}`) p.name = T`Spieler ${i + 1}`; });
   for (const id of ['reject', 'calMsg', 'startMsg']) $(id).textContent = '';
   $('sensorMsg').textContent = T('Keine Sensordaten. Bitte auf dem iPhone in Safari öffnen.');
