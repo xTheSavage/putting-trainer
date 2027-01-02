@@ -19,5 +19,5 @@ module.exports = () => new Promise(fertig => {
     r.setHeader('access-control-allow-origin', '*');
     if (q.method === 'POST') { let b = ''; q.on('data', d => b += d); q.on('end', () => { antworten.push(ruf(b)); r.statusCode = 302; r.setHeader('location', '/antwort?' + (antworten.length - 1)); r.end(); }); return; }
     r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(antworten[+q.url.split('?')[1]] || {}));
-  }).listen(0, () => fertig(Object.assign(t, { ruf, zeilen: () => blaetter.Bestenliste ? blaetter.Bestenliste.z : [], url: `http://127.0.0.1:${srv.address().port}/exec`, close: () => srv.close() })));
+  }).listen(0, () => fertig(Object.assign(t, { ruf, gueltig: r => ctx.gueltig(r), zeilen: () => blaetter.Bestenliste ? blaetter.Bestenliste.z : [], url: `http://127.0.0.1:${srv.address().port}/exec`, close: () => srv.close() })));
 });

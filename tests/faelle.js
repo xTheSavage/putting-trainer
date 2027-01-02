@@ -43,7 +43,7 @@ F.runde = fall({ grip: 'geneigt' }, async ({p,ok,ev,sl,st,go}) => {
   for(let i=1;i<18;i++){await p.click('#bPutt');await p.click('#bPutt');await ev(i=>gameHit({speed:Math.sqrt((G.dist+(i%3-1)*.6)/10)*100,face:i%4}),i);await ev(()=>{settle()});}
   await p.click('#bPutt');const e=await ev(()=>[G.results.length,G.results.reduce((s,r)=>s+r.pts+r.bonus,0),$('eSum').textContent]);ok(e[0]==18&&e[2].replace(/\D/g,'')==e[1],'Ende '+e);
   ok(await ev(()=>rounds.length==1&&JSON.parse(localStorage.getItem('putt-rounds'))[0].sum==total(G.results)),'Runde gespeichert');await ev(()=>showEnd());ok(await ev(()=>rounds.length==1),'nicht doppelt');
-  ok(await ev(()=>[1,2,3,4,5,6,7].map(bonusFor).join()=='0,25,50,75,100,100,100'&&G.results.every((r,i)=>r.bonus==(r.holed?bonusFor(streakOf(G.results.slice(0,i+1))):0))),'Serienbonus');
+  ok(await ev(()=>[1,2,3,4,5,6,7].map(bonusFor).join()=='0,20,40,60,80,100,100'&&G.results.every((r,i)=>r.bonus==(r.holed?bonusFor(streakOf(G.results.slice(0,i+1))):0))),'Serienbonus');
   await p.click('#eMap [data-tip]>>nth=0');ok(/^Putt 1 /.test(await p.textContent('#eMap .tip')),'Trefferbild-Detail');
   await p.click('#end [data-lv="2"]');ok(await ev(()=>cfg.hole==5.4&&cfg.dirGain==1&&G.results.length==18),'Profi gewaehlt, Ergebnis bleibt');
 await p.click('#bNew');ok(await ev(()=>G.results.length==0&&G.phase=='idle'),'Neue Runde');ok(await ev(()=>G.level==2),'neue Runde auf Profi');await p.click('#bCard');ok(/Profi/.test(await p.textContent('#sHist')),'Scorekarte');await p.click('#bClose');
@@ -76,7 +76,7 @@ F.duell = fall({}, async ({p,ok,ev,sl,st,go}) => {
 // Ballphysik, Gefälle, Zielhilfe
 F.gefaelle = fall({}, async ({p,ok,ev,sl,st,go}) => {
   const near=(a,b,e)=>Math.abs(a-b)<e;
-  const flat=await ev(()=>[[5,5.5,0],[5,6.5,0],[5,4.5,0],[5,4.9,0],[5,5.2,5],[8,8.3,.5]].map(a=>{const q=evaluate(...a);return[q.holed,q.along,q.lat,q.rest,q.pts]}));
+  const flat=await ev(()=>[[5,5.5,0],[5,6.5,0],[5,4.5,0],[5,4.9,0],[5,5.2,5],[8,8.3,.5]].map(a=>{const q=evaluate(...a);return[q.holed,q.along,q.lat,q.rest]}));
   ok(flat.map(f=>+f[0]).join('')=='100101'&&near(flat[1][1],6.5,.02)&&near(flat[2][3],.5,.02)&&near(flat[4][2],5.2*Math.sin(5*Math.PI/180),.02),'eben wie bisher '+JSON.stringify(flat.map(f=>f.map(x=>+(+x).toFixed(2)))));
   const sg=await ev(()=>{const e=(x,y)=>{const q=evaluate(5,5.3,0,{x,y});return[q.lat,q.along]};return[e(.01,0),e(-.01,0),e(0,.01),e(0,-.01)]});
   ok(sg[0][0]<-.1&&near(sg[0][0],-sg[1][0],1e-6)&&sg[2][1]>5.6&&sg[3][1]<5,'Gefaellerichtung '+JSON.stringify(sg.map(f=>f.map(x=>+x.toFixed(2)))));
@@ -146,6 +146,17 @@ F.sprache = fall({ neu: true, sprache: 'en-GB' }, async ({p,ok,ev,sl}) => {
  ok(await ev(()=>{duels=[{names:['Spieler 1','Spieler 2'],sums:[5,3]},{names:['Player 2','Player 1'],sums:[9,3]}];return tally()=='Head to head: Player 1 1 : 1 Player 2'}),'Bilanz über beide Sprachen');
 });
 
+// Punkte: länger und schwerer bringt mehr, auch weiter weg gibt es noch welche, Distanzen gleichmäßig gemischt
+F.punkte = fall({}, async ({p,ok,ev}) => {
+  const w=await ev(()=>[[2,0],[5,0],[10,0],[5,.2],[5,-.2],[5,.9]].map(a=>worthFor(...a)).join());ok(w=='120,150,200,170,170,200','gelocht '+w);
+  const m=await ev(()=>[[2,.5],[5,1],[10,.5],[10,2.5],[5,2.75],[5,4]].map(([D,rest])=>ptsFor({rest},D,0)).join());ok(m=='68,76,142,72,0,0','daneben '+m);
+  const d=await ev(()=>[3,6,9,18].map(n=>{for(let k=0;k<200;k++){const a=mixDists(n).sort((x,y)=>x-y);if(a.length!=n||a.some((x,i)=>x<1+3*Math.floor(i/(n/3))||x>4+3*Math.floor(i/(n/3))))return n+': '+a}return''}).join(''));ok(!d,'Distanzen gemischt '+d);
+  const g=await ev(()=>{const o=[];for(const pl of [1,2]){cfg.players=pl;cfg.holes=6;newGame();while(!finished()){G.phase='armed';gameHit({speed:90,face:0});settle();if(finished())break;nextPutt()}o.push(G.all.slice(0,pl).every(R=>R.length==6&&R.every((r,i)=>r.dist==G.dists[i]&&r.pts%2==0&&r.pts<=r.worth&&r.worth<=250)))}return o.join()});ok(g=='true,true','Runde und Duell '+g);
+  // gelochter Putt nennt den Zuschlag, alte Runden bleiben gespeichert, zählen aber nicht als Bestwert
+  const c=await ev(()=>{cfg.players=1;cfg.holes=3;cfg.slope=1;setLevel(1);newGame();G.phase='armed';G.dist=5;G.slope={x:.012,y:0};G.ideal=solve(5,G.slope);setAim(G.ideal.aim);gameHit({speed:100*Math.sqrt(G.ideal.len/cfg.gain),face:cfg.offset});settle();return[G.shot.holed,G.shot.pts,hardFor(G.ideal.aim),$('cText').textContent]});ok(c[0]&&c[2]>0&&c[1]==150+c[2]&&c[3].startsWith(c[1]+' Punkte, davon '+c[2]+' für'),'Zuschlag '+c);
+  await ev(()=>localStorage.setItem('putt-rounds',JSON.stringify([{t:1,level:1,n:3,slope:1,sum:375,holed:3,rest:0}])));await p.reload();ok(await ev(()=>{cfg.holes=3;cfg.slope=1;setLevel(1);newGame();return rounds.length==1&&!sameKind(1,3).length}),'alte Runden');
+});
+
 // Online-Bestenliste mit dem echten Tabellen-Skript: Regeln, Teilnahme, Nachreichen ohne Netz, Löschen
 F.liste = async url => {
  const t=await require('./tabelle')(),K=c=>c.repeat(32),run=(o={})=>({level:1,n:3,slope:1,sum:250,holed:2,rest:.4,...o}),B={level:1,n:3,slope:1};
@@ -159,8 +170,10 @@ F.liste = async url => {
   ok(!/[0-9a-f]{24}/.test(JSON.stringify(R({}))),'Spieler-Code bleibt geheim');
   R({key:K('a'),name:'Anna B'});ok(R({}).top.some(x=>x[0]=='Anna B')&&!R({}).top.some(x=>x[0]=='Anna'),'Umbenennen');
   ok(await ev(()=>$('eBoard').hidden&&[...document.querySelectorAll('#vStart [data-board]')].every(b=>b.hidden)),'ohne Adresse ausgeblendet');
+  // Jede erreichbare Punktzahl muss halbiert durch die Prüfung des Skripts passen
+  const gr=await ev(()=>[3,6,9,18].flatMap(n=>{let b=0;for(let i=1;i<=n;i++)b+=bonusFor(i);const o=[];for(let s=0;s<=220*n+b;s+=2)for(const holed of [0,n>>1,n])o.push(toBoard({level:1,n,slope:1,sum:s,holed,rest:1}));return o}));ok(gr.length>5000&&gr.every(t.gueltig),gr.length+' Punktzahlen passen zum Skript');
   // im Spiel
-  await p.goto(url+'?b='+encodeURIComponent(t.url));const runde=async v=>{await ev(()=>{cfg.holes=3;cfg.slope=1;setLevel(1);newGame()});for(const s of v)await ev(s=>{G.phase='armed';gameHit({speed:80,face:0});Object.assign(G.shot,{holed:s==100,pts:s,rest:.5});settle();finished()?showEnd():nextPutt()},s)};
+  await p.goto(url+'?b='+encodeURIComponent(t.url));const runde=async v=>{await ev(()=>{cfg.holes=3;cfg.slope=1;setLevel(1);newGame()});for(const s of v)await ev(s=>{G.phase='armed';gameHit({speed:80,face:0});Object.assign(G.shot,{holed:s>=100,pts:s,rest:.5});settle();finished()?showEnd():nextPutt()},s)};
   const da=(sel,re)=>p.waitForFunction(([s,r])=>new RegExp(r).test(document.querySelector(s).textContent),[sel,re],{timeout:8000}).then(()=>true,()=>false);
   await p.click('#vStart [data-board]');ok(await da('#bdMsg','Noch keine Einträge|Spieler in dieser'),'öffnet von der Startseite');await p.click('#bdClose');await p.click('#bStart');await sl(300);
   const n0=t.zeilen().length;await runde([100,50,100]);ok(await p.isVisible('#eBoard')&&t.zeilen().length==n0&&await ev(()=>!localStorage.getItem('putt-board')),'ohne Zustimmung wird nichts gesendet');
@@ -168,9 +181,9 @@ F.liste = async url => {
   await p.fill('#bdName','Tim');await p.click('#bdJoin');ok(await da('#bdMsg','Platz 3 von 4 mit 250')&&/Tim/.test(await p.textContent('#bdList tr.me')),'eingetragen, Platz markiert: '+await p.textContent('#bdMsg'));
   ok(/Verantwortlich: Test/.test(await p.textContent('#bdInfo')),'Datenschutzhinweis');
   await p.click('[data-bd="slope"] [data-v="2"]');ok(await da('#bdMsg','Noch keine Einträge'),'andere Liste leer');await p.click('#bdClose');
-  await runde([100,100,50]);ok(await da('#ebText','Platz 2 von 4 mit 275'),'nächste Runde zählt automatisch: '+await p.textContent('#ebText'));
-  t.offline=true;await runde([100,100,100]);ok(await da('#ebText','später')&&await ev(()=>me.queue.length==1),'ohne Netz gemerkt');
-  t.offline=false;await p.reload();await p.waitForFunction(()=>!me.queue.length,null,{timeout:8000}).catch(()=>{});ok(t.zeilen().some(z=>z[1]=='Tim'&&z[5]==375),'nach Neuladen nachgereicht');
+  await runde([250,250,100]);ok(await da('#ebText','Platz 2 von 4 mit 660'),'nächste Runde zählt automatisch: '+await p.textContent('#ebText'));
+  t.offline=true;await runde([250,250,160]);ok(await da('#ebText','später')&&await ev(()=>me.queue.length==1),'ohne Netz gemerkt');
+  t.offline=false;await p.reload();await p.waitForFunction(()=>!me.queue.length,null,{timeout:8000}).catch(()=>{});ok(t.zeilen().some(z=>z[1]=='Tim'&&z[5]==360),'nach Neuladen nachgereicht');
   await ev(()=>{cfg.players=2;newGame()});const q=await ev(()=>me.queue.length);for(let i=0;i<6;i++)await ev(()=>{G.phase='armed';gameHit({speed:80,face:0});settle();finished()?showEnd():nextPutt()});ok(await ev(q=>me.queue.length==q&&$('eBoard').hidden,q),'Duell zählt nicht');
   await ev(()=>{cfg.players=1;newGame();openBoard()});p.once('dialog',d=>d.accept());await p.click('#bdDel');ok(await da('#bdHead','Mitmachen')&&!t.zeilen().some(z=>z[1]=='Tim')&&t.zeilen().length==n0&&await ev(()=>!JSON.parse(localStorage.getItem('putt-board')).key),'Löschen');
   ok(t.vorab==0,'keine Vorab-Anfrage');
